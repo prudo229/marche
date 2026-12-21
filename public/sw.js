@@ -1,6 +1,6 @@
 // Service worker minimal : permet l'installation de l'application (PWA)
 // et garde en cache la coquille du site pour un chargement rapide.
-const CACHE = 'marketday-v2';
+const CACHE = 'marketday-v3';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './logo-mark.svg'])));
   self.skipWaiting();

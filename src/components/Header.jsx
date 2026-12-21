@@ -28,7 +28,7 @@ export default function Header() {
               <NavLink to="/faq">FAQ</NavLink>
             </>
           )}
-          <InstallButton className="btn-link install" label="📲 Installer" />
+          <InstallButton className="btn-link install" label="📲 Installer l'app" />
           {user && !isAdmin && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user ? (

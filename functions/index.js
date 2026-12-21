@@ -135,7 +135,7 @@ async function settleTransaction(transactionId) {
     const start = Math.max(Date.now(), currentEnd, trialEnd);
     const end = start + p.days * 86400000;
     const accessUntil = end + Number(general.graceHours || 0) * 3600000;
-    const receiptNumber = `JDM-${beninDateStr().replace(/-/g, '')}-${String(transactionId).slice(-6)}`;
+    const receiptNumber = `MKD-${beninDateStr().replace(/-/g, '')}-${String(transactionId).slice(-6)}`;
     t.update(ref, { status: 'approved', approvedAt: FieldValue.serverTimestamp(), periodEnd: Timestamp.fromMillis(end), receiptNumber });
     t.set(
       userRef,

@@ -4,7 +4,7 @@ import { canPrompt, isStandalone, onInstallChange, promptInstall } from '../lib/
 
 // Bouton « Installer l'app » : installe directement si le navigateur le permet,
 // sinon mène à la page d'instructions.
-export default function InstallButton({ className = 'btn btn-sm', label = "📲 Installer l'app" }) {
+export default function InstallButton({ className = 'btn btn-sm', label = "📲 Installer MarketDay" }) {
   const [, force] = useState(0);
   useEffect(() => onInstallChange(() => force((n) => n + 1)), []);
   if (isStandalone()) return null;

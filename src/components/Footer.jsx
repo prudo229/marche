@@ -25,7 +25,7 @@ export default function Footer() {
               <Link to="/faq">Questions fréquentes</Link>
             </>
           )}
-          <Link to="/installer">Installer l'application</Link>
+          <Link to="/installer">Comment installer MarketDay</Link>
           <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/conditions">Conditions générales</Link>
           <button className="btn-link" onClick={openConsent}>Gérer les cookies</button>

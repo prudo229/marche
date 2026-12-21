@@ -17,14 +17,22 @@ export default function Install() {
         ) : canPrompt() ? (
           <button className="btn btn-primary btn-lg" onClick={promptInstall}>📲 Installer maintenant</button>
         ) : null}
+        <div className="card install-name" style={{ marginTop: '1.25rem', textAlign: 'left', display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <img src={asset('icons/icon-192.png')} alt="" width="56" height="56" style={{ borderRadius: 14, flexShrink: 0 }} />
+          <div className="small">
+            <strong>Sur votre téléphone, l'application s'appelle « MarketDay ».</strong>
+            <div className="muted">Repérez ce panier vert sur votre écran d'accueil ou dans la liste de vos applications. C'est la même application que ce site : même compte, mêmes marchés suivis, même abonnement. Inutile de créer un nouveau compte.</div>
+          </div>
+        </div>
       </div>
       <div className="grid grid-2">
         <div className="card" style={{ outline: p === 'android' ? '3px solid var(--primary)' : 'none' }}>
           <h3>🤖 Android (Chrome)</h3>
           <ol className="small">
             <li>Ouvrez ce site dans <strong>Chrome</strong>.</li>
-            <li>Touchez le bouton <strong>Installer</strong> ci-dessus, ou le menu <strong>⋮</strong> puis <strong>« Installer l'application »</strong>.</li>
-            <li>Confirmez : l'icône MarketDay apparaît sur l'écran d'accueil.</li>
+            <li>Touchez le bouton <strong>Installer maintenant</strong> ci-dessus, ou le menu <strong>⋮</strong> puis <strong>« Installer l'application »</strong> (ou « Ajouter à l'écran d'accueil »).</li>
+            <li>Une fenêtre demande <strong>« Installer MarketDay ? »</strong> : touchez <strong>Installer</strong>.</li>
+            <li>L'icône <strong>MarketDay</strong> apparaît sur l'écran d'accueil.</li>
           </ol>
         </div>
         <div className="card" style={{ outline: p === 'ios' ? '3px solid var(--primary)' : 'none' }}>
@@ -32,13 +40,14 @@ export default function Install() {
           <ol className="small">
             <li>Ouvrez ce site dans <strong>Safari</strong>.</li>
             <li>Touchez le bouton <strong>Partager</strong> (carré avec une flèche).</li>
-            <li>Choisissez <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+            <li>Choisissez <strong>« Sur l'écran d'accueil »</strong>.</li>
+            <li>Laissez le nom <strong>« MarketDay »</strong> tel quel, puis touchez <strong>Ajouter</strong>.</li>
           </ol>
         </div>
         <div className="card" style={{ outline: p === 'desktop' ? '3px solid var(--primary)' : 'none' }}>
           <h3>💻 Ordinateur (Chrome, Edge)</h3>
           <ol className="small">
-            <li>Cliquez sur l'icône d'installation à droite de la barre d'adresse,</li>
+            <li>Cliquez sur l'icône d'installation (écran avec une flèche) à droite de la barre d'adresse,</li>
             <li>ou menu <strong>⋮</strong> → <strong>« Installer MarketDay »</strong>.</li>
           </ol>
         </div>

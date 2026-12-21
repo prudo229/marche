@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "MarketDay — Les jours de marché du Bénin",
+  "name": "MarketDay",
   "short_name": "MarketDay",
   "description": "Les jours de marché du Bénin, avec rappels la veille et le jour même.",
   "start_url": "./",
