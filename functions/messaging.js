@@ -2,7 +2,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 
 const db = () => getFirestore();
-const SITE_URL = () => process.env.SITE_URL || 'https://marche-4e224.web.app';
+const SITE_URL = () => process.env.SITE_URL || 'https://prudo229.github.io/marche';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -10,7 +10,7 @@ function emailHtml(title, body, cta) {
   return `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;background:#fbf6ec;border-radius:16px">
   <h2 style="color:#0e7a4b;margin:0 0 12px">${esc(title)}</h2>
   <p style="color:#1f1a14;font-size:16px;line-height:1.5">${esc(body).replace(/\n/g, '<br>')}</p>
-  ${cta ? `<p><a href="${SITE_URL()}/#${cta.path}" style="display:inline-block;background:#0e7a4b;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p>` : ''}
+  ${cta ? `<p><a href="${SITE_URL()}${cta.path}" style="display:inline-block;background:#0e7a4b;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p>` : ''}
   <p style="color:#6b5f50;font-size:12px">MarketDay — vous recevez ce message selon vos préférences de notification.</p></div>`;
 }
 

@@ -24,6 +24,7 @@ export default function Dashboard() {
           getDocs(query(collection(db, 'payments'), orderBy('createdAt', 'desc'), limit(8))),
         ]);
         const visits = Object.fromEntries(visitsSnap.docs.map((d) => [d.id, d.data().visits || 0]));
+        const pageviews30 = visitsSnap.docs.reduce((s, d) => s + (d.data().pageviews || 0), 0);
         const series = Array.from({ length: 30 }, (_, i) => {
           const ds = addDays(start, i);
           return { label: ds.slice(8, 10) + '/' + ds.slice(5, 7), value: visits[ds] || 0 };
@@ -36,6 +37,7 @@ export default function Dashboard() {
           payCount: payCount.data().count,
           visitsToday: visits[today] || 0,
           visits30: series.reduce((a, b) => a + b.value, 0),
+          pageviews30,
           series,
           recent: recent.docs.map((d) => ({ id: d.id, ...d.data() })),
         });
@@ -55,13 +57,14 @@ export default function Dashboard() {
     ['Paiements validés', s.payCount],
     ["Visites aujourd'hui", s.visitsToday],
     ['Visites (30 jours)', s.visits30],
+    ['Pages vues (30 jours)', s.pageviews30],
   ];
   return (
     <div className="stack">
       <div className="stats">
         {tiles.map(([l, v]) => <div className="card stat" key={l}><div className="v">{typeof v === 'number' ? v.toLocaleString('fr-FR') : v}</div><div className="l">{l}</div></div>)}
       </div>
-      <div className="card"><BarChart data={s.series} label="Visites par jour (30 derniers jours)" /></div>
+      <div className="card"><BarChart data={s.series} label="Visites par jour (30 derniers jours)" /><p className="hint">Mesure anonyme, comptée uniquement pour les visiteurs ayant accepté la mesure d'audience.</p></div>
       <div className="card table-wrap">
         <h3>Dernières transactions</h3>
         {s.recent.length === 0 ? <p className="muted small">Aucune transaction.</p> : (

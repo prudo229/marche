@@ -71,7 +71,7 @@ export const createCheckout = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (r
   // URL de retour : uniquement vers notre propre site.
   let callbackUrl = String(req.data?.returnUrl || '');
   const allowedOrigins = [process.env.SITE_URL, 'https://marche-4e224.web.app', 'https://marche-4e224.firebaseapp.com', 'https://prudo229.github.io', 'http://localhost:5173'].filter(Boolean);
-  if (!allowedOrigins.some((o) => callbackUrl.startsWith(o))) callbackUrl = `${process.env.SITE_URL || 'https://marche-4e224.web.app'}/#/paiement/retour`;
+  if (!allowedOrigins.some((o) => callbackUrl.startsWith(o))) callbackUrl = `${process.env.SITE_URL || 'https://prudo229.github.io/marche'}/paiement/retour`;
 
   const created = txOf(
     await fedapay('/transactions', {

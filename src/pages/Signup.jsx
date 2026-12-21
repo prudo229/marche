@@ -8,7 +8,8 @@ import { authError } from '../lib/authErrors';
 export const DEFAULT_PREFS = { inapp: true, email: true, sms: false, marketReminders: true, expiryReminders: true };
 
 export default function Signup() {
-  const [f, setF] = useState({ firstName: '', lastName: '', email: '', password: '', confirm: '' });
+  const [f, setF] = useState({ firstName: '', lastName: '', email: '', password: '', confirm: '', website: '' });
+  const [accept, setAccept] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -17,6 +18,10 @@ export default function Signup() {
   const submit = async (e) => {
     e.preventDefault();
     setErr('');
+    if (f.website) return; // champ invisible rempli : robot
+    if (!/^[\p{L}' -]{2,60}$/u.test(f.firstName.trim()) || !/^[\p{L}' -]{2,60}$/u.test(f.lastName.trim())) return setErr('Prénom et nom : lettres uniquement, 2 caractères minimum.');
+    if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) return setErr('Le mot de passe doit contenir au moins une lettre et un chiffre.');
+    if (!accept) return setErr("Veuillez accepter les conditions générales et la politique de confidentialité.");
     if (f.password.length < 8) return setErr('Le mot de passe doit contenir au moins 8 caractères.');
     if (f.password !== f.confirm) return setErr('Les deux mots de passe ne correspondent pas.');
     setBusy(true);
@@ -50,12 +55,17 @@ export default function Signup() {
       {err && <div className="alert alert-error">{err}</div>}
       <form onSubmit={submit}>
         <div className="grid grid-2" style={{ gap: '0 1rem', gridTemplateColumns: '1fr 1fr' }}>
-          <div className="field"><label htmlFor="fn">Prénom</label><input id="fn" className="input" required autoComplete="given-name" value={f.firstName} onChange={set('firstName')} /></div>
-          <div className="field"><label htmlFor="ln">Nom</label><input id="ln" className="input" required autoComplete="family-name" value={f.lastName} onChange={set('lastName')} /></div>
+          <div className="field"><label htmlFor="fn">Prénom</label><input id="fn" className="input" required minLength={2} maxLength={60} autoComplete="given-name" value={f.firstName} onChange={set('firstName')} /></div>
+          <div className="field"><label htmlFor="ln">Nom</label><input id="ln" className="input" required minLength={2} maxLength={60} autoComplete="family-name" value={f.lastName} onChange={set('lastName')} /></div>
         </div>
         <div className="field"><label htmlFor="em">E-mail</label><input id="em" className="input" type="email" required autoComplete="email" value={f.email} onChange={set('email')} /></div>
-        <div className="field"><label htmlFor="pw">Mot de passe</label><input id="pw" className="input" type="password" required autoComplete="new-password" value={f.password} onChange={set('password')} /><div className="hint">8 caractères minimum.</div></div>
+        <div className="field"><label htmlFor="pw">Mot de passe</label><input id="pw" className="input" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} /><div className="hint">8 caractères minimum, avec au moins une lettre et un chiffre.</div></div>
         <div className="field"><label htmlFor="pc">Confirmer le mot de passe</label><input id="pc" className="input" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} /></div>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
+        <label className="checkbox" style={{ alignItems: 'flex-start' }}>
+          <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} required />
+          <span className="small">J'accepte les <Link to="/conditions" target="_blank">conditions générales</Link> et la <Link to="/confidentialite" target="_blank">politique de confidentialité</Link>.</span>
+        </label>
         <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
       </form>
       <p className="small" style={{ marginTop: '1rem' }}>Déjà inscrit ? <Link to="/connexion">Se connecter</Link></p>

@@ -7,9 +7,10 @@ import { formatDate, nextDate, WEEKDAYS } from '../../lib/dates';
 import { normalize } from '../../lib/search';
 import { logAction } from './audit';
 import Modal from '../../components/Modal';
+import { asset } from '../../lib/asset';
 
-const EMPTY = { id: '', name: '', locality: '', department: '', description: '', tags: [], photo: 'images/marche-1.jpg', lat: '', lng: '', approximate: true, hours: '06:00', dates: [], recurrence: { type: 'none' }, hidden: false };
-const PHOTOS = [1, 2, 3, 4, 5, 6].map((i) => `images/marche-${i}.jpg`);
+const EMPTY = { id: '', name: '', locality: '', department: '', description: '', tags: [], photo: 'images/marche-1.webp', lat: '', lng: '', approximate: true, hours: '06:00', dates: [], recurrence: { type: 'none' }, hidden: false };
+const PHOTOS = [1, 2, 3, 4, 5, 6].map((i) => `images/marche-${i}.webp`);
 
 function MarketForm({ initial, onClose }) {
   const { user } = useAuth();
@@ -57,7 +58,7 @@ function MarketForm({ initial, onClose }) {
         <div className="field"><label>Produits / mots-clés (séparés par des virgules)</label><input className="input" value={m.tagsText} onChange={set('tagsText')} placeholder="légumes, céréales, poissons" /><div className="hint">Utilisés pour la recherche par besoin.</div></div>
         <div className="field">
           <label>Photo</label>
-          <div className="row">{PHOTOS.map((p) => <button type="button" key={p} onClick={() => setM({ ...m, photo: p })} style={{ padding: 0, border: m.photo === p ? '3px solid var(--primary)' : '3px solid transparent', borderRadius: 10, background: 'none', cursor: 'pointer' }}><img src={p} alt="" width="64" height="44" style={{ objectFit: 'cover', borderRadius: 7 }} /></button>)}</div>
+          <div className="row">{PHOTOS.map((p) => <button type="button" key={p} onClick={() => setM({ ...m, photo: p })} aria-label={`Choisir la photo ${p.match(/\d/)[0]}`} aria-pressed={m.photo === p} style={{ padding: 0, border: m.photo === p ? '3px solid var(--primary)' : '3px solid transparent', borderRadius: 10, background: 'none', cursor: 'pointer' }}><img src={asset(p)} alt={`Photo ${p.match(/\d/)[0]}`} width="64" height="44" style={{ objectFit: 'cover', borderRadius: 7 }} /></button>)}</div>
           <input className="input" style={{ marginTop: '.5rem' }} value={m.photo} onChange={set('photo')} placeholder="ou URL d'une image" />
         </div>
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr 1fr', gap: '0 1rem' }}>

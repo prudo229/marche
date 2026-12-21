@@ -16,25 +16,32 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
 import PaymentReturn from './pages/PaymentReturn';
+import Install from './pages/Install';
+import NotFound from './pages/NotFound';
+import { Privacy, Terms } from './pages/Legal';
+import CookieBanner from './components/CookieBanner';
+import { usePageMeta } from './lib/usePageMeta';
 
 const Account = lazy(() => import('./pages/Account'));
 const Admin = lazy(() => import('./pages/Admin'));
 import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
 import { db } from './firebase';
-import { trackVisit } from './lib/visits';
+import { trackPageView } from './lib/visits';
 
-function NotFound() {
-  return <div className="container section center"><h2>Page introuvable</h2><a href="#/">Retour à l'accueil</a></div>;
-}
 
 export default function App() {
   const { pathname } = useLocation();
   const { user, profile } = useAuth();
   const { general } = useData();
 
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  useEffect(() => { trackVisit(); }, []);
+  useEffect(() => { window.scrollTo(0, 0); trackPageView(); }, [pathname]);
+  useEffect(() => {
+    const h = () => trackPageView();
+    window.addEventListener('jdm-consent-change', h);
+    return () => window.removeEventListener('jdm-consent-change', h);
+  }, []);
+  usePageMeta(pathname.startsWith('/marches/') ? null : undefined);
   // Garde l'e-mail du profil aligné après un changement d'adresse confirmé.
   useEffect(() => {
     if (user && profile && user.email && profile.email !== user.email) updateDoc(doc(db, 'users', user.uid), { email: user.email }).catch(() => {});
@@ -54,6 +61,9 @@ export default function App() {
           <Route path="/calendrier" element={<Calendar />} />
           <Route path="/tarifs" element={<Pricing />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/installer" element={<Install />} />
+          <Route path="/confidentialite" element={<Privacy />} />
+          <Route path="/conditions" element={<Terms />} />
           <Route path="/connexion" element={<Login />} />
           <Route path="/inscription" element={<Signup />} />
           <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
@@ -65,6 +75,7 @@ export default function App() {
         </Suspense>
       </main>
       <OnboardingModal />
+      <CookieBanner />
       <Footer />
     </>
   );

@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// base './' : le site fonctionne aussi bien sur Firebase Hosting que sur GitHub Pages (/marche/).
+// BASE_PATH : « /marche/ » pour GitHub Pages, « / » pour Firebase Hosting ou en local.
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: process.env.BASE_PATH || '/',
   build: {
     rollupOptions: {
       output: {

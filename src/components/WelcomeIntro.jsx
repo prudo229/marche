@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { asset } from '../lib/asset';
 
 // Animation 3D de bienvenue, une seule fois par appareil.
 // Le site se charge en dessous : l'accès aux informations n'est pas retardé.
@@ -20,7 +21,7 @@ export default function WelcomeIntro() {
             <div className="f2">Ouando</div>
             <div className="f3">Glazoué</div>
             <div className="f4">Comè</div>
-            <div className="f5"><img src="./logo-mark.svg" alt="" width="90" /></div>
+            <div className="f5"><img src={asset('logo-mark.svg')} alt="" width="90" /></div>
             <div className="f6">Savè</div>
           </div>
         </div>

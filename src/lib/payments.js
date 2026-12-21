@@ -5,7 +5,7 @@ import { functions } from '../firebase';
 // Le navigateur ne peut jamais activer un abonnement lui-même.
 export async function startCheckout(planId) {
   const call = httpsCallable(functions, 'createCheckout');
-  const returnUrl = `${location.origin}${location.pathname}#/paiement/retour`;
+  const returnUrl = `${location.origin}${import.meta.env.BASE_URL}paiement/retour`;
   const { data } = await call({ planId, returnUrl });
   if (!data?.url) throw new Error('Lien de paiement indisponible');
   window.location.href = data.url;

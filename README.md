@@ -23,7 +23,7 @@ du jour habituel sont marquées **« estimée »**.
 ### 1. Firebase : authentification
 Console Firebase → **Authentication → Sign-in method** → activer **E-mail/Mot de passe**.
 Dans **Authentication → Paramètres → Domaines autorisés**, ajouter le domaine du site
-(par ex. `prudo229.github.io`).
+(`prudo229.github.io`).
 
 ### 2. Firebase : règles de sécurité
 Installer l'outil (`npm i -g firebase-tools`), se connecter (`firebase login`), puis à la racine du dépôt :
@@ -73,3 +73,34 @@ firebase deploy --only functions
 npm install
 npm run dev
 ```
+
+## Checklist de mise en ligne (20/20)
+
+| # | Point | Où c'est fait |
+|---|---|---|
+| 1 | Politique de confidentialité | page `/confidentialite` (identité de l'éditeur à compléter dans Admin › Paramètres) |
+| 2 | Conditions générales | page `/conditions` + case à cocher obligatoire à l'inscription |
+| 3 | Clés secrètes hors du front-end | clés FedaPay et SMS dans les secrets Cloud Functions ; la clé web Firebase est publique par nature (à restreindre aux domaines du site dans Google Cloud › Identifiants) |
+| 4 | Forcer le HTTPS | redirection automatique dans `index.html` ; GitHub Pages : cocher « Enforce HTTPS » |
+| 5 | Bandeau de consentement cookies | `CookieBanner` ; la mesure d'audience ne démarre qu'après acceptation ; lien « Gérer les cookies » en pied de page |
+| 6 | Titres et descriptions méta | une page HTML générée par adresse (`scripts/postbuild.mjs`) + mise à jour à la navigation |
+| 7 | Image d'aperçu réseaux sociaux | `public/og-image.jpg` (1200×630) + balises Open Graph / Twitter |
+| 8 | Favicon | `favicon.ico`, `favicon.svg`, icônes 192/512, icône iPhone |
+| 9 | Sitemap + robots.txt | générés au build |
+| 10 | Textes alternatifs | toutes les images informatives ont un `alt` (vérifié automatiquement) |
+| 11 | Images compressées | photos en WebP, chargement différé |
+| 12 | Vitesse de chargement | code découpé (admin, espace client et carte chargés à la demande), polices locales, cache hors ligne |
+| 13 | Contraste des couleurs | ratio ≥ 4,5:1 dans les 4 thèmes |
+| 14 | Site adapté aux mobiles | conception mobile d'abord, testé sur Pixel 5 |
+| 15 | Page 404 personnalisée | `/404.html` + page « Ce marché est fermé… » avec recherche |
+| 16 | Liens cassés | toutes les pages publiques parcourues automatiquement : 0 lien cassé |
+| 17 | Formulaires validés | nom, mot de passe (lettre + chiffre), téléphone, longueurs maximales, règles Firestore côté serveur |
+| 18 | Protection anti-spam | champs pièges invisibles, limite d'un signalement par minute, Firebase App Check (reCAPTCHA v3) prêt à activer |
+| 19 | Mesure d'audience | visites et pages vues par jour, anonymes, dans le tableau de bord admin |
+| 20 | Appel à l'action clair | « Créer mon compte gratuit » en tête de page, « Payer » sur chaque formule |
+
+### Activer l'anti-robots (App Check)
+1. Créer une clé reCAPTCHA v3 sur https://www.google.com/recaptcha/admin pour le domaine du site.
+2. Console Firebase › App Check : enregistrer l'application web avec la clé secrète reCAPTCHA.
+3. Dépôt GitHub › Settings › Secrets and variables › Actions › Variables : créer `RECAPTCHA_SITE_KEY` (la clé de site).
+4. Une fois le trafic vérifié dans App Check, activer l'application stricte pour Firestore et Functions.

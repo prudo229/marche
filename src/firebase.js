@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Configuration web Firebase (ces valeurs sont publiques par nature :
 // la sécurité repose sur les règles Firestore et l'authentification).
@@ -15,6 +16,13 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+
+// Anti-spam / anti-robots : Firebase App Check avec reCAPTCHA v3.
+// S'active dès que la clé de site reCAPTCHA est fournie au build (VITE_RECAPTCHA_SITE_KEY).
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+if (RECAPTCHA_SITE_KEY) {
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
 export const auth = getAuth(app);
 auth.languageCode = 'fr';
 export const db = getFirestore(app);

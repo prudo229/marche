@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — Jour de Marché
+// Règles de sécurité Firestore — MarketDay
 // Principe : le navigateur ne peut jamais s'attribuer un abonnement ni un rôle admin.
 // Les abonnements sont écrits par les Cloud Functions (après vérification FedaPay)
 // ou par un administrateur (geste commercial, journalisé).
@@ -99,8 +99,12 @@ service cloud.firestore {
     // ---------- Statistiques de visites (+1 uniquement) ----------
     match /stats/{day} {
       allow read: if isAdmin();
-      allow create: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == 1;
-      allow update: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == resource.data.visits + 1;
+      allow create: if request.resource.data.keys().hasOnly(['visits', 'pageviews'])
+        && request.resource.data.pageviews == 1
+        && request.resource.data.get('visits', 1) == 1;
+      allow update: if request.resource.data.keys().hasOnly(['visits', 'pageviews'])
+        && request.resource.data.get('pageviews', 0) == resource.data.get('pageviews', 0) + 1
+        && request.resource.data.get('visits', 0) - resource.data.get('visits', 0) in [0, 1];
     }
 
     // ---------- Journal des actions admin ----------

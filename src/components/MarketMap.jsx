@@ -31,7 +31,7 @@ export default function MarketMap({ markets, height = 420, zoom }) {
         .addTo(layer)
         .bindPopup(
           `<strong>${esc(m.name)}</strong><br>${esc(m.locality)}<br>${nd ? 'Prochain : ' + esc(formatDate(nd.date)) : 'Date à venir'}` +
-            `<br><a href="#/marches/${encodeURIComponent(m.id)}">Voir la fiche</a>` +
+            `<br><a href="${import.meta.env.BASE_URL}marches/${encodeURIComponent(m.id)}">Voir la fiche</a>` +
             (m.approximate ? '<br><small>Position approximative</small>' : '')
         );
     });

@@ -2,14 +2,47 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MarketDay — les jours de marché du Bénin</title>
-    <meta name="description" content="Consultez les jours de marché du Bénin, recevez des rappels et évitez les trajets inutiles." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MarketDay — Les jours de marché du Bénin</title>
+    <meta name="description" content="Les jours de marché du Bénin en un seul endroit : calendrier, comptes à rebours et rappels la veille et le jour même pour éviter les trajets inutiles." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prudo229.github.io/marche/" />
     <meta name="theme-color" content="#0e7a4b" />
-    <link rel="icon" type="image/svg+xml" href="./logo-mark.svg" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+
+    <!-- Partage sur les réseaux sociaux (Facebook, WhatsApp, X, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MarketDay" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="MarketDay — Les jours de marché du Bénin" />
+    <meta property="og:description" content="Calendrier des marchés du Bénin et rappels la veille et le jour même. Fini les trajets pour rien." />
+    <meta property="og:url" content="https://prudo229.github.io/marche/" />
+    <meta property="og:image" content="https://prudo229.github.io/marche/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MarketDay — Le bon marché, le bon jour. Commerçante au marché avec des paniers de tomates et de piments." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://prudo229.github.io/marche/og-image.jpg" />
+
+    <!-- Icônes et application installable -->
+    <link rel="icon" href="%BASE_URL%favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MarketDay" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <script>
+      // Point 4 de la checklist : force le HTTPS (hors développement local).
+      if (location.protocol === 'http:' && !/^(localhost|127\.|192\.168\.)/.test(location.hostname)) {
+        location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+      }
+    </script>
   </head>
   <body>
+    <noscript>MarketDay a besoin de JavaScript pour afficher les jours de marché. Activez-le dans votre navigateur.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

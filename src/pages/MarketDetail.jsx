@@ -9,6 +9,9 @@ import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
 import { beninInstant, formatDate, relativeDayLabel, upcomingDates, WEEKDAYS } from '../lib/dates';
+import { asset } from '../lib/asset';
+import { usePageMeta } from '../lib/usePageMeta';
+import { marketMeta } from '../lib/pageMeta';
 
 export default function MarketDetail() {
   const { id } = useParams();
@@ -18,6 +21,8 @@ export default function MarketDetail() {
   const [msg, setMsg] = useState('');
   const [sent, setSent] = useState(false);
   const m = markets.find((x) => x.id === id);
+  usePageMeta(m ? marketMeta(m) : { title: 'Marché introuvable | MarketDay', description: '', noindex: !loadingMarkets });
+  const [website, setWebsite] = useState(''); // piège anti-robots
   if (loadingMarkets) return <div className="container section muted">Chargement…</div>;
   if (!m) return <div className="container section"><h2>Marché introuvable</h2><Link to="/marches">← Tous les marchés</Link></div>;
   const dates = upcomingDates(m, { count: 6 });
@@ -25,6 +30,10 @@ export default function MarketDetail() {
 
   const send = async (e) => {
     e.preventDefault();
+    // Anti-spam : champ caché rempli = robot ; et un signalement par minute maximum.
+    const last = Number(localStorage.getItem('jdm-last-report') || 0);
+    if (website || Date.now() - last < 60000) { setSent(true); return; }
+    localStorage.setItem('jdm-last-report', String(Date.now()));
     await addDoc(collection(db, 'reports'), { marketId: m.id, marketName: m.name, message: msg.slice(0, 1000), uid: user?.uid || null, createdAt: serverTimestamp(), status: 'nouveau' });
     setSent(true);
   };
@@ -34,7 +43,7 @@ export default function MarketDetail() {
       <div className="page-head"><Link to="/marches">← Tous les marchés</Link></div>
       <div className="grid grid-2" style={{ alignItems: 'start', gap: '2rem' }}>
         <div>
-          <img src={m.photo} alt={`Marché : ${m.name}`} style={{ borderRadius: 24, width: '100%', aspectRatio: '4/3', objectFit: 'cover', boxShadow: 'var(--shadow)' }} />
+          <img src={asset(m.photo)} alt={`Marché : ${m.name}`} style={{ borderRadius: 24, width: '100%', aspectRatio: '4/3', objectFit: 'cover', boxShadow: 'var(--shadow)' }} />
         </div>
         <div className="stack">
           <div className="eyebrow">{m.department} · {m.locality}</div>
@@ -106,7 +115,8 @@ export default function MarketDetail() {
             <form onSubmit={send}>
               <div className="field">
                 <label htmlFor="r">Qu'est-ce qui est incorrect ?</label>
-                <textarea id="r" required maxLength={1000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Ex. : le marché se tient le mardi, pas le mercredi." />
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
+                <textarea id="r" required minLength={10} maxLength={1000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Ex. : le marché se tient le mardi, pas le mercredi." />
               </div>
               <button className="btn btn-primary" type="submit">Envoyer</button>
             </form>

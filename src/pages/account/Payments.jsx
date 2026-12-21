@@ -4,13 +4,14 @@ import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../../components/Modal';
 import { formatDateTime } from '../../lib/dates';
+import { asset } from '../../lib/asset';
 
 const STATUS = { approved: ['badge-ok', 'Payé'], pending: ['badge-warn', 'En attente'], declined: ['badge-danger', 'Refusé'], canceled: ['badge-danger', 'Annulé'], refunded: ['', 'Remboursé'] };
 
 export function Receipt({ p }) {
   return (
     <div className="stack" id="receipt">
-      <div className="row"><img src="./logo-mark.svg" width="40" alt="" /><strong>MarketDay — Reçu</strong></div>
+      <div className="row"><img src={asset('logo-mark.svg')} width="40" alt="" /><strong>MarketDay — Reçu</strong></div>
       <table>
         <tbody>
           <tr><th>N° de reçu</th><td>{p.receiptNumber || p.id}</td></tr>

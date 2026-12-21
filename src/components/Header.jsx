@@ -4,6 +4,7 @@ import Logo from './Logo';
 import NotificationBell from './NotificationBell';
 import { useAuth } from '../context/AuthContext';
 import { THEMES, useTheme } from '../context/ThemeContext';
+import InstallButton from './InstallButton';
 
 export default function Header() {
   const { user, isAdmin, logout } = useAuth();
@@ -23,10 +24,11 @@ export default function Header() {
           <NavLink to="/calendrier">Calendrier</NavLink>
           <NavLink to="/tarifs">Tarifs</NavLink>
           <NavLink to="/faq">FAQ</NavLink>
+          <InstallButton className="btn-link install" label="📲 Installer" />
           {user && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user ? (
-            <a href="#/" onClick={(e) => { e.preventDefault(); logout().then(() => navigate('/')); }}>Déconnexion</a>
+            <a href="/" onClick={(e) => { e.preventDefault(); logout().then(() => navigate('/')); }}>Déconnexion</a>
           ) : (
             <>
               <NavLink to="/connexion">Connexion</NavLink>

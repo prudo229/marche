@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import InstallButton from './InstallButton';
+import { openConsent } from '../lib/consent';
 
 export default function Footer() {
   return (
@@ -17,11 +19,16 @@ export default function Footer() {
           <Link to="/calendrier">Calendrier</Link>
           <Link to="/tarifs">Abonnement</Link>
           <Link to="/faq">Questions fréquentes</Link>
+          <Link to="/installer">Installer l'application</Link>
+          <Link to="/confidentialite">Politique de confidentialité</Link>
+          <Link to="/conditions">Conditions générales</Link>
+          <button className="btn-link" onClick={openConsent}>Gérer les cookies</button>
         </div>
         <div className="small">
           <strong>Une date incorrecte ?</strong>
           <p className="muted">Signalez-la depuis la fiche du marché : l'équipe vérifie chaque retour avant de mettre à jour le calendrier.</p>
-          <p className="muted">© {new Date().getFullYear()} MarketDay</p>
+          <InstallButton />
+          <p className="muted" style={{ marginTop: '1rem' }}>© {new Date().getFullYear()} MarketDay</p>
         </div>
       </div>
     </footer>

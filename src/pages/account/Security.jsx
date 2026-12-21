@@ -18,6 +18,7 @@ export default function Security() {
     e.preventDefault();
     setMsg(null);
     if (pw.next.length < 8) return setMsg({ t: 'error', m: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' });
+    if (!/[A-Za-z]/.test(pw.next) || !/\d/.test(pw.next)) return setMsg({ t: 'error', m: 'Le mot de passe doit contenir au moins une lettre et un chiffre.' });
     if (pw.next !== pw.confirm) return setMsg({ t: 'error', m: 'Les mots de passe ne correspondent pas.' });
     setBusy(true);
     try {

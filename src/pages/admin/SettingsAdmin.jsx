@@ -51,6 +51,9 @@ export default function SettingsAdmin() {
       <div className="card">
         <h3>Général</h3>
         <div className="field"><label>Période de grâce après expiration (heures)</label><input className="input" type="number" min="0" value={gen.graceHours} onChange={(e) => setGen({ ...gen, graceHours: e.target.value })} /><div className="hint">Pendant ce délai, les fonctions abonnés restent actives. Appliqué aux prochains paiements.</div></div>
+        <div className="field"><label>Nom de l'éditeur (pages légales)</label><input className="input" value={gen.editorName || ''} onChange={(e) => setGen({ ...gen, editorName: e.target.value })} placeholder="Ex. : MarketDay SARL ou votre nom" /></div>
+        <div className="field"><label>Adresse de l'éditeur</label><input className="input" value={gen.editorAddress || ''} onChange={(e) => setGen({ ...gen, editorAddress: e.target.value })} placeholder="Ville, quartier, Bénin" /></div>
+        <div className="field"><label>Téléphone de contact</label><input className="input" value={gen.editorPhone || ''} onChange={(e) => setGen({ ...gen, editorPhone: e.target.value })} /></div>
         <div className="field"><label>E-mail de support</label><input className="input" type="email" value={gen.supportEmail} onChange={(e) => setGen({ ...gen, supportEmail: e.target.value })} /></div>
         <div className="field"><label>Message d'information affiché en haut du site (vide = aucun)</label><input className="input" value={gen.maintenanceMessage} onChange={(e) => setGen({ ...gen, maintenanceMessage: e.target.value })} /></div>
       </div>

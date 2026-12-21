@@ -6,6 +6,7 @@ import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { beninInstant, nextDate } from '../lib/dates';
 import { FAQ } from '../lib/faq';
+import { asset } from '../lib/asset';
 
 export default function Home() {
   const { markets, plans } = useData();
@@ -84,7 +85,7 @@ export default function Home() {
               <div className="step"><strong>Votre liste d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
             </div>
           </div>
-          <img src="images/marche-1.jpg" alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" />
+          <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" />
         </div>
       </section>
 

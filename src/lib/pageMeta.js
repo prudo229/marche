@@ -1,0 +1,25 @@
+// Titres et descriptions de chaque page (utilisés par le navigateur ET par le
+// script de build qui génère une page HTML par adresse pour les moteurs de recherche).
+export const APP = 'MarketDay';
+export const DEFAULT_DESC = 'Les jours de marché du Bénin en un seul endroit : calendrier, comptes à rebours et rappels la veille et le jour même pour éviter les trajets inutiles.';
+
+export const PAGES = {
+  '/': { title: `${APP} — Les jours de marché du Bénin`, description: DEFAULT_DESC },
+  '/marches': { title: `Marchés du Bénin par département | ${APP}`, description: 'Trouvez un marché par ville, département ou produit (légumes, céréales, igname…) et consultez ses prochaines dates.' },
+  '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin, avec les dates confirmées et estimées.' },
+  '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Activez les rappels de marché par application, e-mail ou SMS et votre liste d'achats, à partir de 200 FCFA par mois." },
+  '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les dates confirmées ou estimées : toutes les réponses.' },
+  '/installer': { title: `Installer l'application | ${APP}`, description: "Installez MarketDay sur votre téléphone Android ou iPhone, ou sur votre ordinateur, en quelques secondes." },
+  '/confidentialite': { title: `Politique de confidentialité | ${APP}`, description: 'Quelles données MarketDay collecte, pourquoi, combien de temps et comment exercer vos droits.' },
+  '/conditions': { title: `Conditions générales | ${APP}`, description: "Conditions générales d'utilisation et de vente de MarketDay : service, abonnement, paiement, résiliation." },
+  '/connexion': { title: `Connexion | ${APP}`, description: 'Connectez-vous à votre espace MarketDay.', noindex: true },
+  '/mot-de-passe-oublie': { title: `Mot de passe oublié | ${APP}`, description: 'Recevez un lien pour réinitialiser votre mot de passe MarketDay.', noindex: true },
+  '/inscription': { title: `Créer un compte gratuit | ${APP}`, description: 'Créez votre compte MarketDay gratuitement et suivez vos marchés préférés.' },
+};
+
+export function marketMeta(m) {
+  return {
+    title: `${m.name} (${m.locality}) — jours de marché | ${APP}`,
+    description: `Prochaines dates du ${m.name} à ${m.locality} (${m.department}) : compte à rebours, localisation et rappels. ${m.description || ''}`.slice(0, 300),
+  };
+}

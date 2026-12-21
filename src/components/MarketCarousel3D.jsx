@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { asset } from '../lib/asset';
 
 // Carrousel 3D en CSS pur : léger, sans bibliothèque 3D.
 export default function MarketCarousel3D({ markets }) {
@@ -15,7 +16,7 @@ export default function MarketCarousel3D({ markets }) {
             className="carousel-face"
             style={{ transform: `rotateY(${(360 / n) * i}deg) translateZ(${radius}px)` }}
           >
-            <img src={m.photo} alt="" loading="lazy" />
+            <img src={asset(m.photo)} alt="" loading="lazy" />
             <div className="cap">
               <strong>{m.name}</strong>
               <span>{m.locality} · {m.department}</span>

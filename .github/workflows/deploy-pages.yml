@@ -25,6 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          BASE_PATH: /marche/
+          SITE_URL: https://prudo229.github.io/marche
+          # Clé de SITE reCAPTCHA v3 (publique) pour Firebase App Check — facultatif
+          VITE_RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

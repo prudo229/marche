@@ -1,14 +1,24 @@
 {
-  "name": "MarketDay",
+  "id": "./",
+  "name": "MarketDay — Les jours de marché du Bénin",
   "short_name": "MarketDay",
-  "description": "Les jours de marché du Bénin, avec rappels.",
+  "description": "Les jours de marché du Bénin, avec rappels la veille et le jour même.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fbf6ec",
   "theme_color": "#0e7a4b",
   "lang": "fr",
+  "categories": ["lifestyle", "shopping", "utilities"],
   "icons": [
-    { "src": "logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "logo-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Calendrier", "url": "calendrier", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mes marchés", "url": "compte/marches", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
