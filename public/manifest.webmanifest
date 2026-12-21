@@ -1,0 +1,14 @@
+{
+  "name": "Jour de Marché",
+  "short_name": "Jour de Marché",
+  "description": "Les jours de marché du Bénin, avec rappels.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ec",
+  "theme_color": "#0e7a4b",
+  "lang": "fr",
+  "icons": [
+    { "src": "logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

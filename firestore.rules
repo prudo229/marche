@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore — Jour de Marché
+// Principe : le navigateur ne peut jamais s'attribuer un abonnement ni un rôle admin.
+// Les abonnements sont écrits par les Cloud Functions (après vérification FedaPay)
+// ou par un administrateur (geste commercial, journalisé).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSuperAdmin() { return signedIn() && request.auth.uid == '1FB9HiQH4CaWFyIwyyYJQShr4fd2'; }
+    function isAdmin() {
+      return isSuperAdmin()
+        || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function hasActiveSub(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return 'subscription' in u && 'accessUntil' in u.subscription && u.subscription.accessUntil > request.time;
+    }
+    function notDisabled(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return !('disabled' in u) || u.disabled != true;
+    }
+
+    // ---------- Marchés : lecture publique, écriture admin ----------
+    match /markets/{marketId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Réglages (formules, notifications, général) ----------
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Utilisateurs ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'email', 'phone', 'followedMarkets', 'notificationPrefs', 'onboarded', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60
+        && request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60;
+
+      // Le client ne modifie que ses propres champs « non sensibles ».
+      allow update: if (isOwner(uid) && notDisabled(uid)
+          && onlyChanges(['firstName', 'lastName', 'phone', 'followedMarkets', 'notificationPrefs', 'onboarded', 'email'])
+          && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+          && request.resource.data.firstName.size() <= 60
+          && request.resource.data.lastName.size() <= 60
+          && (!('followedMarkets' in request.resource.data) || request.resource.data.followedMarkets.size() <= 50))
+        || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // Liste d'achats : réservée aux abonnés actifs.
+      match /shoppingList/{itemId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && hasActiveSub(uid)
+          && request.resource.data.text is string && request.resource.data.text.size() <= 200;
+      }
+
+      // Notifications in-app : créées par le serveur, l'utilisateur les marque comme lues.
+      match /notifications/{nid} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow update: if isOwner(uid) && onlyChanges(['read']);
+        allow delete: if isOwner(uid);
+        allow create: if isAdmin();
+      }
+    }
+
+    // ---------- Administrateurs (création strictement contrôlée) ----------
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && uid != '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
+    }
+
+    // ---------- Paiements : écrits uniquement par les Cloud Functions ----------
+    match /payments/{pid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------- Signalements d'erreurs ----------
+    match /reports/{rid} {
+      allow create: if request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000
+        && request.resource.data.status == 'nouveau'
+        && (request.resource.data.uid == null || isOwner(request.resource.data.uid));
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- Statistiques de visites (+1 uniquement) ----------
+    match /stats/{day} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == 1;
+      allow update: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == resource.data.visits + 1;
+    }
+
+    // ---------- Journal des actions admin ----------
+    match /auditLog/{id} {
+      allow create: if isAdmin() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+    }
+
+    // Collections internes du serveur (file d'e-mails, SMS, rappels envoyés).
+    match /mail/{id} { allow read, write: if false; }
+    match /sms/{id} { allow read, write: if false; }
+    match /sentReminders/{id} { allow read, write: if false; }
+  }
+}

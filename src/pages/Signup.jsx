@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { auth, db } from '../firebase';
+import { authError } from '../lib/authErrors';
+
+export const DEFAULT_PREFS = { inapp: true, email: true, sms: false, marketReminders: true, expiryReminders: true };
+
+export default function Signup() {
+  const [f, setF] = useState({ firstName: '', lastName: '', email: '', password: '', confirm: '' });
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setErr('');
+    if (f.password.length < 8) return setErr('Le mot de passe doit contenir au moins 8 caractères.');
+    if (f.password !== f.confirm) return setErr('Les deux mots de passe ne correspondent pas.');
+    setBusy(true);
+    try {
+      const { user } = await createUserWithEmailAndPassword(auth, f.email.trim(), f.password);
+      const displayName = `${f.firstName.trim()} ${f.lastName.trim()}`;
+      await updateProfile(user, { displayName });
+      await setDoc(doc(db, 'users', user.uid), {
+        firstName: f.firstName.trim(),
+        lastName: f.lastName.trim(),
+        email: user.email,
+        phone: '',
+        followedMarkets: [],
+        notificationPrefs: DEFAULT_PREFS,
+        onboarded: false,
+        createdAt: serverTimestamp(),
+      });
+      sendEmailVerification(user).catch(() => {});
+      navigate('/compte', { replace: true });
+    } catch (e2) {
+      setErr(authError(e2));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="auth-box card">
+      <h2>Créer un compte</h2>
+      <p className="muted small">Gratuit. Vous pourrez vous abonner ensuite pour activer les rappels.</p>
+      {err && <div className="alert alert-error">{err}</div>}
+      <form onSubmit={submit}>
+        <div className="grid grid-2" style={{ gap: '0 1rem', gridTemplateColumns: '1fr 1fr' }}>
+          <div className="field"><label htmlFor="fn">Prénom</label><input id="fn" className="input" required autoComplete="given-name" value={f.firstName} onChange={set('firstName')} /></div>
+          <div className="field"><label htmlFor="ln">Nom</label><input id="ln" className="input" required autoComplete="family-name" value={f.lastName} onChange={set('lastName')} /></div>
+        </div>
+        <div className="field"><label htmlFor="em">E-mail</label><input id="em" className="input" type="email" required autoComplete="email" value={f.email} onChange={set('email')} /></div>
+        <div className="field"><label htmlFor="pw">Mot de passe</label><input id="pw" className="input" type="password" required autoComplete="new-password" value={f.password} onChange={set('password')} /><div className="hint">8 caractères minimum.</div></div>
+        <div className="field"><label htmlFor="pc">Confirmer le mot de passe</label><input id="pc" className="input" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} /></div>
+        <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
+      </form>
+      <p className="small" style={{ marginTop: '1rem' }}>Déjà inscrit ? <Link to="/connexion">Se connecter</Link></p>
+    </div>
+  );
+}

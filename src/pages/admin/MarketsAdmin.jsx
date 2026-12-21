@@ -1,0 +1,174 @@
+import { useEffect, useState } from 'react';
+import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+import { SEED_MARKETS, DEFAULT_PLANS, DEFAULT_NOTIFICATION_SETTINGS, DEFAULT_GENERAL_SETTINGS } from '../../lib/seed';
+import { formatDate, nextDate, WEEKDAYS } from '../../lib/dates';
+import { normalize } from '../../lib/search';
+import { logAction } from './audit';
+import Modal from '../../components/Modal';
+
+const EMPTY = { id: '', name: '', locality: '', department: '', description: '', tags: [], photo: 'images/marche-1.jpg', lat: '', lng: '', approximate: true, hours: '06:00', dates: [], recurrence: { type: 'none' }, hidden: false };
+const PHOTOS = [1, 2, 3, 4, 5, 6].map((i) => `images/marche-${i}.jpg`);
+
+function MarketForm({ initial, onClose }) {
+  const { user } = useAuth();
+  const [m, setM] = useState({ ...EMPTY, ...initial, tagsText: (initial?.tags || []).join(', ') });
+  const [newDate, setNewDate] = useState('');
+  const [err, setErr] = useState('');
+  const isNew = !initial?.id;
+  const set = (k) => (e) => setM({ ...m, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const rec = m.recurrence || { type: 'none' };
+  const setRec = (r) => setM({ ...m, recurrence: r });
+
+  const save = async (e) => {
+    e.preventDefault();
+    setErr('');
+    const id = isNew ? normalize(m.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : m.id;
+    if (!id) return setErr('Nom invalide.');
+    if (isNew && (await getDoc(doc(db, 'markets', id))).exists()) return setErr('Un marché avec ce nom existe déjà.');
+    const { tagsText, ...rest } = m;
+    const data = {
+      ...rest,
+      id,
+      tags: tagsText.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
+      lat: m.lat === '' ? null : Number(m.lat),
+      lng: m.lng === '' ? null : Number(m.lng),
+      dates: [...m.dates].sort((a, b) => a.date.localeCompare(b.date)),
+      updatedAt: serverTimestamp(),
+      updatedBy: user.uid,
+    };
+    await setDoc(doc(db, 'markets', id), data);
+    await logAction(user, isNew ? 'market.create' : 'market.update', id);
+    onClose();
+  };
+
+  return (
+    <Modal title={isNew ? 'Nouveau marché' : `Modifier : ${initial.name}`} onClose={onClose}>
+      <form onSubmit={save}>
+        {err && <div className="alert alert-error">{err}</div>}
+        <div className="field"><label>Nom du marché</label><input className="input" required value={m.name} onChange={set('name')} /></div>
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem' }}>
+          <div className="field"><label>Localité</label><input className="input" required value={m.locality} onChange={set('locality')} /></div>
+          <div className="field"><label>Département</label><input className="input" required value={m.department} onChange={set('department')} list="depts" /></div>
+        </div>
+        <datalist id="depts">{['Alibori', 'Atacora', 'Atlantique', 'Borgou', 'Collines', 'Couffo', 'Donga', 'Littoral', 'Mono', 'Ouémé', 'Plateau', 'Zou'].map((d) => <option key={d} value={d} />)}</datalist>
+        <div className="field"><label>Description</label><textarea value={m.description} onChange={set('description')} /></div>
+        <div className="field"><label>Produits / mots-clés (séparés par des virgules)</label><input className="input" value={m.tagsText} onChange={set('tagsText')} placeholder="légumes, céréales, poissons" /><div className="hint">Utilisés pour la recherche par besoin.</div></div>
+        <div className="field">
+          <label>Photo</label>
+          <div className="row">{PHOTOS.map((p) => <button type="button" key={p} onClick={() => setM({ ...m, photo: p })} style={{ padding: 0, border: m.photo === p ? '3px solid var(--primary)' : '3px solid transparent', borderRadius: 10, background: 'none', cursor: 'pointer' }}><img src={p} alt="" width="64" height="44" style={{ objectFit: 'cover', borderRadius: 7 }} /></button>)}</div>
+          <input className="input" style={{ marginTop: '.5rem' }} value={m.photo} onChange={set('photo')} placeholder="ou URL d'une image" />
+        </div>
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr 1fr', gap: '0 1rem' }}>
+          <div className="field"><label>Latitude</label><input className="input" type="number" step="any" value={m.lat ?? ''} onChange={set('lat')} /></div>
+          <div className="field"><label>Longitude</label><input className="input" type="number" step="any" value={m.lng ?? ''} onChange={set('lng')} /></div>
+          <div className="field"><label>Ouverture</label><input className="input" type="time" value={m.hours} onChange={set('hours')} /></div>
+        </div>
+        <label className="checkbox"><input type="checkbox" checked={!!m.approximate} onChange={set('approximate')} /> Position approximative</label>
+
+        <h4 style={{ marginTop: '1rem' }}>Jour habituel (dates « estimées »)</h4>
+        <select value={rec.type} onChange={(e) => setRec(e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 4, anchor: '' } : { type: 'none' })}>
+          <option value="none">Aucun (seulement les dates ci-dessous)</option>
+          <option value="weekly">Chaque semaine, certains jours</option>
+          <option value="interval">Tous les N jours</option>
+        </select>
+        {rec.type === 'weekly' && (
+          <div className="row" style={{ marginTop: '.5rem' }}>
+            {WEEKDAYS.map((w, i) => (
+              <label key={w} className="checkbox" style={{ margin: 0 }}>
+                <input type="checkbox" checked={rec.weekdays.includes(i)} onChange={() => setRec({ ...rec, weekdays: rec.weekdays.includes(i) ? rec.weekdays.filter((x) => x !== i) : [...rec.weekdays, i] })} /> {w.slice(0, 3)}
+              </label>
+            ))}
+          </div>
+        )}
+        {rec.type === 'interval' && (
+          <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem', marginTop: '.5rem' }}>
+            <div className="field"><label>Tous les … jours</label><input className="input" type="number" min="2" max="30" value={rec.everyDays} onChange={(e) => setRec({ ...rec, everyDays: Number(e.target.value) })} /></div>
+            <div className="field"><label>Date de référence</label><input className="input" type="date" required value={rec.anchor} onChange={(e) => setRec({ ...rec, anchor: e.target.value })} /></div>
+          </div>
+        )}
+
+        <h4 style={{ marginTop: '1rem' }}>Dates précises</h4>
+        <p className="hint">Cochez « vérifiée » uniquement pour une date confirmée sur place. Une date « annulée » retire le jour estimé correspondant.</p>
+        {m.dates.map((d, i) => (
+          <div key={d.date} className="list-item">
+            <span style={{ flex: 1 }}>{formatDate(d.date)}</span>
+            <label className="checkbox" style={{ margin: 0 }}><input type="checkbox" checked={!!d.verified} onChange={() => setM({ ...m, dates: m.dates.map((x, j) => (j === i ? { ...x, verified: !x.verified } : x)) })} /> vérifiée</label>
+            <label className="checkbox" style={{ margin: 0 }}><input type="checkbox" checked={!!d.cancelled} onChange={() => setM({ ...m, dates: m.dates.map((x, j) => (j === i ? { ...x, cancelled: !x.cancelled } : x)) })} /> annulée</label>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setM({ ...m, dates: m.dates.filter((_, j) => j !== i) })} aria-label="Retirer">✕</button>
+          </div>
+        ))}
+        <div className="row" style={{ marginTop: '.5rem' }}>
+          <input className="input" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={{ width: 'auto' }} />
+          <button type="button" className="btn btn-sm" disabled={!newDate || m.dates.some((d) => d.date === newDate)} onClick={() => { setM({ ...m, dates: [...m.dates, { date: newDate, verified: true }] }); setNewDate(''); }}>Ajouter la date</button>
+        </div>
+        <label className="checkbox" style={{ marginTop: '1rem' }}><input type="checkbox" checked={!!m.hidden} onChange={set('hidden')} /> Masquer ce marché du site public</label>
+        <div className="row" style={{ marginTop: '1rem' }}>
+          <button className="btn btn-primary">Enregistrer</button>
+          <button type="button" className="btn" onClick={onClose}>Annuler</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export default function MarketsAdmin() {
+  const { user } = useAuth();
+  const [list, setList] = useState(null);
+  const [edit, setEdit] = useState(null);
+  const [msg, setMsg] = useState('');
+  useEffect(() => onSnapshot(collection(db, 'markets'), (s) => setList(s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name))), (e) => setMsg(e.message)), []);
+
+  const seed = async () => {
+    const b = writeBatch(db);
+    SEED_MARKETS.forEach((m) => b.set(doc(db, 'markets', m.id), { ...m, updatedAt: serverTimestamp(), updatedBy: user.uid }));
+    b.set(doc(db, 'settings', 'plans'), { plans: DEFAULT_PLANS }, { merge: true });
+    b.set(doc(db, 'settings', 'notifications'), DEFAULT_NOTIFICATION_SETTINGS, { merge: true });
+    b.set(doc(db, 'settings', 'general'), DEFAULT_GENERAL_SETTINGS, { merge: true });
+    await b.commit();
+    await logAction(user, 'market.seed', `${SEED_MARKETS.length} marchés`);
+    setMsg(`${SEED_MARKETS.length} marchés importés, ainsi que les réglages par défaut.`);
+  };
+  const remove = async (m) => {
+    if (!confirm(`Supprimer définitivement « ${m.name} » ?`)) return;
+    await deleteDoc(doc(db, 'markets', m.id));
+    await logAction(user, 'market.delete', m.id);
+  };
+
+  if (!list) return <p className="muted">Chargement…</p>;
+  return (
+    <div className="stack">
+      {msg && <div className="alert alert-ok">{msg}</div>}
+      {list.length === 0 && (
+        <div className="alert alert-warn">
+          <strong>La base ne contient encore aucun marché.</strong> Le site affiche pour l'instant le calendrier du cahier des charges.
+          <div style={{ marginTop: '.6rem' }}><button className="btn btn-primary btn-sm" onClick={seed}>Importer les {SEED_MARKETS.length} marchés initiaux et les réglages</button></div>
+        </div>
+      )}
+      <div className="row"><h3 style={{ margin: 0 }}>{list.length} marchés</h3><span className="spacer" /><button className="btn btn-primary" onClick={() => setEdit({})}>+ Ajouter un marché</button></div>
+      <div className="card table-wrap">
+        <table>
+          <thead><tr><th>Marché</th><th>Localité</th><th>Prochaine date</th><th /></tr></thead>
+          <tbody>
+            {list.map((m) => {
+              const n = nextDate(m);
+              return (
+                <tr key={m.id}>
+                  <td><strong>{m.name}</strong> {m.hidden && <span className="badge">masqué</span>}</td>
+                  <td>{m.locality}<div className="muted small">{m.department}</div></td>
+                  <td>{n ? <>{formatDate(n.date)} <span className={`badge ${n.verified ? 'badge-ok' : 'badge-warn'}`}>{n.verified ? 'confirmée' : 'estimée'}</span></> : <span className="badge badge-danger">à compléter</span>}</td>
+                  <td className="row" style={{ justifyContent: 'flex-end' }}>
+                    <button className="btn btn-sm" onClick={() => setEdit(m)}>Modifier</button>
+                    <button className="btn btn-sm btn-ghost" onClick={() => remove(m)} aria-label="Supprimer">🗑</button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {edit && <MarketForm initial={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
