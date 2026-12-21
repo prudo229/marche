@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { collection, documentId, getAggregateFromServer, getCountFromServer, getDocs, limit, orderBy, query, sum, Timestamp, where } from 'firebase/firestore';
 import { db } from '../../firebase';
 import BarChart from '../../components/BarChart';
+import { TRIAL_MS } from '../../lib/trial';
 import { addDays, beninDateStr, formatDateTime } from '../../lib/dates';
 
 export default function Dashboard() {
@@ -14,6 +15,7 @@ export default function Dashboard() {
         const now = Timestamp.now();
         const today = beninDateStr();
         const start = addDays(today, -29);
+        const trial = await getCountFromServer(query(collection(db, 'users'), where('createdAt', '>', Timestamp.fromMillis(Date.now() - TRIAL_MS)))).catch(() => null);
         const [users, active, subscribers, revenue, payCount, visitsSnap, recent] = await Promise.all([
           getCountFromServer(collection(db, 'users')),
           getCountFromServer(query(collection(db, 'users'), where('subscription.accessUntil', '>', now))),
@@ -31,6 +33,7 @@ export default function Dashboard() {
         });
         setS({
           users: users.data().count,
+          trial: trial ? trial.data().count : 0,
           active: active.data().count,
           subscribers: subscribers.data().count,
           revenue: revenue.data().total || 0,
@@ -51,7 +54,8 @@ export default function Dashboard() {
   if (!s) return <p className="muted">Chargement des statistiques…</p>;
   const tiles = [
     ['Inscrits', s.users],
-    ['Abonnements actifs', s.active],
+    ['Abonnés payants actifs', s.active],
+    ['En mois gratuit', s.trial],
     ['Clients ayant déjà payé', s.subscribers],
     ['Revenus encaissés', `${s.revenue.toLocaleString('fr-FR')} FCFA`],
     ['Paiements validés', s.payCount],

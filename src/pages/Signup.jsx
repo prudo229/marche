@@ -4,6 +4,7 @@ import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } 
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { authError } from '../lib/authErrors';
+import PasswordInput from '../components/PasswordInput';
 
 export const DEFAULT_PREFS = { inapp: true, email: true, sms: false, marketReminders: true, expiryReminders: true };
 
@@ -51,7 +52,7 @@ export default function Signup({ onSwitch }) {
   return (
     <div className="auth-box card">
       <h2>Créer un compte</h2>
-      <p className="muted small">Gratuit. Vous pourrez vous abonner ensuite pour activer les rappels.</p>
+      <p className="muted small">🎁 <strong>1 mois offert</strong> avec toutes les fonctionnalités : rappels, liste d'achats, notifications. Sans carte, sans engagement.</p>
       {err && <div className="alert alert-error">{err}</div>}
       <form onSubmit={submit}>
         <div className="grid grid-2" style={{ gap: '0 1rem', gridTemplateColumns: '1fr 1fr' }}>
@@ -59,8 +60,8 @@ export default function Signup({ onSwitch }) {
           <div className="field"><label htmlFor="ln">Nom</label><input id="ln" className="input" required minLength={2} maxLength={60} autoComplete="family-name" value={f.lastName} onChange={set('lastName')} /></div>
         </div>
         <div className="field"><label htmlFor="em">E-mail</label><input id="em" className="input" type="email" required autoComplete="email" value={f.email} onChange={set('email')} /></div>
-        <div className="field"><label htmlFor="pw">Mot de passe</label><input id="pw" className="input" type="password" required minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} /><div className="hint">8 caractères minimum, avec au moins une lettre et un chiffre.</div></div>
-        <div className="field"><label htmlFor="pc">Confirmer le mot de passe</label><input id="pc" className="input" type="password" required autoComplete="new-password" value={f.confirm} onChange={set('confirm')} /></div>
+        <div className="field"><label htmlFor="pw">Mot de passe</label><PasswordInput id="pw" autoComplete="new-password" minLength={8} value={f.password} onChange={set('password')} /><div className="hint">8 caractères minimum, avec au moins une lettre et un chiffre.</div></div>
+        <div className="field"><label htmlFor="pc">Confirmer le mot de passe</label><PasswordInput id="pc" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} /></div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
         <label className="checkbox" style={{ alignItems: 'flex-start' }}>
           <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} required />

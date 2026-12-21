@@ -21,6 +21,7 @@ import AuthLanding from './pages/AuthLanding';
 import NotFound from './pages/NotFound';
 import { Privacy, Terms } from './pages/Legal';
 import CookieBanner from './components/CookieBanner';
+import TrialBanner from './components/TrialBanner';
 import { usePageMeta } from './lib/usePageMeta';
 
 const Account = lazy(() => import('./pages/Account'));
@@ -36,7 +37,7 @@ const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/confiden
 
 export default function App() {
   const { pathname } = useLocation();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, isAdmin } = useAuth();
   const { general } = useData();
 
   useEffect(() => { window.scrollTo(0, 0); trackPageView(); }, [pathname]);
@@ -56,6 +57,7 @@ export default function App() {
       <WelcomeIntro />
       {general?.maintenanceMessage && <div className="alert alert-warn" style={{ borderRadius: 0, margin: 0, textAlign: 'center' }}>{general.maintenanceMessage}</div>}
       <Header />
+      <TrialBanner />
       <main style={{ minHeight: '70vh' }}>
         {loading ? (
           <div className="container section center muted">Chargement…</div>
@@ -77,7 +79,7 @@ export default function App() {
             <Route path="/inscription" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="inscription" />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
             <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
-            <Route path="/compte/*" element={<RequireAuth><Account /></RequireAuth>} />
+            <Route path="/compte/*" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Account />}</RequireAuth>} />
             <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>

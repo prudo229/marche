@@ -21,14 +21,14 @@ const TABS = [
 
 export default function Account() {
   const { user, profile, subscription } = useAuth();
-  const soon = subscription.active && subscription.expiresAtMs - Date.now() < 3 * 86400000;
+  const soon = subscription.paidActive && subscription.expiresAtMs - Date.now() < 3 * 86400000;
   return (
     <div className="container" style={{ paddingBottom: '4rem' }}>
       <div className="page-head">
         <div className="eyebrow">Mon espace</div>
         <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.6rem)' }}>Bonjour {profile?.firstName || user.displayName || ''} 👋</h1>
         <div className="row">
-          {subscription.active ? <span className="badge badge-ok">Abonné jusqu'au {formatDateTime(subscription.expiresAt)}</span> : <span className="badge">Compte gratuit</span>}
+          {subscription.paidActive ? <span className="badge badge-ok">Abonné jusqu'au {formatDateTime(subscription.expiresAt)}</span> : subscription.trialActive ? <span className="badge badge-ok">🎁 Mois gratuit jusqu'au {formatDateTime(subscription.trialEndsMs)}</span> : <span className="badge badge-warn">Mode gratuit limité</span>}
           {!user.emailVerified && <span className="badge badge-warn">E-mail non vérifié</span>}
         </div>
         {soon && <div className="alert alert-warn" style={{ marginTop: '1rem' }}>Votre abonnement expire bientôt. <NavLink to="/compte/abonnement">Renouveler maintenant</NavLink></div>}

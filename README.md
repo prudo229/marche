@@ -104,3 +104,9 @@ npm run dev
 2. Console Firebase › App Check : enregistrer l'application web avec la clé secrète reCAPTCHA.
 3. Dépôt GitHub › Settings › Secrets and variables › Actions › Variables : créer `RECAPTCHA_SITE_KEY` (la clé de site).
 4. Une fois le trafic vérifié dans App Check, activer l'application stricte pour Firestore et Functions.
+
+## Mois gratuit et rôle des administrateurs
+
+- **Mois offert** : chaque compte client a 30 jours d'accès complet à partir de sa création (`users/{uid}.createdAt`, imposé à l'heure du serveur par les règles). Un bandeau en haut du site affiche le compte à rebours. Une période payée commence à la fin du mois gratuit. Des rappels partent 3 jours et 1 jour avant la fin.
+- **Administrateurs** : ils consultent les abonnés (qui a payé, combien, jusqu'à quand) et les paiements. Ils ne peuvent ni modifier ni supprimer un compte client, et ne gèrent aucun mot de passe.
+- **Créer un administrateur** : Admin › Administrateurs › « Créer un compte administrateur ». Cela crée un nouveau compte de connexion réservé à l'administration (sans profil client). ⚠️ Republiez `firestore.rules` après cette mise à jour.

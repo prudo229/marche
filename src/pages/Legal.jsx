@@ -66,7 +66,7 @@ export function Terms() {
       <h2>2. Éditeur</h2>
       <Editor />
       <h2>3. Accès au service</h2>
-      <p>La consultation des marchés et du calendrier est gratuite et ouverte à tous. La création d'un compte est gratuite. Les rappels personnalisés et la liste d'achats sont réservés aux abonnés.</p>
+      <p>La consultation des marchés et du calendrier est gratuite et ouverte à tous. La création d'un compte est gratuite. Les rappels personnalisés et la liste d'achats sont réservés aux abonnés. Chaque nouveau compte client bénéficie d'un mois (30 jours) d'accès gratuit à toutes les fonctionnalités, sans engagement ni moyen de paiement ; à son terme, l'accès aux fonctions payantes est suspendu jusqu'à la souscription d'une formule, dont la période commence à la fin du mois gratuit.</p>
       <h2>4. Fiabilité des informations</h2>
       <p>Nous vérifions les dates avec soin. Une date <strong>« confirmée »</strong> a été vérifiée par notre équipe ; une date <strong>« estimée »</strong> est calculée à partir du jour habituel du marché et peut changer (jour férié, décision locale, événement). MarketDay ne peut être tenu responsable d'un déplacement fondé sur une date estimée, ni d'une modification décidée par les autorités ou les gestionnaires du marché. Signalez toute erreur depuis la fiche du marché.</p>
       <h2>5. Compte</h2>

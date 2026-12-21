@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebase';
 import { authError } from '../lib/authErrors';
+import PasswordInput from '../components/PasswordInput';
 
 export default function Login({ onSwitch }) {
   const [email, setEmail] = useState('');
@@ -32,7 +33,7 @@ export default function Login({ onSwitch }) {
       {err && <div className="alert alert-error">{err}</div>}
       <form onSubmit={submit}>
         <div className="field"><label htmlFor="e">E-mail</label><input id="e" className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-        <div className="field"><label htmlFor="p">Mot de passe</label><input id="p" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+        <div className="field"><label htmlFor="p">Mot de passe</label><PasswordInput id="p" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
       </form>
       <p className="small" style={{ marginTop: '1rem' }}><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>

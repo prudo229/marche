@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { auth, db, SUPER_ADMIN_UID } from '../firebase';
 import { toMillis } from '../lib/dates';
+import { TRIAL_MS } from '../lib/trial';
 
 const AuthCtx = createContext(null);
 
@@ -49,11 +50,22 @@ export function AuthProvider({ children }) {
   }, []);
 
   const sub = profile?.subscription || null;
+  const now = Date.now();
   const accessUntil = toMillis(sub?.accessUntil || sub?.expiresAt);
+  const paidActive = !!accessUntil && accessUntil > now;
+  // Essai gratuit d'un mois (comptes clients uniquement).
+  const createdMs = toMillis(profile?.createdAt);
+  const trialEndsMs = createdMs ? createdMs + TRIAL_MS : 0;
+  const trialActive = !isAdmin && !!trialEndsMs && trialEndsMs > now;
   const subscription = {
     ...sub,
     expiresAtMs: toMillis(sub?.expiresAt),
-    active: !!accessUntil && accessUntil > Date.now(),
+    paidActive,
+    trialActive,
+    trialEndsMs,
+    trialUsed: !!createdMs && !trialActive,
+    // « active » = toutes les fonctionnalités ouvertes (essai ou abonnement payé)
+    active: paidActive || trialActive,
   };
 
   const value = { user, profile, isAdmin, loading, subscription, logout: () => signOut(auth) };

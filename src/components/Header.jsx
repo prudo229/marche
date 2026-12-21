@@ -29,7 +29,7 @@ export default function Header() {
             </>
           )}
           <InstallButton className="btn-link install" label="📲 Installer" />
-          {user && <NavLink to="/compte">Mon espace</NavLink>}
+          {user && !isAdmin && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user ? (
             <a href="/" onClick={(e) => { e.preventDefault(); logout().then(() => navigate('/')); }}>Déconnexion</a>

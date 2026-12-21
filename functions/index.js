@@ -130,7 +130,9 @@ async function settleTransaction(transactionId) {
     const userRef = db.collection('users').doc(p.uid);
     const u = (await t.get(userRef)).data() || {};
     const currentEnd = u.subscription?.expiresAt?.toMillis?.() || 0;
-    const start = Math.max(Date.now(), currentEnd);
+    // Le mois gratuit n'est jamais perdu : la période payée commence après lui.
+    const trialEnd = (u.createdAt?.toMillis?.() || 0) + TRIAL_MS;
+    const start = Math.max(Date.now(), currentEnd, trialEnd);
     const end = start + p.days * 86400000;
     const accessUntil = end + Number(general.graceHours || 0) * 3600000;
     const receiptNumber = `JDM-${beninDateStr().replace(/-/g, '')}-${String(transactionId).slice(-6)}`;
@@ -211,7 +213,7 @@ export const onUserCreated = onDocumentCreated('users/{uid}', async (event) => {
     user,
     {
       title: `Bienvenue sur MarketDay, ${user.firstName || ''} !`,
-      body: 'Votre compte est créé. Consultez les jours de marché, suivez vos marchés préférés (★) et activez les rappels pour ne plus faire de trajet inutile.',
+      body: 'Votre compte est créé et votre 1er mois est offert : toutes les fonctionnalités sont gratuites pendant 30 jours. Consultez les jours de marché, suivez vos marchés préférés (★) et activez les rappels pour ne plus faire de trajet inutile.',
       cta: { label: 'Choisir mes marchés', path: '/marches' },
       type: 'welcome',
     },
@@ -230,7 +232,9 @@ async function once(key) {
     return false; // déjà envoyé
   }
 }
-const activeSub = (u, now) => (u.subscription?.accessUntil?.toMillis?.() || 0) > now;
+const TRIAL_MS = 30 * 86400000; // 1 mois offert à chaque nouveau compte client
+const trialEndOf = (u) => (u.createdAt?.toMillis?.() || 0) + TRIAL_MS;
+const activeSub = (u, now) => (u.subscription?.accessUntil?.toMillis?.() || 0) > now || trialEndOf(u) > now;
 
 export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'Africa/Porto-Novo' }, async () => {
   const now = Date.now();
@@ -281,7 +285,32 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
     }
   }
 
-  // 3) Avis d'expiration
+  // 3) Fin du mois gratuit : rappels 3 jours et 1 jour avant, puis avis de fin
+  for (const r of [{ key: 'trial3d', min: 3 * 1440, label: 'dans 3 jours' }, { key: 'trial1d', min: 1440, label: 'demain' }, { key: 'trialEnd', min: 0, label: '' }]) {
+    const target = now + r.min * 60000 - TRIAL_MS;
+    const snap = await db.collection('users')
+      .where('createdAt', '>', Timestamp.fromMillis(target - WINDOW))
+      .where('createdAt', '<=', Timestamp.fromMillis(target))
+      .get();
+    for (const doc of snap.docs) {
+      const u = doc.data();
+      if (u.disabled || (u.subscription?.accessUntil?.toMillis?.() || 0) > trialEndOf(u)) continue; // déjà payé
+      if (!(await once(`${doc.id}_${r.key}`))) continue;
+      await notifyUser(doc.id, u, r.min ? {
+        title: `🎁 Votre mois gratuit se termine ${r.label}`,
+        body: 'Pour garder vos rappels de marché et votre liste d\'achats, choisissez une formule (dès 200 FCFA/mois) dans Mon espace › Abonnement. La période payée commence à la fin de votre mois gratuit.',
+        cta: { label: 'Choisir une formule', path: '/compte/abonnement' },
+        type: 'expiry',
+      } : {
+        title: 'Votre mois gratuit est terminé',
+        body: 'Merci d\'avoir essayé MarketDay ! Abonnez-vous dès 200 FCFA/mois pour réactiver les rappels et la liste d\'achats.',
+        cta: { label: "S'abonner", path: '/compte/abonnement' },
+        type: 'expiry',
+      }, allowed);
+    }
+  }
+
+  // 4) Avis d'expiration
   const expired = await db.collection('users')
     .where('subscription.accessUntil', '>', Timestamp.fromMillis(now - WINDOW))
     .where('subscription.accessUntil', '<=', Timestamp.fromMillis(now))
@@ -316,13 +345,4 @@ export const adminBroadcast = onCall(async (req) => {
     count++;
   }
   return { count };
-});
-
-export const adminSetUserDisabled = onCall(async (req) => {
-  await requireAdmin(req);
-  const { uid, disabled } = req.data || {};
-  if (!uid || uid === SUPER_ADMIN_UID) throw new HttpsError('invalid-argument', 'Utilisateur invalide.');
-  await getAuth().updateUser(uid, { disabled: !!disabled });
-  if (disabled) await getAuth().revokeRefreshTokens(uid);
-  return { ok: true };
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { EmailAuthProvider, reauthenticateWithCredential, sendEmailVerification, updatePassword, verifyBeforeUpdateEmail } from 'firebase/auth';
 import { useAuth } from '../../context/AuthContext';
 import { authError } from '../../lib/authErrors';
+import PasswordInput from '../../components/PasswordInput';
 
 async function reauth(user, current) {
   await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
@@ -60,16 +61,16 @@ export default function Security() {
       )}
       <form className="card" onSubmit={changePassword}>
         <h3>Changer le mot de passe</h3>
-        <div className="field"><label htmlFor="c1">Mot de passe actuel</label><input id="c1" className="input" type="password" autoComplete="current-password" required value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></div>
-        <div className="field"><label htmlFor="n1">Nouveau mot de passe</label><input id="n1" className="input" type="password" autoComplete="new-password" required value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></div>
-        <div className="field"><label htmlFor="n2">Confirmer</label><input id="n2" className="input" type="password" autoComplete="new-password" required value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></div>
+        <div className="field"><label htmlFor="c1">Mot de passe actuel</label><PasswordInput id="c1" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></div>
+        <div className="field"><label htmlFor="n1">Nouveau mot de passe</label><PasswordInput id="n1" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></div>
+        <div className="field"><label htmlFor="n2">Confirmer</label><PasswordInput id="n2" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></div>
         <button className="btn btn-primary" disabled={busy}>Modifier le mot de passe</button>
       </form>
       <form className="card" onSubmit={changeEmail}>
         <h3>Changer l'adresse e-mail</h3>
         <p className="small muted">Adresse actuelle : {user.email}</p>
         <div className="field"><label htmlFor="ne">Nouvelle adresse</label><input id="ne" className="input" type="email" required value={em.email} onChange={(e) => setEm({ ...em, email: e.target.value })} /></div>
-        <div className="field"><label htmlFor="c2">Mot de passe actuel</label><input id="c2" className="input" type="password" autoComplete="current-password" required value={em.current} onChange={(e) => setEm({ ...em, current: e.target.value })} /></div>
+        <div className="field"><label htmlFor="c2">Mot de passe actuel</label><PasswordInput id="c2" autoComplete="current-password" value={em.current} onChange={(e) => setEm({ ...em, current: e.target.value })} /></div>
         <button className="btn btn-primary" disabled={busy}>Envoyer le lien de confirmation</button>
       </form>
     </div>

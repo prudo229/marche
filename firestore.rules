@@ -15,9 +15,11 @@ service cloud.firestore {
     }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // Accès complet : abonnement payé en cours OU essai gratuit de 30 jours après l'inscription.
     function hasActiveSub(uid) {
       let u = get(/databases/$(database)/documents/users/$(uid)).data;
-      return 'subscription' in u && 'accessUntil' in u.subscription && u.subscription.accessUntil > request.time;
+      return ('subscription' in u && 'accessUntil' in u.subscription && u.subscription.accessUntil > request.time)
+        || ('createdAt' in u && u.createdAt + duration.value(30, 'd') > request.time);
     }
     function notDisabled(uid) {
       let u = get(/databases/$(database)/documents/users/$(uid)).data;
@@ -43,6 +45,10 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'email', 'phone', 'followedMarkets', 'notificationPrefs', 'onboarded', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
+        // Date d'inscription = heure du serveur : l'essai gratuit ne peut pas être falsifié.
+        && request.resource.data.createdAt == request.time
+        // Un compte administrateur n'est pas un compte client.
+        && !isAdmin()
         && request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60
         && request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60;
 
@@ -52,10 +58,10 @@ service cloud.firestore {
           && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
           && request.resource.data.firstName.size() <= 60
           && request.resource.data.lastName.size() <= 60
-          && (!('followedMarkets' in request.resource.data) || request.resource.data.followedMarkets.size() <= 50))
-        || isAdmin();
+          && (!('followedMarkets' in request.resource.data) || request.resource.data.followedMarkets.size() <= 50));
 
-      allow delete: if isAdmin();
+      // Les administrateurs consultent les comptes clients mais ne peuvent ni les modifier ni les supprimer.
+      allow delete: if false;
 
       // Liste d'achats : réservée aux abonnés actifs.
       match /shoppingList/{itemId} {

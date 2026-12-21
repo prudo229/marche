@@ -1,7 +1,7 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import Dashboard from './admin/Dashboard';
 import MarketsAdmin from './admin/MarketsAdmin';
-import UsersAdmin from './admin/UsersAdmin';
+import SubscribersAdmin from './admin/SubscribersAdmin';
 import PaymentsAdmin from './admin/PaymentsAdmin';
 import ReportsAdmin from './admin/ReportsAdmin';
 import NotificationsAdmin from './admin/NotificationsAdmin';
@@ -11,8 +11,8 @@ import AdminsAdmin from './admin/AdminsAdmin';
 const TABS = [
   ['tableau-de-bord', 'Tableau de bord', Dashboard],
   ['marches', 'Marchés', MarketsAdmin],
-  ['utilisateurs', 'Utilisateurs', UsersAdmin],
-  ['paiements', 'Abonnements & paiements', PaymentsAdmin],
+  ['abonnes', 'Abonnés', SubscribersAdmin],
+  ['paiements', 'Paiements', PaymentsAdmin],
   ['signalements', 'Signalements', ReportsAdmin],
   ['notifications', 'Notifications', NotificationsAdmin],
   ['parametres', 'Paramètres', SettingsAdmin],

@@ -29,7 +29,10 @@ export function PlanGrid() {
 
   return (
     <>
-      {subscription.active && (
+      {subscription.trialActive && !subscription.paidActive && (
+        <div className="alert alert-ok">🎁 Vous profitez du mois gratuit jusqu'au <strong>{formatDateTime(subscription.trialEndsMs)}</strong>. Un abonnement pris maintenant démarre à la fin de l'essai.</div>
+      )}
+      {subscription.paidActive && (
         <div className="alert alert-ok">Votre abonnement est actif jusqu'au <strong>{formatDateTime(subscription.expiresAt)}</strong>. Un nouveau paiement prolonge cette date.</div>
       )}
       {err && <div className="alert alert-error">{err}</div>}
