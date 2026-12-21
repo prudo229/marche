@@ -232,6 +232,12 @@ async function once(key) {
     return false; // déjà envoyé
   }
 }
+const DEFAULT_MARKET_ALERTS = [
+  { key: '3j', minutesBefore: 4320, enabled: true },
+  { key: '1j', minutesBefore: 1440, enabled: true },
+  { key: '1h', minutesBefore: 60, enabled: true },
+];
+const alertWhen = (min) => (min >= 1440 && min % 1440 === 0 ? `dans ${min / 1440} jour${min > 1440 ? 's' : ''}` : min >= 60 && min % 60 === 0 ? `dans ${min / 60} heure${min > 60 ? 's' : ''}` : `dans ${min} minutes`);
 const TRIAL_MS = 30 * 86400000; // 1 mois offert à chaque nouveau compte client
 const trialEndOf = (u) => (u.createdAt?.toMillis?.() || 0) + TRIAL_MS;
 const activeSub = (u, now) => (u.subscription?.accessUntil?.toMillis?.() || 0) > now || trialEndOf(u) > now;
@@ -241,22 +247,29 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
   const settings = await getSettings('notifications', {});
   const allowed = settings.channels || { inapp: true, email: true, sms: false };
 
-  // 1) Rappels des jours de marché
+  // 1) Alertes des jours de marché : X minutes avant l'heure d'ouverture (par défaut 3 jours, 1 jour et 1 heure avant),
+  //    pour chaque utilisateur qui suit le marché, sur les canaux qu'il a choisis (e-mail, application, SMS).
+  const alerts = (settings.marketAlerts || DEFAULT_MARKET_ALERTS).filter((x) => x.enabled);
+  const maxBefore = Math.max(0, ...alerts.map((a) => a.minutesBefore));
   const markets = (await db.collection('markets').get()).docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.hidden);
   for (const m of markets) {
-    for (const d of upcomingDates(m, { from: now - 86400000, count: 6, horizonDays: 5 })) {
-      for (const r of (settings.marketReminders || []).filter((x) => x.enabled)) {
-        const fireAt = beninInstant(addDays(d.date, r.dayOffset), r.time);
+    const openTime = (String(m.hours || '06:00').match(/\d{1,2}:\d{2}/) || ['06:00'])[0].padStart(5, '0');
+    for (const d of upcomingDates(m, { from: now - 86400000, count: 10, horizonDays: Math.ceil(maxBefore / 1440) + 2 })) {
+      const opening = beninInstant(d.date, openTime);
+      for (const a of alerts) {
+        const fireAt = opening - a.minutesBefore * 60000;
         if (fireAt > now || fireAt <= now - WINDOW) continue;
         const users = await db.collection('users').where('followedMarkets', 'array-contains', m.id).get();
         for (const doc of users.docs) {
           const u = doc.data();
-          if (u.disabled || !activeSub(u, now) || u.notificationPrefs?.marketReminders === false) continue;
-          if (!(await once(`${doc.id}_${m.id}_${d.date}_${r.key}`))) continue;
-          const when = r.dayOffset === 0 ? "aujourd'hui" : r.dayOffset === -1 ? 'demain' : `le ${formatDate(d.date)}`;
+          const prefs = u.notificationPrefs || {};
+          if (u.disabled || !activeSub(u, now) || prefs.marketReminders === false) continue;
+          if (Array.isArray(prefs.alerts) && !prefs.alerts.includes(a.key)) continue;
+          if (!(await once(`${doc.id}_${m.id}_${d.date}_${a.key}`))) continue;
+          const when = alertWhen(a.minutesBefore);
           await notifyUser(doc.id, u, {
-            title: `🧺 ${m.name} : ${when}`,
-            body: `${m.name} (${m.locality}) se tient ${when}, ${formatDate(d.date)}${d.verified ? '' : ' — date estimée, à confirmer'}. Pensez à votre liste d'achats !`,
+            title: `🧺 ${m.name} ouvre ${when}`,
+            body: `${m.name} (${m.locality}) se tient le ${formatDate(d.date)}, ouverture vers ${openTime}${d.verified ? '' : ' (date estimée, à confirmer)'}. Pensez à votre liste d'achats !`,
             cta: { label: 'Voir le marché', path: `/marches/${m.id}` },
             type: 'market',
           }, allowed);

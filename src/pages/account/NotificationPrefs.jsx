@@ -1,35 +1,72 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
+import { useData } from '../../context/DataContext';
 import { DEFAULT_PREFS } from '../Signup';
+import { DEFAULT_MARKET_ALERTS, alertLabel } from '../../lib/alerts';
 
 export default function NotificationPrefs() {
   const { user, profile, subscription } = useAuth();
+  const { markets } = useData();
   const [p, setP] = useState(DEFAULT_PREFS);
+  const [alerts, setAlerts] = useState(DEFAULT_MARKET_ALERTS);
   const [msg, setMsg] = useState('');
   useEffect(() => { if (profile?.notificationPrefs) setP({ ...DEFAULT_PREFS, ...profile.notificationPrefs }); }, [profile]);
+  useEffect(() => {
+    getDoc(doc(db, 'settings', 'notifications')).then((d) => d.exists() && d.data().marketAlerts && setAlerts(d.data().marketAlerts)).catch(() => {});
+  }, []);
+  const active = alerts.filter((a) => a.enabled);
+  const chosen = p.alerts || active.map((a) => a.key);
   const toggle = (k) => setP({ ...p, [k]: !p[k] });
-  const save = async () => {
-    await updateDoc(doc(db, 'users', user.uid), { notificationPrefs: p });
+  const toggleAlert = (k) => setP({ ...p, alerts: chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k] });
+  const save = async (next = p) => {
+    await updateDoc(doc(db, 'users', user.uid), { notificationPrefs: next });
     setMsg('Préférences enregistrées.');
     setTimeout(() => setMsg(''), 2500);
   };
+  const followed = markets.filter((m) => profile?.followedMarkets?.includes(m.id));
+
   return (
-    <div className="card" style={{ maxWidth: 620 }}>
-      <h3>Mes notifications</h3>
-      {!subscription.active && <div className="alert alert-warn small">Les rappels de marché sont réservés aux abonnés. <Link to="/compte/abonnement">S'abonner</Link></div>}
+    <div className="stack" style={{ maxWidth: 640 }}>
       {msg && <div className="alert alert-ok">{msg}</div>}
-      <h4>Que voulez-vous recevoir ?</h4>
-      <label className="checkbox"><input type="checkbox" checked={p.marketReminders} onChange={() => toggle('marketReminders')} /> Rappels des marchés que je suis (veille 19 h, jour même 6 h et 13 h)</label>
-      <label className="checkbox"><input type="checkbox" checked={p.expiryReminders} onChange={() => toggle('expiryReminders')} /> Rappels avant l'expiration de mon abonnement</label>
-      <h4 style={{ marginTop: '1.2rem' }}>Par quel canal ?</h4>
-      <label className="checkbox"><input type="checkbox" checked={p.inapp} onChange={() => toggle('inapp')} /> Dans l'application (🔔)</label>
-      <label className="checkbox"><input type="checkbox" checked={p.email} onChange={() => toggle('email')} /> Par e-mail ({user.email})</label>
-      <label className="checkbox"><input type="checkbox" checked={p.sms} onChange={() => toggle('sms')} disabled={!profile?.phone} /> Par SMS {profile?.phone ? `(${profile.phone})` : '— ajoutez un numéro dans Profil'}</label>
-      <p className="hint">Nous limitons les envois au strict nécessaire : uniquement les marchés que vous suivez.</p>
-      <button className="btn btn-primary" onClick={save}>Enregistrer</button>
+      {!subscription.active && <div className="alert alert-warn small">Les alertes de marché sont réservées aux abonnés. <Link to="/compte/abonnement">S'abonner</Link></div>}
+
+      <div className={`card email-optin ${p.email ? 'on' : ''}`}>
+        <div className="row" style={{ alignItems: 'center' }}>
+          <span style={{ fontSize: '2rem' }} aria-hidden="true">📧</span>
+          <div style={{ flex: 1 }}>
+            <strong>Alertes par e-mail</strong>
+            <div className="small muted">{p.email ? `Activées : vous recevrez les alertes sur ${user.email}` : 'Désactivées : activez-les pour être prévenu par e-mail.'}</div>
+          </div>
+          <label className="switch">
+            <input type="checkbox" checked={!!p.email} onChange={() => { const n = { ...p, email: !p.email, marketReminders: true }; setP(n); save(n); }} aria-label="Recevoir les alertes par e-mail" />
+            <span />
+          </label>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Quand être prévenu ?</h3>
+        <p className="hint">Pour chaque marché que vous suivez, avant son heure d'ouverture.</p>
+        {active.map((a) => (
+          <label className="checkbox" key={a.key}><input type="checkbox" checked={chosen.includes(a.key)} onChange={() => toggleAlert(a.key)} /> {alertLabel(a.minutesBefore)}</label>
+        ))}
+        <label className="checkbox"><input type="checkbox" checked={p.expiryReminders} onChange={() => toggle('expiryReminders')} /> Me prévenir avant la fin de mon abonnement</label>
+
+        <h4 style={{ marginTop: '1.2rem' }}>Autres canaux</h4>
+        <label className="checkbox"><input type="checkbox" checked={p.inapp} onChange={() => toggle('inapp')} /> Dans l'application (🔔)</label>
+        <label className="checkbox"><input type="checkbox" checked={p.sms} onChange={() => toggle('sms')} disabled={!profile?.phone} /> Par SMS {profile?.phone ? `(${profile.phone})` : '— ajoutez un numéro dans Profil'}</label>
+
+        <h4 style={{ marginTop: '1.2rem' }}>Marchés concernés ({followed.length})</h4>
+        {followed.length ? (
+          <p className="small">{followed.map((m) => m.name).join(' · ')} — <Link to="/marches">modifier</Link></p>
+        ) : (
+          <p className="small">Vous ne suivez aucun marché : touchez ★ sur un marché pour recevoir ses alertes. <Link to="/marches">Choisir mes marchés</Link></p>
+        )}
+        <button className="btn btn-primary" onClick={() => save({ ...p, alerts: chosen, marketReminders: true })}>Enregistrer</button>
+      </div>
     </div>
   );
 }

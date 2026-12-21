@@ -23,7 +23,9 @@ export default function Home() {
         .map((x) => x.m),
     [markets]
   );
-  const minPrice = Math.min(...plans.map((p) => p.price / Math.max(1, Math.round(p.days / 30))));
+  // Prix de la formule mensuelle (la moins chère des formules d'un mois), jamais une moyenne.
+  const monthly = plans.filter((p) => p.days <= 31).map((p) => p.price);
+  const minPrice = monthly.length ? Math.min(...monthly) : 200;
 
   return (
     <>
@@ -35,11 +37,11 @@ export default function Home() {
             <div className="eyebrow">Bénin · commerçants, acheteurs, habitants</div>
             <h1 className="title-3d">Le bon marché,<br /><span className="hl">le bon jour.</span></h1>
             <p className="lead">
-              Fini les trajets pour rien. Consultez les jours de marché, suivez vos marchés préférés et recevez un rappel la veille et le jour même.
+              Consultez les jours de marché, suivez vos marchés préférés et recevez une alerte par e-mail 3 jours, 1 jour et 1 heure avant l'ouverture.
             </p>
             <form className="searchbar" onSubmit={(e) => { e.preventDefault(); navigate(`/marches?q=${encodeURIComponent(q)}`); }} role="search">
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville ou nom du marché" aria-label="Rechercher un marché" />
-              <button className="btn btn-primary btn-sm" type="submit">Rechercher</button>
+              <button className="btn btn-primary search-icon-btn" type="submit" aria-label="Rechercher" title="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></button>
             </form>
             <div className="row" style={{ marginTop: '1.4rem' }}>
               {user ? (
@@ -71,17 +73,11 @@ export default function Home() {
       <section className="section">
         <div className="container grid grid-2" style={{ alignItems: 'center', gap: '3rem' }}>
           <div>
-            <div className="eyebrow">Le problème</div>
-            <h2>Un long trajet… et le marché est fermé.</h2>
-            <p className="muted">
-              Les jours de marché changent d'une localité à l'autre et ne sont écrits nulle part. On oublie, on se trompe de jour,
-              on perd du temps et l'argent du transport.
-            </p>
-            <div className="eyebrow" style={{ marginTop: '2rem' }}>Notre solution</div>
+            <div className="eyebrow">Comment ça marche</div>
             <div className="stack steps">
               <div className="step"><strong>Une source unique et vérifiée</strong><br /><span className="muted">Chaque date est marquée « confirmée » ou « estimée ».</span></div>
-              <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">« légumes », « igname », « Porto-Novo »…</span></div>
-              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">La veille à 19 h, le jour même à 6 h et 13 h.</span></div>
+              <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tapez une ville ou le nom d'un marché.</span></div>
+              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Par e-mail, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
               <div className="step"><strong>Votre liste d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
             </div>
           </div>

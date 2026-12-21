@@ -58,6 +58,10 @@ firebase deploy --only functions
   `https://europe-west1-marche-4e224.cloudfunctions.net/fedapayWebhook`
 - Passer `FEDAPAY_ENV=live` dans `functions/.env` pour encaisser réellement.
 - **E-mails** : installer l'extension Firebase « Trigger Email from Firestore » sur la collection `mail`.
+  1. Console Firebase › **Extensions** › « Trigger Email from Firestore » › Installer (plan Blaze requis).
+  2. Collection : `mail`. Serveur SMTP : par exemple Brevo (300 e-mails/jour gratuits) — `smtps://IDENTIFIANT:MOT_DE_PASSE@smtp-relay.brevo.com:465` — ou un compte Gmail avec un « mot de passe d'application ».
+  3. Adresse d'expédition : `MarketDay <votre-adresse@domaine>`.
+  4. Les alertes de marché partent alors automatiquement par e-mail **3 jours, 1 jour et 1 heure avant l'ouverture** de chaque marché suivi (réglable dans Admin › Notifications ; chaque utilisateur choisit ses alertes dans Mon espace › Notifications).
 - **SMS** : renseigner `SMS_API_URL` (et le secret `SMS_API_KEY`) d'un fournisseur SMS ; sinon les SMS restent en file dans la collection `sms`.
 
 ## Sécurité

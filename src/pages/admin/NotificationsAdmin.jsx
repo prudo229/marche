@@ -5,6 +5,7 @@ import { db, functions } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../lib/seed';
+import { ALERT_CHOICES } from '../../lib/alerts';
 import { logAction } from './audit';
 
 export default function NotificationsAdmin() {
@@ -42,15 +43,14 @@ export default function NotificationsAdmin() {
     <div className="stack" style={{ maxWidth: 820 }}>
       {msg && <div className={`alert alert-${msg.t}`}>{msg.m}</div>}
       <div className="card">
-        <h3>Rappels des jours de marché</h3>
-        <p className="hint">Envoyés aux abonnés, pour chaque marché qu'ils suivent. Heure du Bénin.</p>
-        {s.marketReminders.map((r, i) => (
+        <h3>Alertes des jours de marché</h3>
+        <p className="hint">Envoyées (e-mail, application, SMS selon les choix de chacun) pour chaque marché que l'utilisateur suit, avant l'heure d'ouverture du marché. Heure du Bénin.</p>
+        {s.marketAlerts.map((r, i) => (
           <div className="list-item" key={r.key}>
-            <label className="checkbox" style={{ margin: 0, flex: 1 }}><input type="checkbox" checked={r.enabled} onChange={(e) => upd('marketReminders', i, 'enabled', e.target.checked)} /> {r.label}</label>
-            <select value={r.dayOffset} onChange={(e) => upd('marketReminders', i, 'dayOffset', Number(e.target.value))} style={{ width: 'auto' }}>
-              <option value={-2}>2 jours avant</option><option value={-1}>la veille</option><option value={0}>le jour même</option>
+            <label className="checkbox" style={{ margin: 0, flex: 1 }}><input type="checkbox" checked={r.enabled} onChange={(e) => upd('marketAlerts', i, 'enabled', e.target.checked)} /> Alerte n° {i + 1}</label>
+            <select value={r.minutesBefore} onChange={(e) => upd('marketAlerts', i, 'minutesBefore', Number(e.target.value))} style={{ width: 'auto' }}>
+              {ALERT_CHOICES.map(([m, l]) => <option key={m} value={m}>{l}</option>)}
             </select>
-            <input type="time" className="input" style={{ width: 120 }} value={r.time} onChange={(e) => upd('marketReminders', i, 'time', e.target.value)} />
           </div>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { DEFAULT_MARKET_ALERTS } from './alerts.js';
 // Marchés relevés dans le cahier des charges (Partie 1).
 // - `dates` : dates notées, considérées comme confirmées.
 // - `recurrence` : jour de la semaine indiqué ; les dates qui en découlent
@@ -120,11 +121,8 @@ export const DEFAULT_PLANS = [
 ];
 
 export const DEFAULT_NOTIFICATION_SETTINGS = {
-  marketReminders: [
-    { key: 'veille', label: 'La veille', dayOffset: -1, time: '19:00', enabled: true },
-    { key: 'jour-matin', label: 'Le jour même (matin)', dayOffset: 0, time: '06:00', enabled: true },
-    { key: 'jour-midi', label: 'Le jour même (après-midi)', dayOffset: 0, time: '13:00', enabled: true },
-  ],
+  // Alertes avant l'ouverture de chaque marché suivi (3 jours, 1 jour et 1 heure avant).
+  marketAlerts: DEFAULT_MARKET_ALERTS,
   expiryReminders: [
     { key: '3j', label: '3 jours avant', minutesBefore: 4320, enabled: true },
     { key: '1j', label: '1 jour avant', minutesBefore: 1440, enabled: true },

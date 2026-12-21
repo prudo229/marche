@@ -16,11 +16,11 @@ export default function AuthLanding({ initial = 'inscription' }) {
           <div className="eyebrow">Bénin · commerçants, acheteurs, habitants</div>
           <h1 className="title-3d">Le bon marché,<br /><span className="hl">le bon jour.</span></h1>
           <p className="lead">
-            Créez votre compte gratuit pour consulter les jours de marché, suivre vos marchés et recevoir un rappel la veille et le jour même.
+            Créez votre compte gratuit pour consulter les jours de marché, suivre vos marchés et recevoir une alerte par e-mail avant chaque marché.
           </p>
           <ul className="landing-points">
             <li>📅 Calendrier de tous les marchés, avec compte à rebours</li>
-            <li>🔔 Rappels par application, e-mail ou SMS</li>
+            <li>📧 Alertes par e-mail 3 jours, 1 jour et 1 heure avant</li>
             <li>🧺 Votre liste d'achats toujours sur vous</li>
           </ul>
           <img className="landing-photo" src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" />
