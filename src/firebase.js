@@ -23,4 +23,4 @@ export const functions = getFunctions(app, 'europe-west1');
 // Administrateur principal, créé au lancement du projet dans Firebase.
 export const SUPER_ADMIN_UID = '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
 
-export const APP_NAME = 'Jour de Marché';
+export const APP_NAME = 'MarketDay';

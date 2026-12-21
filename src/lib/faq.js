@@ -1,5 +1,5 @@
 export const FAQ = [
-  ['À quoi sert Jour de Marché ?', "À connaître à l'avance les jours de fonctionnement des marchés du Bénin, pour éviter de vous déplacer un jour où le marché n'est pas ouvert."],
+  ['À quoi sert MarketDay ?', "À connaître à l'avance les jours de fonctionnement des marchés du Bénin, pour éviter de vous déplacer un jour où le marché n'est pas ouvert."],
   ['La consultation des marchés est-elle gratuite ?', "Oui. Tout le monde peut consulter les marchés, leurs localités et leurs prochaines dates. L'abonnement ajoute les rappels personnalisés et la liste d'achats."],
   ['Combien coûte l’abonnement ?', "À partir de 200 FCFA par mois. D'autres formules (trimestrielle, annuelle) sont proposées sur la page Tarifs."],
   ['Comment payer ?', "Par Mobile Money ou carte via notre prestataire de paiement sécurisé FedaPay. Votre abonnement s'active automatiquement dès que le paiement est confirmé par le prestataire."],

@@ -77,7 +77,7 @@ export const createCheckout = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (r
     await fedapay('/transactions', {
       method: 'POST',
       body: {
-        description: `Abonnement Jour de Marché — ${plan.name}`,
+        description: `Abonnement MarketDay — ${plan.name}`,
         amount: plan.price,
         currency: { iso: 'XOF' },
         callback_url: callbackUrl,
@@ -210,7 +210,7 @@ export const onUserCreated = onDocumentCreated('users/{uid}', async (event) => {
     event.params.uid,
     user,
     {
-      title: `Bienvenue sur Jour de Marché, ${user.firstName || ''} !`,
+      title: `Bienvenue sur MarketDay, ${user.firstName || ''} !`,
       body: 'Votre compte est créé. Consultez les jours de marché, suivez vos marchés préférés (★) et activez les rappels pour ne plus faire de trajet inutile.',
       cta: { label: 'Choisir mes marchés', path: '/marches' },
       type: 'welcome',

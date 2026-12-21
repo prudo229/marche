@@ -1,4 +1,4 @@
-# Jour de Marché
+# MarketDay
 
 Plateforme qui indique aux commerçants, acheteurs et habitants du Bénin **les jours de marché**,
 avec des rappels personnalisés, pour éviter les trajets inutiles.

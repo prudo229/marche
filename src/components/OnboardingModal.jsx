@@ -30,7 +30,7 @@ export default function OnboardingModal() {
         <div className="card" style={{ background: 'var(--surface-2)' }}>
           <strong>📱 Installer l'application</strong>
           <p className="small muted" style={{ margin: '.3rem 0 .6rem' }}>
-            Ajoutez Jour de Marché à l'écran d'accueil de votre téléphone pour l'ouvrir comme une application, même avec une connexion faible.
+            Ajoutez MarketDay à l'écran d'accueil de votre téléphone pour l'ouvrir comme une application, même avec une connexion faible.
           </p>
           {installEvt ? (
             <button className="btn btn-accent btn-sm" onClick={() => installEvt.prompt()}>Installer</button>

@@ -10,7 +10,7 @@ const STATUS = { approved: ['badge-ok', 'Payé'], pending: ['badge-warn', 'En at
 export function Receipt({ p }) {
   return (
     <div className="stack" id="receipt">
-      <div className="row"><img src="./logo-mark.svg" width="40" alt="" /><strong>Jour de Marché — Reçu</strong></div>
+      <div className="row"><img src="./logo-mark.svg" width="40" alt="" /><strong>MarketDay — Reçu</strong></div>
       <table>
         <tbody>
           <tr><th>N° de reçu</th><td>{p.receiptNumber || p.id}</td></tr>

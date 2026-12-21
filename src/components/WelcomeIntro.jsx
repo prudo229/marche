@@ -24,7 +24,7 @@ export default function WelcomeIntro() {
             <div className="f6">Savè</div>
           </div>
         </div>
-        <h1 className="display" style={{ fontSize: 'clamp(2rem,7vw,3.4rem)', margin: 0, textShadow: '3px 4px 0 rgba(0,0,0,.25)' }}>Jour de Marché</h1>
+        <h1 className="display" style={{ fontSize: 'clamp(2rem,7vw,3.4rem)', margin: 0, textShadow: '3px 4px 0 rgba(0,0,0,.25)' }}>MarketDay</h1>
         <p style={{ opacity: 0.9 }}>Les jours de marché du Bénin, au bon moment.</p>
         <button className="btn btn-accent btn-sm" onClick={() => setShow(false)}>Entrer</button>
       </div>

@@ -21,7 +21,7 @@ export default function Footer() {
         <div className="small">
           <strong>Une date incorrecte ?</strong>
           <p className="muted">Signalez-la depuis la fiche du marché : l'équipe vérifie chaque retour avant de mettre à jour le calendrier.</p>
-          <p className="muted">© {new Date().getFullYear()} Jour de Marché</p>
+          <p className="muted">© {new Date().getFullYear()} MarketDay</p>
         </div>
       </div>
     </footer>

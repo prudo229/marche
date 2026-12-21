@@ -11,7 +11,7 @@ function emailHtml(title, body, cta) {
   <h2 style="color:#0e7a4b;margin:0 0 12px">${esc(title)}</h2>
   <p style="color:#1f1a14;font-size:16px;line-height:1.5">${esc(body).replace(/\n/g, '<br>')}</p>
   ${cta ? `<p><a href="${SITE_URL()}/#${cta.path}" style="display:inline-block;background:#0e7a4b;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(cta.label)}</a></p>` : ''}
-  <p style="color:#6b5f50;font-size:12px">Jour de Marché — vous recevez ce message selon vos préférences de notification.</p></div>`;
+  <p style="color:#6b5f50;font-size:12px">MarketDay — vous recevez ce message selon vos préférences de notification.</p></div>`;
 }
 
 // SMS : envoyé via un fournisseur HTTP si SMS_API_URL est configuré, sinon mis en file d'attente.
