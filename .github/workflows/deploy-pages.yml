@@ -51,7 +51,8 @@ jobs:
           sleep 15
           for i in $(seq 1 60); do
             n=$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=50" \
-              --jq '[.workflow_runs[] | select(.name=="pages-build-deployment" and .status!="completed")] | length' || echo 0)
+              --jq '[.workflow_runs[] | select((.event=="dynamic" or .path=="dynamic/pages/pages-build-deployment" or .name=="pages build and deployment") and .id != ${{ github.run_id }} and .status!="completed")] | length')
+            echo "Publications GitHub en cours : $n"
             [ "$n" = "0" ] && break
             echo "Publication GitHub en cours, attente…"; sleep 10
           done
