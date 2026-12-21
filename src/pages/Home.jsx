@@ -56,6 +56,16 @@ export default function Home() {
         </div>
       </section>
 
+      {user && (
+        <section className="container" style={{ marginTop: '-1rem', position: 'relative', zIndex: 2 }}>
+          <Link to="/bloc-notes" className="card notepad-promo">
+            <span className="notepad-icon" aria-hidden="true">📝</span>
+            <span><strong>Mon bloc-notes du marché</strong><br /><span className="muted small">Notez ce que vous voulez acheter (quantité, prix prévu) pour ne rien oublier sur place.</span></span>
+            <span className="btn btn-primary btn-sm">Ouvrir</span>
+          </Link>
+        </section>
+      )}
+
       <section className="section section-alt">
         <div className="container">
           <div className="eyebrow">Prochains marchés</div>

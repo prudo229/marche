@@ -24,6 +24,7 @@ export default function Header() {
               <NavLink to="/" end>Accueil</NavLink>
               <NavLink to="/marches">Marchés</NavLink>
               <NavLink to="/calendrier">Calendrier</NavLink>
+              {!isAdmin && <NavLink to="/bloc-notes">📝 Bloc-notes</NavLink>}
               <NavLink to="/tarifs">Tarifs</NavLink>
               <NavLink to="/faq">FAQ</NavLink>
             </>

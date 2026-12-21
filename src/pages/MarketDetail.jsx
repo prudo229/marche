@@ -67,6 +67,7 @@ export default function MarketDetail() {
           )}
           <div className="row">
             <FollowButton marketId={m.id} />
+            <Link to={`/bloc-notes?marche=${m.id}`} className="btn">📝 Noter mes achats</Link>
             <button className="btn" onClick={() => setReport(true)}>Signaler une erreur</button>
           </div>
         </div>

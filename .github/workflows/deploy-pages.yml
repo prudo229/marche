@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -40,5 +41,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Si GitHub Pages est encore réglé sur « Deploy from a branch », GitHub publie aussi
+      # les fichiers bruts du dépôt (ce qui donne une page blanche). On attend que cette
+      # publication automatique soit terminée pour que le vrai site soit publié en dernier.
+      - name: Attendre la publication automatique de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 15
+          for i in $(seq 1 60); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name=="pages-build-deployment" and .status!="completed")] | length' || echo 0)
+            [ "$n" = "0" ] && break
+            echo "Publication GitHub en cours, attente…"; sleep 10
+          done
+          sleep 5
       - id: deployment
         uses: actions/deploy-pages@v4

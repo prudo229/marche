@@ -4,14 +4,16 @@ import Profile from './account/Profile';
 import Security from './account/Security';
 import Subscription from './account/Subscription';
 import Payments from './account/Payments';
-import ShoppingList from './account/ShoppingList';
+import Notepad from './Notepad';
 import Followed from './account/Followed';
 import NotificationPrefs from './account/NotificationPrefs';
 import { formatDateTime } from '../lib/dates';
 
+const ShoppingList = () => <Notepad embedded />;
+
 const TABS = [
   ['marches', 'Mes marchés', Followed],
-  ['liste', "Liste d'achats", ShoppingList],
+  ['liste', '📝 Bloc-notes', ShoppingList],
   ['abonnement', 'Abonnement', Subscription],
   ['paiements', 'Paiements', Payments],
   ['notifications', 'Notifications', NotificationPrefs],

@@ -26,6 +26,8 @@ import { usePageMeta } from './lib/usePageMeta';
 
 const Account = lazy(() => import('./pages/Account'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Notepad = lazy(() => import('./pages/Notepad'));
+import NotepadFab from './components/NotepadFab';
 import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
 import { db } from './firebase';
@@ -79,6 +81,7 @@ export default function App() {
             <Route path="/inscription" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="inscription" />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
             <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
+            <Route path="/bloc-notes" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Notepad />}</RequireAuth>} />
             <Route path="/compte/*" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Account />}</RequireAuth>} />
             <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
@@ -87,6 +90,7 @@ export default function App() {
         )}
       </main>
       <OnboardingModal />
+      <NotepadFab />
       <CookieBanner />
       <Footer />
     </>
