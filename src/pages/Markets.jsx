@@ -5,7 +5,6 @@ import MarketMap from '../components/LazyMap';
 import { useData } from '../context/DataContext';
 import { searchMarkets } from '../lib/search';
 
-const NEEDS = ['légumes', 'vivriers', 'céréales', 'igname', 'poissons', 'épices', 'tissus', 'bétail'];
 
 export default function Markets() {
   const { markets, loadingMarkets, fallback } = useData();
@@ -35,13 +34,8 @@ export default function Markets() {
         <div className="eyebrow">Marchés</div>
         <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>Trouvez votre marché</h1>
         <div className="searchbar" role="search">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom, ville ou produit recherché…" aria-label="Rechercher" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom du marché ou ville…" aria-label="Rechercher" />
           {q && <button className="btn btn-ghost btn-sm" onClick={() => setQ('')} aria-label="Effacer">✕</button>}
-        </div>
-        <div className="chips" aria-label="Recherche par besoin">
-          {NEEDS.map((n) => (
-            <button key={n} className={`chip ${q === n ? 'on' : ''}`} onClick={() => setQ(q === n ? '' : n)}>{n}</button>
-          ))}
         </div>
         <div className="row" style={{ marginTop: '1rem' }}>
           <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Département" style={{ width: 'auto' }}>

@@ -38,7 +38,7 @@ export default function Home() {
               Fini les trajets pour rien. Consultez les jours de marché, suivez vos marchés préférés et recevez un rappel la veille et le jour même.
             </p>
             <form className="searchbar" onSubmit={(e) => { e.preventDefault(); navigate(`/marches?q=${encodeURIComponent(q)}`); }} role="search">
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville, marché ou produit (ex. légumes)" aria-label="Rechercher un marché" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville ou nom du marché" aria-label="Rechercher un marché" />
               <button className="btn btn-primary btn-sm" type="submit">Rechercher</button>
             </form>
             <div className="row" style={{ marginTop: '1.4rem' }}>

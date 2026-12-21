@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -17,6 +17,7 @@ import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
 import PaymentReturn from './pages/PaymentReturn';
 import Install from './pages/Install';
+import AuthLanding from './pages/AuthLanding';
 import NotFound from './pages/NotFound';
 import { Privacy, Terms } from './pages/Legal';
 import CookieBanner from './components/CookieBanner';
@@ -30,9 +31,12 @@ import { db } from './firebase';
 import { trackPageView } from './lib/visits';
 
 
+// Pages accessibles sans compte : tout le reste demande d'abord de créer un compte ou de se connecter.
+const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/confidentialite', '/conditions', '/installer'];
+
 export default function App() {
   const { pathname } = useLocation();
-  const { user, profile } = useAuth();
+  const { user, profile, loading } = useAuth();
   const { general } = useData();
 
   useEffect(() => { window.scrollTo(0, 0); trackPageView(); }, [pathname]);
@@ -53,26 +57,32 @@ export default function App() {
       {general?.maintenanceMessage && <div className="alert alert-warn" style={{ borderRadius: 0, margin: 0, textAlign: 'center' }}>{general.maintenanceMessage}</div>}
       <Header />
       <main style={{ minHeight: '70vh' }}>
+        {loading ? (
+          <div className="container section center muted">Chargement…</div>
+        ) : !user && !PUBLIC.includes(pathname) ? (
+          pathname === '/' ? <AuthLanding /> : <Navigate to="/" replace state={{ from: pathname }} />
+        ) : (
         <Suspense fallback={<div className="container section center muted">Chargement…</div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/marches" element={<Markets />} />
-          <Route path="/marches/:id" element={<MarketDetail />} />
-          <Route path="/calendrier" element={<Calendar />} />
-          <Route path="/tarifs" element={<Pricing />} />
-          <Route path="/faq" element={<Faq />} />
-          <Route path="/installer" element={<Install />} />
-          <Route path="/confidentialite" element={<Privacy />} />
-          <Route path="/conditions" element={<Terms />} />
-          <Route path="/connexion" element={<Login />} />
-          <Route path="/inscription" element={<Signup />} />
-          <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
-          <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
-          <Route path="/compte/*" element={<RequireAuth><Account /></RequireAuth>} />
-          <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        </Suspense>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/marches" element={<Markets />} />
+            <Route path="/marches/:id" element={<MarketDetail />} />
+            <Route path="/calendrier" element={<Calendar />} />
+            <Route path="/tarifs" element={<Pricing />} />
+            <Route path="/faq" element={<Faq />} />
+            <Route path="/installer" element={<Install />} />
+            <Route path="/confidentialite" element={<Privacy />} />
+            <Route path="/conditions" element={<Terms />} />
+            <Route path="/connexion" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="connexion" />} />
+            <Route path="/inscription" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="inscription" />} />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+            <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
+            <Route path="/compte/*" element={<RequireAuth><Account /></RequireAuth>} />
+            <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          </Suspense>
+        )}
       </main>
       <OnboardingModal />
       <CookieBanner />

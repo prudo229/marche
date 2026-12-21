@@ -15,7 +15,6 @@ export default function MarketCard({ market }) {
       <div className="body">
         <h3><Link to={`/marches/${market.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>{market.name}</Link></h3>
         <div className="loc">{market.locality}</div>
-        <div>{(market.tags || []).slice(0, 4).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
         <div className="next-box">
           {next ? (
             <>

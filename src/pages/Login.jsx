@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebase';
 import { authError } from '../lib/authErrors';
 
-export default function Login() {
+export default function Login({ onSwitch }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
@@ -18,7 +18,7 @@ export default function Login() {
     setBusy(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      navigate(loc.state?.from || '/compte', { replace: true });
+      navigate(loc.state?.from || '/', { replace: true });
     } catch (e2) {
       setErr(authError(e2));
     } finally {
@@ -36,7 +36,7 @@ export default function Login() {
         <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
       </form>
       <p className="small" style={{ marginTop: '1rem' }}><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
-      <p className="small">Pas encore de compte ? <Link to="/inscription">Créer un compte</Link></p>
+      <p className="small">Pas encore de compte ? {onSwitch ? <button type="button" className="btn-link" onClick={onSwitch}>Créer un compte</button> : <Link to="/inscription">Créer un compte</Link>}</p>
     </div>
   );
 }

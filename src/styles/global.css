@@ -263,3 +263,7 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
 .auth-box { width: min(460px, 100% - 2rem); margin: 3rem auto; }
 .btn-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; cursor: pointer; text-align: left; }
 .nav .btn-link, .nav a.install { padding: .5rem .8rem; }
+.landing .auth-box { margin: 0 auto; }
+.landing-points { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .5rem; font-weight: 600; }
+.landing-photo { border-radius: 24px; box-shadow: var(--shadow); aspect-ratio: 16/9; object-fit: cover; width: 100%; max-width: 520px; transform: perspective(900px) rotateY(-5deg); }
+@media (max-width: 900px) { .landing-photo { display: none; } .landing .hero-grid > div:last-child { order: -1; } .landing .hero-grid > div:first-child .title-3d { font-size: 2rem; } }

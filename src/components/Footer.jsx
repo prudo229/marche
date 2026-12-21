@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import InstallButton from './InstallButton';
 import { openConsent } from '../lib/consent';
+import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="footer">
       <div className="container grid grid-3">
@@ -15,10 +17,14 @@ export default function Footer() {
         </div>
         <div className="small stack" style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
           <strong>Navigation</strong>
-          <Link to="/marches">Marchés par localité</Link>
-          <Link to="/calendrier">Calendrier</Link>
-          <Link to="/tarifs">Abonnement</Link>
-          <Link to="/faq">Questions fréquentes</Link>
+          {user && (
+            <>
+              <Link to="/marches">Marchés par localité</Link>
+              <Link to="/calendrier">Calendrier</Link>
+              <Link to="/tarifs">Abonnement</Link>
+              <Link to="/faq">Questions fréquentes</Link>
+            </>
+          )}
           <Link to="/installer">Installer l'application</Link>
           <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/conditions">Conditions générales</Link>

@@ -7,7 +7,7 @@ import { authError } from '../lib/authErrors';
 
 export const DEFAULT_PREFS = { inapp: true, email: true, sms: false, marketReminders: true, expiryReminders: true };
 
-export default function Signup() {
+export default function Signup({ onSwitch }) {
   const [f, setF] = useState({ firstName: '', lastName: '', email: '', password: '', confirm: '', website: '' });
   const [accept, setAccept] = useState(false);
   const [err, setErr] = useState('');
@@ -40,7 +40,7 @@ export default function Signup() {
         createdAt: serverTimestamp(),
       });
       sendEmailVerification(user).catch(() => {});
-      navigate('/compte', { replace: true });
+      navigate('/', { replace: true });
     } catch (e2) {
       setErr(authError(e2));
     } finally {
@@ -68,7 +68,7 @@ export default function Signup() {
         </label>
         <button className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
       </form>
-      <p className="small" style={{ marginTop: '1rem' }}>Déjà inscrit ? <Link to="/connexion">Se connecter</Link></p>
+      <p className="small" style={{ marginTop: '1rem' }}>Déjà inscrit ? {onSwitch ? <button type="button" className="btn-link" onClick={onSwitch}>Se connecter</button> : <Link to="/connexion">Se connecter</Link>}</p>
     </div>
   );
 }

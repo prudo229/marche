@@ -97,7 +97,7 @@ npm run dev
 | 17 | Formulaires validés | nom, mot de passe (lettre + chiffre), téléphone, longueurs maximales, règles Firestore côté serveur |
 | 18 | Protection anti-spam | champs pièges invisibles, limite d'un signalement par minute, Firebase App Check (reCAPTCHA v3) prêt à activer |
 | 19 | Mesure d'audience | visites et pages vues par jour, anonymes, dans le tableau de bord admin |
-| 20 | Appel à l'action clair | « Créer mon compte gratuit » en tête de page, « Payer » sur chaque formule |
+| 20 | Appel à l'action clair | la première page est « Créer un compte / Se connecter » ; « Payer » sur chaque formule |
 
 ### Activer l'anti-robots (App Check)
 1. Créer une clé reCAPTCHA v3 sur https://www.google.com/recaptcha/admin pour le domaine du site.

@@ -49,7 +49,6 @@ export default function MarketDetail() {
           <div className="eyebrow">{m.department} · {m.locality}</div>
           <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>{m.name}</h1>
           <p className="muted">{m.description}</p>
-          <div>{(m.tags || []).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
           {m.recurrence?.type === 'weekly' && m.recurrence.weekdays?.length > 0 && (
             <p className="small">Jour habituel : <strong>{m.recurrence.weekdays.map((d) => WEEKDAYS[d]).join(' et ')}</strong></p>
           )}

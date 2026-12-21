@@ -19,11 +19,15 @@ export default function Header() {
         <Logo />
         <span className="spacer" />
         <nav className={`nav ${open ? 'open' : ''}`} onClick={close}>
-          <NavLink to="/" end>Accueil</NavLink>
-          <NavLink to="/marches">Marchés</NavLink>
-          <NavLink to="/calendrier">Calendrier</NavLink>
-          <NavLink to="/tarifs">Tarifs</NavLink>
-          <NavLink to="/faq">FAQ</NavLink>
+          {user && (
+            <>
+              <NavLink to="/" end>Accueil</NavLink>
+              <NavLink to="/marches">Marchés</NavLink>
+              <NavLink to="/calendrier">Calendrier</NavLink>
+              <NavLink to="/tarifs">Tarifs</NavLink>
+              <NavLink to="/faq">FAQ</NavLink>
+            </>
+          )}
           <InstallButton className="btn-link install" label="📲 Installer" />
           {user && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
