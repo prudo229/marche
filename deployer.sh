@@ -29,6 +29,8 @@ echo "== 3/4  Site et règles de sécurité (gratuit)"
 npm ci
 BASE_PATH=/ npm run build
 fb deploy --only firestore,hosting:marketday
+# Le comptage des visites a été retiré du site : on efface les anciens compteurs (sans effet s'il n'y en a plus).
+fb firestore:delete stats --recursive --force || echo "Anciens compteurs de visites non effacés : supprimez la collection « stats » dans la console."
 
 echo "== 4/4  Serveur : codes, e-mails, notifications, rappels, paiements (forfait Blaze requis)"
 read -rp "Le projet est-il passé au forfait Blaze ? (o/n) " blaze

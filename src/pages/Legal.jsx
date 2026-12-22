@@ -46,7 +46,7 @@ export function Privacy() {
         <li>Paiements et reçus : 10 ans (obligations comptables).</li>
       </ul>
       <h2>6. Cookies et stockage local</h2>
-      <p>Nous n'utilisons <strong>aucun cookie publicitaire</strong> et ne mesurons pas l'audience du site. Le site enregistre sur votre appareil : votre session de connexion (indispensable), votre thème d'affichage et le fait d'avoir vu l'animation d'accueil.</p>
+      <p>Nous n'utilisons <strong>aucun cookie publicitaire ni aucune mesure d'audience</strong>. Le site enregistre sur votre appareil uniquement ce qui est nécessaire à son fonctionnement : votre session de connexion, votre thème d'affichage, une copie de votre bloc-notes pour l'utiliser hors connexion et quelques repères techniques (animation d'accueil déjà vue, application installée, inscription en attente).</p>
       <h2>7. Vos droits</h2>
       <p>Vous pouvez accéder à vos données, les rectifier (directement dans <Link to="/compte/profil">Mon espace</Link>), demander leur suppression, vous opposer à un traitement ou retirer votre consentement en écrivant au contact ci-dessus. Vous pouvez également saisir l'Autorité de Protection des Données Personnelles (APDP) du Bénin.</p>
       <h2>8. Sécurité</h2>
