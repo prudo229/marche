@@ -37,7 +37,7 @@ export default function TrialBanner() {
     <div className="trial-banner ended" role="status">
       <div className="container row">
         <span aria-hidden="true">⏰</span>
-        <span><strong>Votre mois gratuit est terminé.</strong> Abonnez-vous dès 200 FCFA / mois pour retrouver vos rappels et votre liste d'achats.</span>
+        <span><strong>Votre mois gratuit est terminé.</strong> Abonnez-vous dès 200 FCFA / mois pour retrouver vos rappels et votre bloc-notes.</span>
         <span className="spacer" />
         <Link to="/compte/abonnement" className="btn btn-sm btn-accent">Payer</Link>
       </div>

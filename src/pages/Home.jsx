@@ -87,8 +87,8 @@ export default function Home() {
             <div className="stack steps">
               <div className="step"><strong>Une source unique et vérifiée</strong><br /><span className="muted">Chaque date est marquée « confirmée » ou « estimée ».</span></div>
               <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tapez une ville ou le nom d'un marché.</span></div>
-              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Par e-mail, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
-              <div className="step"><strong>Votre liste d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
+              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Par e-mail et sur votre téléphone, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
+              <div className="step"><strong>Votre bloc-notes d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
             </div>
           </div>
           <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" />
@@ -100,7 +100,7 @@ export default function Home() {
           <div className="eyebrow">Abonnement</div>
           <h2>À partir de {minPrice} FCFA par mois</h2>
           <p className="muted" style={{ maxWidth: '52ch', margin: '0 auto 1.5rem' }}>
-            La consultation est gratuite. L'abonnement active les rappels personnalisés (application, e-mail, SMS) et la liste d'achats.
+            La consultation est gratuite. L'abonnement active les rappels personnalisés (e-mail et téléphone) et le bloc-notes d'achats.
           </p>
           <Link to={user ? '/tarifs' : '/inscription'} className="btn btn-primary btn-lg">{user ? 'Choisir une formule' : 'Commencer'}</Link>
         </div>

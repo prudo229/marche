@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore';
+import { Link } from 'react-router-dom';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { formatDateTime } from '../lib/dates';
@@ -41,7 +42,7 @@ export default function NotificationBell() {
           {items.length === 0 && <p className="muted small" style={{ padding: '.5rem' }}>Aucune notification pour le moment.</p>}
           {items.map((n) => (
             <div key={n.id} className={`notif ${n.read ? '' : 'unread'}`}>
-              <strong className="small">{n.title}</strong>
+              <strong className="small">{n.path ? <Link to={n.path} onClick={() => { setOpen(false); updateDoc(doc(db, 'users', user.uid, 'notifications', n.id), { read: true }); }}>{n.title}</Link> : n.title}</strong>
               <div className="small">{n.body}</div>
               <div className="muted" style={{ fontSize: '.75rem' }}>{formatDateTime(n.createdAt)}</div>
             </div>

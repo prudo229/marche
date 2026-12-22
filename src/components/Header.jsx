@@ -29,6 +29,7 @@ export default function Header() {
               <NavLink to="/faq">FAQ</NavLink>
             </>
           )}
+          {!isAdmin && <NavLink to="/contact">Aide</NavLink>}
           {user && !isAdmin && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user ? (
@@ -43,7 +44,7 @@ export default function Header() {
             {THEMES.map((t) => <option key={t.id} value={t.id}>🎨 {t.label}</option>)}
           </select>
         </nav>
-        <InstallButton className="btn btn-accent btn-sm install-pill" label="📲 Installer" />
+        <InstallButton className="btn btn-accent btn-sm install-pill" label={<><span className="ico" aria-hidden="true">📲 </span>Installer</>} />
         {user && <NotificationBell />}
         <button className="btn btn-sm menu-btn" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }} aria-expanded={open} aria-label="Menu">☰</button>
       </div>

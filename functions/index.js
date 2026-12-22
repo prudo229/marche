@@ -4,11 +4,14 @@ import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import * as functionsV1 from 'firebase-functions/v1';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { defineSecret } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import crypto from 'node:crypto';
-import { notifyUser } from './messaging.js';
+import { CONTACT_EMAIL, SMTP_URL, getVapid, notifyUser, sendEmail, siteUrl } from './messaging.js';
+import { codeEmail, subscriptionEmail, welcomeEmail } from './emails.js';
+import { SEED_MARKETS } from './markets.js';
 import { addDays, beninDateStr, beninInstant, formatDate, upcomingDates } from './dates.js';
 
 initializeApp();
@@ -70,8 +73,8 @@ export const createCheckout = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (r
 
   // URL de retour : uniquement vers notre propre site.
   let callbackUrl = String(req.data?.returnUrl || '');
-  const allowedOrigins = [process.env.SITE_URL, 'https://marche-4e224.web.app', 'https://marche-4e224.firebaseapp.com', 'https://prudo229.github.io', 'http://localhost:5173'].filter(Boolean);
-  if (!allowedOrigins.some((o) => callbackUrl.startsWith(o))) callbackUrl = `${process.env.SITE_URL || 'https://prudo229.github.io/marche'}/paiement/retour`;
+  const allowedOrigins = [siteUrl(), 'https://marche-4e224.web.app', 'https://marche-4e224.firebaseapp.com', 'https://prudo229.github.io'].map((o) => new URL(o).origin);
+  if (!URL.canParse(callbackUrl) || !allowedOrigins.includes(new URL(callbackUrl).origin)) callbackUrl = `${siteUrl()}/paiement/retour`;
 
   const created = txOf(
     await fedapay('/transactions', {
@@ -150,30 +153,31 @@ async function settleTransaction(transactionId) {
       },
       { merge: true }
     );
-    return { status: 'approved', newlyApproved: true, p, end, u };
+    return { status: 'approved', newlyApproved: true, p, start, end, u, receiptNumber };
   });
 
   if (result.newlyApproved) {
-    const { p, end, u } = result;
+    const { p, start, end, u, receiptNumber } = result;
     const first = !u.subscription?.firstPaidAt;
+    const day = (ms) => formatDate(beninDateStr(ms), { withWeekday: false });
     await notifyUser(
       p.uid,
-      u,
+      { ...u, email: u.email || p.email },
       {
-        title: first ? 'Bienvenue parmi les abonnés 🎉' : 'Abonnement renouvelé ✅',
-        body: `Votre formule ${p.planName} est active jusqu'au ${new Date(end).toLocaleDateString('fr-FR', { timeZone: 'Africa/Porto-Novo' })}.` +
-          (first ? '\nVous avez maintenant accès : aux rappels la veille et le jour du marché, aux rappels par e-mail ou SMS, et à votre liste d\'achats. Commencez par suivre vos marchés (★).' : ''),
+        title: first ? 'Votre abonnement est activé 🎉' : 'Votre abonnement est renouvelé ✅',
+        body: `Votre formule ${p.planName} est valable jusqu'au ${day(end)}.`,
         cta: { label: 'Ouvrir mon espace', path: '/compte' },
         type: 'subscription',
+        email: subscriptionEmail(u, { first, planName: p.planName, amount: p.amount, receipt: receiptNumber, start: day(start), end: day(end) }),
       },
-      undefined,
-      { inapp: true, email: true, sms: false }
+      {},
+      { always: true }
     );
   }
   return { status: result.status };
 }
 
-export const verifyPayment = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (req) => {
+export const verifyPayment = onCall({ secrets: [FEDAPAY_SECRET_KEY, SMTP_URL] }, async (req) => {
   if (!req.auth?.uid) throw new HttpsError('unauthenticated', 'Connexion requise.');
   const id = String(req.data?.transactionId || '');
   const pay = await db.collection('payments').doc(id).get();
@@ -185,7 +189,7 @@ export const verifyPayment = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (re
  * Webhook FedaPay (à déclarer dans le tableau de bord FedaPay).
  * La signature est vérifiée, et le statut est de toute façon relu auprès de FedaPay.
  */
-export const fedapayWebhook = onRequest({ secrets: [FEDAPAY_SECRET_KEY, FEDAPAY_WEBHOOK_SECRET] }, async (req, res) => {
+export const fedapayWebhook = onRequest({ secrets: [FEDAPAY_SECRET_KEY, FEDAPAY_WEBHOOK_SECRET, SMTP_URL] }, async (req, res) => {
   if (req.method !== 'POST') return res.status(405).send('Méthode non autorisée');
   const header = req.get('x-fedapay-signature') || '';
   const parts = Object.fromEntries(header.split(',').map((kv) => kv.split('=')));
@@ -204,8 +208,100 @@ export const fedapayWebhook = onRequest({ secrets: [FEDAPAY_SECRET_KEY, FEDAPAY_
   }
 });
 
+// ---------------------------------------------------------------- inscription avec code
+// Le compte n'existe pas tant que le code reçu par e-mail n'est pas saisi (2 minutes maximum).
+const CODE_TTL = 2 * 60000;
+const MAX_TRIES = 5;
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const DEFAULT_PREFS = { inapp: true, push: true, email: true, marketReminders: true, expiryReminders: true };
+
+function readSignup(data) {
+  const clean = (v) => String(v || '').trim();
+  const f = { firstName: clean(data?.firstName), lastName: clean(data?.lastName), email: clean(data?.email).toLowerCase(), password: String(data?.password || '') };
+  const nameOk = (n) => /^[\p{L}' -]{2,60}$/u.test(n);
+  if (!nameOk(f.firstName) || !nameOk(f.lastName)) throw new HttpsError('invalid-argument', 'Prénom et nom : lettres uniquement, 2 caractères minimum.');
+  if (f.email.length > 200 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(f.email)) throw new HttpsError('invalid-argument', 'Adresse e-mail invalide.');
+  if (f.password.length < 8 || f.password.length > 200 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) throw new HttpsError('invalid-argument', 'Mot de passe : 8 caractères minimum, avec une lettre et un chiffre.');
+  return f;
+}
+
+/** Compte existant pour cet e-mail. Un essai resté sans confirmation (ni profil, ni rôle) peut être repris. */
+async function existingAccount(email) {
+  const user = await getAuth().getUserByEmail(email).catch((e) => {
+    if (e.code === 'auth/user-not-found') return null;
+    throw e;
+  });
+  if (!user) return { user: null, blocked: false };
+  const profile = await db.collection('users').doc(user.uid).get();
+  return { user, blocked: user.emailVerified || profile.exists || (await isAdmin(user.uid)) };
+}
+
+async function hit(key, max, windowMs) {
+  const ref = db.collection('rateLimits').doc(sha(key));
+  return db.runTransaction(async (t) => {
+    const d = (await t.get(ref)).data();
+    const now = Date.now();
+    const fresh = !d || d.until <= now;
+    if (!fresh && d.n >= max) return false;
+    t.set(ref, { n: fresh ? 1 : d.n + 1, until: fresh ? now + windowMs : d.until });
+    return true;
+  });
+}
+
+export const requestSignupCode = onCall({ secrets: [SMTP_URL] }, async (req) => {
+  const f = readSignup(req.data);
+  if ((await existingAccount(f.email)).blocked) throw new HttpsError('already-exists', 'Un compte existe déjà avec cet e-mail. Connectez-vous.');
+  if (!(await hit(`mail:${f.email}`, 5, 3600000)) || !(await hit(`ip:${req.rawRequest?.ip || 'inconnue'}`, 30, 3600000))) {
+    throw new HttpsError('resource-exhausted', 'Trop de codes demandés. Réessayez dans une heure.');
+  }
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const ref = db.collection('pendingSignups').doc(sha(f.email));
+  const { subject, ...content } = codeEmail(f.firstName, code);
+  try {
+    await sendEmail(f.email, subject, content);
+  } catch (e) {
+    logger.error('Code de confirmation', e.message);
+    throw new HttpsError('unavailable', "Le code n'a pas pu être envoyé.");
+  }
+  // Le délai démarre une fois l'e-mail remis au serveur d'envoi.
+  await ref.set({ hash: sha(salt + code), salt, tries: 0, expiresAt: Timestamp.fromMillis(Date.now() + CODE_TTL) });
+  return { seconds: CODE_TTL / 1000 };
+});
+
+export const confirmSignup = onCall(async (req) => {
+  const f = readSignup(req.data);
+  const code = String(req.data?.code || '').replace(/\D/g, '');
+  const ref = db.collection('pendingSignups').doc(sha(f.email));
+  const verdict = await db.runTransaction(async (t) => {
+    const d = (await t.get(ref)).data();
+    if (!d || d.expiresAt.toMillis() < Date.now() || d.tries >= MAX_TRIES) {
+      if (d) t.delete(ref);
+      return 'expired';
+    }
+    if (!crypto.timingSafeEqual(Buffer.from(sha(d.salt + code)), Buffer.from(d.hash))) {
+      t.update(ref, { tries: d.tries + 1 });
+      return 'wrong';
+    }
+    t.delete(ref);
+    return 'ok';
+  });
+  if (verdict === 'expired') throw new HttpsError('deadline-exceeded', 'Le délai de 2 minutes est dépassé. Recommencez la création du compte.');
+  if (verdict === 'wrong') throw new HttpsError('permission-denied', 'Code incorrect. Vérifiez les 6 chiffres reçus par e-mail.');
+
+  const { user, blocked } = await existingAccount(f.email);
+  if (blocked) throw new HttpsError('already-exists', 'Un compte existe déjà avec cet e-mail. Connectez-vous.');
+  const auth = { password: f.password, displayName: `${f.firstName} ${f.lastName}`, emailVerified: true };
+  const { uid } = user ? await getAuth().updateUser(user.uid, auth) : await getAuth().createUser({ email: f.email, ...auth });
+  await db.collection('users').doc(uid).set({
+    firstName: f.firstName, lastName: f.lastName, email: f.email, followedMarkets: [],
+    notificationPrefs: DEFAULT_PREFS, onboarded: false, createdAt: FieldValue.serverTimestamp(),
+  });
+  return { ok: true };
+});
+
 // ---------------------------------------------------------------- bienvenue
-export const onUserCreated = onDocumentCreated('users/{uid}', async (event) => {
+export const onUserCreated = onDocumentCreated({ document: 'users/{uid}', secrets: [SMTP_URL] }, async (event) => {
   const user = event.data?.data();
   if (!user) return;
   await notifyUser(
@@ -213,17 +309,66 @@ export const onUserCreated = onDocumentCreated('users/{uid}', async (event) => {
     user,
     {
       title: `Bienvenue sur MarketDay, ${user.firstName || ''} !`,
-      body: 'Votre compte est créé et votre 1er mois est offert : toutes les fonctionnalités sont gratuites pendant 30 jours. Consultez les jours de marché, suivez vos marchés préférés (★) et activez les rappels pour ne plus faire de trajet inutile.',
+      body: 'Votre compte est confirmé et votre premier mois est offert. Suivez vos marchés (★) pour être prévenu automatiquement avant leur ouverture.',
       cta: { label: 'Choisir mes marchés', path: '/marches' },
       type: 'welcome',
+      email: welcomeEmail(user),
     },
-    undefined,
-    { inapp: true, email: true, sms: false }
+    {},
+    { always: true }
   );
 });
 
+// ---------------------------------------------------------------- service client
+export const onMessageCreated = onDocumentCreated({ document: 'messages/{id}', secrets: [SMTP_URL] }, async (event) => {
+  const m = event.data?.data();
+  if (!m) return;
+  const general = await getSettings('general', {});
+  await sendEmail(general.supportEmail || CONTACT_EMAIL, `Message client : ${String(m.subject || '').slice(0, 80)}`, {
+    title: 'Nouveau message client',
+    paragraphs: [m.message],
+    rows: [['Nom', m.name || ''], ['E-mail', m.email || ''], ['Type', m.kind || '']],
+    cta: { label: 'Ouvrir la messagerie', path: '/admin/messages' },
+  }, { replyTo: m.email });
+});
+
+// ---------------------------------------------------------------- comptes supprimés
+// Un compte supprimé dans Firebase Authentication disparaît aussi du site (profil et données).
+// Les paiements sont conservés : ce sont des pièces comptables.
+export const onAccountDeleted = functionsV1.region('europe-west1').auth.user().onDelete((user) =>
+  db.recursiveDelete(db.collection('users').doc(user.uid))
+);
+
+async function removeOrphanProfiles() {
+  const refs = await db.collection('users').listDocuments();
+  let removed = 0;
+  for (let i = 0; i < refs.length; i += 100) {
+    const batch = refs.slice(i, i + 100);
+    const { users } = await getAuth().getUsers(batch.map((r) => ({ uid: r.id })));
+    const alive = new Set(users.map((u) => u.uid));
+    for (const ref of batch) {
+      if (alive.has(ref.id)) continue;
+      await db.recursiveDelete(ref);
+      removed++;
+    }
+  }
+  return removed;
+}
+/** Appelé par le tableau de bord : retire les profils dont le compte a été supprimé dans Firebase. */
+export const syncAccounts = onCall(async (req) => {
+  await requireAdmin(req);
+  return { removed: await removeOrphanProfiles() };
+});
+
+/** Clé publique nécessaire à un téléphone pour s'abonner aux notifications. */
+export const getPushKey = onCall(async (req) => {
+  if (!req.auth?.uid) throw new HttpsError('unauthenticated', 'Connexion requise.');
+  return { key: (await getVapid()).publicKey };
+});
+
 // ---------------------------------------------------------------- rappels planifiés
-const WINDOW = 15 * 60000;
+// Passage toutes les 5 minutes ; la fenêtre plus large rattrape un passage manqué, `once` évite les doublons.
+const WINDOW = 20 * 60000;
 async function once(key) {
   try {
     await db.collection('sentReminders').doc(key).create({ at: FieldValue.serverTimestamp() });
@@ -237,22 +382,32 @@ const DEFAULT_MARKET_ALERTS = [
   { key: '1j', minutesBefore: 1440, enabled: true },
   { key: '1h', minutesBefore: 60, enabled: true },
 ];
+const DEFAULT_EXPIRY_REMINDERS = [
+  { key: '3j', label: '3 jours avant', minutesBefore: 4320, enabled: true },
+  { key: '1j', label: '1 jour avant', minutesBefore: 1440, enabled: true },
+  { key: '2h', label: '2 heures avant', minutesBefore: 120, enabled: true },
+];
 const alertWhen = (min) => (min >= 1440 && min % 1440 === 0 ? `dans ${min / 1440} jour${min > 1440 ? 's' : ''}` : min >= 60 && min % 60 === 0 ? `dans ${min / 60} heure${min > 60 ? 's' : ''}` : `dans ${min} minutes`);
 const TRIAL_MS = 30 * 86400000; // 1 mois offert à chaque nouveau compte client
 const trialEndOf = (u) => (u.createdAt?.toMillis?.() || 0) + TRIAL_MS;
 const activeSub = (u, now) => (u.subscription?.accessUntil?.toMillis?.() || 0) > now || trialEndOf(u) > now;
 
-export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'Africa/Porto-Novo' }, async () => {
-  const now = Date.now();
+export const reminders = onSchedule({ schedule: 'every 5 minutes', timeZone: 'Africa/Porto-Novo', secrets: [SMTP_URL], timeoutSeconds: 300 }, () => runReminders(Date.now()));
+
+export async function runReminders(now) {
   const settings = await getSettings('notifications', {});
-  const allowed = settings.channels || { inapp: true, email: true, sms: false };
+  const allowed = settings.channels || {};
 
   // 1) Alertes des jours de marché : X minutes avant l'heure d'ouverture (par défaut 3 jours, 1 jour et 1 heure avant),
-  //    pour chaque utilisateur qui suit le marché, sur les canaux qu'il a choisis (e-mail, application, SMS).
+  //    pour chaque utilisateur qui suit le marché, sur les canaux qu'il a choisis (téléphone, e-mail, application).
   const alerts = (settings.marketAlerts || DEFAULT_MARKET_ALERTS).filter((x) => x.enabled);
   const maxBefore = Math.max(0, ...alerts.map((a) => a.minutesBefore));
-  const markets = (await db.collection('markets').get()).docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.hidden);
+  const stored = (await db.collection('markets').get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+  // Comme le site, on utilise les marchés du cahier des charges tant que la base est vide.
+  const markets = (stored.length ? stored : SEED_MARKETS).filter((m) => !m.hidden);
   for (const m of markets) {
+    // Un marché ouvert tous les jours ne déclenche pas d'alerte : ce serait plusieurs messages par jour.
+    if (m.recurrence?.type === 'interval' && m.recurrence.everyDays === 1) continue;
     const openTime = (String(m.hours || '06:00').match(/\d{1,2}:\d{2}/) || ['06:00'])[0].padStart(5, '0');
     for (const d of upcomingDates(m, { from: now - 86400000, count: 10, horizonDays: Math.ceil(maxBefore / 1440) + 2 })) {
       const opening = beninInstant(d.date, openTime);
@@ -269,7 +424,7 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
           const when = alertWhen(a.minutesBefore);
           await notifyUser(doc.id, u, {
             title: `🧺 ${m.name} ouvre ${when}`,
-            body: `${m.name} (${m.locality}) se tient le ${formatDate(d.date)}, ouverture vers ${openTime}${d.verified ? '' : ' (date estimée, à confirmer)'}. Pensez à votre liste d'achats !`,
+            body: `${m.name} (${m.locality}) se tient le ${formatDate(d.date)}, ouverture vers ${openTime}${d.verified ? '' : ' (date estimée, à confirmer)'}. Pensez à préparer votre bloc-notes d'achats.`,
             cta: { label: 'Voir le marché', path: `/marches/${m.id}` },
             type: 'market',
           }, allowed);
@@ -279,7 +434,7 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
   }
 
   // 2) Rappels avant expiration de l'abonnement (+ procédure de renouvellement)
-  for (const r of (settings.expiryReminders || []).filter((x) => x.enabled)) {
+  for (const r of (settings.expiryReminders || DEFAULT_EXPIRY_REMINDERS).filter((x) => x.enabled)) {
     const target = now + r.minutesBefore * 60000;
     const snap = await db.collection('users')
       .where('subscription.expiresAt', '>', Timestamp.fromMillis(target - WINDOW))
@@ -290,7 +445,7 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
       if (u.disabled || u.notificationPrefs?.expiryReminders === false) continue;
       if (!(await once(`${doc.id}_exp_${u.subscription.expiresAt.toMillis()}_${r.key}`))) continue;
       await notifyUser(doc.id, u, {
-        title: `⏳ Votre abonnement expire ${r.label.toLowerCase()}`,
+        title: `⏳ Votre abonnement expire ${alertWhen(r.minutesBefore)}`,
         body: "Pour continuer à recevoir vos rappels : ouvrez Mon espace › Abonnement, choisissez une formule et cliquez sur « Payer ». La nouvelle période s'ajoute à la date actuelle, vous ne perdez aucun jour.",
         cta: { label: 'Renouveler', path: '/compte/abonnement' },
         type: 'expiry',
@@ -311,12 +466,12 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
       if (!(await once(`${doc.id}_${r.key}`))) continue;
       await notifyUser(doc.id, u, r.min ? {
         title: `🎁 Votre mois gratuit se termine ${r.label}`,
-        body: 'Pour garder vos rappels de marché et votre liste d\'achats, choisissez une formule (dès 200 FCFA/mois) dans Mon espace › Abonnement. La période payée commence à la fin de votre mois gratuit.',
+        body: 'Pour garder vos rappels de marché et votre bloc-notes, choisissez une formule (dès 200 FCFA/mois) dans Mon espace › Abonnement. La période payée commence à la fin de votre mois gratuit.',
         cta: { label: 'Choisir une formule', path: '/compte/abonnement' },
         type: 'expiry',
       } : {
         title: 'Votre mois gratuit est terminé',
-        body: 'Merci d\'avoir essayé MarketDay ! Abonnez-vous dès 200 FCFA/mois pour réactiver les rappels et la liste d\'achats.',
+        body: 'Merci d\'avoir essayé MarketDay ! Abonnez-vous dès 200 FCFA/mois pour réactiver les rappels et le bloc-notes.',
         cta: { label: "S'abonner", path: '/compte/abonnement' },
         type: 'expiry',
       }, allowed);
@@ -333,29 +488,9 @@ export const reminders = onSchedule({ schedule: 'every 15 minutes', timeZone: 'A
     if (u.disabled || !(await once(`${doc.id}_expired_${u.subscription.accessUntil.toMillis()}`))) continue;
     await notifyUser(doc.id, u, {
       title: 'Votre abonnement a expiré',
-      body: "Les rappels et la liste d'achats sont suspendus. Renouvelez en un clic pour les réactiver immédiatement.",
+      body: "Les rappels et le bloc-notes sont suspendus. Renouvelez en un clic pour les réactiver immédiatement.",
       cta: { label: 'Payer et réactiver', path: '/compte/abonnement' },
       type: 'expiry',
     }, allowed);
   }
-});
-
-// ---------------------------------------------------------------- outils admin
-export const adminBroadcast = onCall(async (req) => {
-  await requireAdmin(req);
-  const { title, body, target = 'all', channels = { inapp: true } } = req.data || {};
-  if (!title || !body) throw new HttpsError('invalid-argument', 'Titre et message requis.');
-  let q = db.collection('users');
-  if (target.startsWith('market:')) q = q.where('followedMarkets', 'array-contains', target.slice(7));
-  const now = Date.now();
-  const snap = await q.get();
-  let count = 0;
-  for (const doc of snap.docs) {
-    const u = doc.data();
-    if (u.disabled) continue;
-    if ((target === 'subscribers' || target.startsWith('market:')) && !activeSub(u, now)) continue;
-    await notifyUser(doc.id, u, { title: String(title).slice(0, 80), body: String(body).slice(0, 300), type: 'admin' }, channels);
-    count++;
-  }
-  return { count };
-});
+}

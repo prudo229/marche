@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import Paywall from '../components/Paywall';
+import { useNotepad } from '../lib/useNotepad';
 
+const priceOf = (v) => Math.min(100000000, Math.max(0, Math.round(Number(v) || 0)));
 const fcfa = (n) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 
 // Bloc-notes du marché : ce que l'on veut acheter, en quelle quantité, à quel prix prévu,
@@ -14,19 +14,11 @@ export default function Notepad({ embedded = false }) {
   const { user, subscription } = useAuth();
   const { markets } = useData();
   const [params] = useSearchParams();
-  const [items, setItems] = useState([]);
+  const { items, note, pending, syncError, retry, add: addItem, update, remove, setNote } = useNotepad(user.uid);
   const [f, setF] = useState({ text: '', qty: '', price: '', marketId: params.get('marche') || '' });
   const [filter, setFilter] = useState(params.get('marche') || '');
   const [editing, setEditing] = useState(null);
-  const [note, setNote] = useState('');
-  const [noteState, setNoteState] = useState('');
-  const timer = useRef();
   const inputRef = useRef();
-
-  const col = collection(db, 'users', user.uid, 'shoppingList');
-  const noteRef = doc(db, 'users', user.uid, 'notepad', 'main');
-  useEffect(() => onSnapshot(query(col, orderBy('createdAt', 'desc')), (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {}), [user]); // eslint-disable-line
-  useEffect(() => { getDoc(noteRef).then((d) => d.exists() && setNote(d.data().text || '')).catch(() => {}); }, [user]); // eslint-disable-line
 
   const head = (
     <div className="notepad-head">
@@ -49,25 +41,19 @@ export default function Notepad({ embedded = false }) {
   }
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const add = async (e) => {
+  const add = (e) => {
     e.preventDefault();
     if (!f.text.trim()) return inputRef.current?.focus();
-    await addDoc(col, { text: f.text.trim().slice(0, 200), qty: f.qty.trim().slice(0, 40), price: Math.max(0, Math.round(Number(f.price) || 0)), marketId: f.marketId, done: false, createdAt: serverTimestamp() });
+    addItem({ text: f.text.trim().slice(0, 200), qty: f.qty.trim().slice(0, 40), price: priceOf(f.price), marketId: f.marketId });
     setF({ ...f, text: '', qty: '', price: '' });
+    if (filter && filter !== f.marketId) setFilter(''); // l'article ajouté doit rester visible
     inputRef.current?.focus();
   };
-  const saveEdit = async (e) => {
+  const saveEdit = (e) => {
     e.preventDefault();
-    await updateDoc(doc(col, editing.id), { text: editing.text.slice(0, 200), qty: (editing.qty || '').slice(0, 40), price: Math.max(0, Math.round(Number(editing.price) || 0)), marketId: editing.marketId || '' });
+    update(editing.id, { text: editing.text.trim().slice(0, 200) || 'Article', qty: (editing.qty || '').slice(0, 40), price: priceOf(editing.price), marketId: editing.marketId || '' });
     setEditing(null);
   };
-  const onNote = (v) => {
-    setNote(v);
-    setNoteState('…');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDoc(noteRef, { text: v.slice(0, 5000), updatedAt: serverTimestamp() }).then(() => setNoteState('Enregistré ✓')).catch(() => setNoteState("Échec de l'enregistrement")), 700);
-  };
-
   const shown = items.filter((i) => !filter || i.marketId === filter);
   const todo = shown.filter((i) => !i.done);
   const total = todo.reduce((s, i) => s + Number(i.price || 0), 0);
@@ -100,7 +86,7 @@ export default function Notepad({ embedded = false }) {
           </select>
           <span className="spacer" />
           {todo.length > 0 && <button className="btn btn-sm" onClick={share}>📤 Partager</button>}
-          {shown.some((i) => i.done) && <button className="btn btn-sm" onClick={() => shown.filter((i) => i.done).forEach((i) => deleteDoc(doc(col, i.id)))}>Effacer les achetés</button>}
+          {shown.some((i) => i.done) && <button className="btn btn-sm" onClick={() => shown.filter((i) => i.done).forEach((i) => remove(i.id))}>Effacer les achetés</button>}
         </div>
 
         <div className="notepad-lines">
@@ -115,14 +101,14 @@ export default function Notepad({ embedded = false }) {
               </form>
             ) : (
               <div key={i.id} className={`np-line ${i.done ? 'done' : ''}`}>
-                <input type="checkbox" checked={!!i.done} onChange={() => updateDoc(doc(col, i.id), { done: !i.done })} aria-label={`Acheté : ${i.text}`} />
+                <input type="checkbox" checked={!!i.done} onChange={() => update(i.id, { done: !i.done })} aria-label={`Acheté : ${i.text}`} />
                 <span className="np-label">
                   {i.text}{i.qty && <span className="muted"> · {i.qty}</span>}
                   {i.marketId && !filter && <span className="tag" style={{ marginLeft: '.4rem' }}>{mName(i.marketId)}</span>}
                 </span>
                 {!!i.price && <span className="np-price-tag">{fcfa(i.price)}</span>}
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditing(i)} aria-label={`Modifier ${i.text}`}>✎</button>
-                <button className="btn btn-ghost btn-sm" onClick={() => deleteDoc(doc(col, i.id))} aria-label={`Supprimer ${i.text}`}>🗑</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => remove(i.id)} aria-label={`Supprimer ${i.text}`}>🗑</button>
               </div>
             )
           )}
@@ -131,8 +117,11 @@ export default function Notepad({ embedded = false }) {
           <div className="np-total"><span>{todo.length} article{todo.length > 1 ? 's' : ''} à acheter</span><strong>Budget prévu : {fcfa(total)}</strong></div>
         )}
 
-        <label htmlFor="np-notes" className="np-notes-label">✏️ Notes libres <span className="muted small">{noteState}</span></label>
-        <textarea id="np-notes" className="np-notes" rows={5} maxLength={5000} placeholder="Ex. : passer voir la vendeuse de pagnes, demander le prix du sac de maïs, rembourser 500 F à Afi…" value={note} onChange={(e) => onNote(e.target.value)} />
+        <p className="small muted np-status" role="status">
+          {!pending ? '✓ Enregistré dans votre compte' : syncError ? <>📱 Enregistré sur cet appareil. L'envoi vers votre compte a échoué. <button type="button" className="btn-link" onClick={retry}>Réessayer</button></> : 'Enregistrement…'}
+        </p>
+        <label htmlFor="np-notes" className="np-notes-label">✏️ Notes libres </label>
+        <textarea id="np-notes" className="np-notes" rows={5} maxLength={5000} placeholder="Ex. : passer voir la vendeuse de pagnes, demander le prix du sac de maïs, rembourser 500 F à Afi…" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
     </div>
   );

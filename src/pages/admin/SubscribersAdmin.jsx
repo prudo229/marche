@@ -48,7 +48,7 @@ export default function SubscribersAdmin() {
     const nq = normalize(q);
     return users
       .map((u) => ({ u, st: statusOf(u, now), paid: paidBy[u.id] || { total: 0, count: 0, list: [] } }))
-      .filter((r) => (filter === 'tous' || r.st.key === filter) && (!nq || normalize(`${r.u.firstName} ${r.u.lastName} ${r.u.email} ${r.u.phone}`).includes(nq)));
+      .filter((r) => (filter === 'tous' || r.st.key === filter) && (!nq || normalize(`${r.u.firstName} ${r.u.lastName} ${r.u.email}`).includes(nq)));
   }, [users, paidBy, filter, q]); // eslint-disable-line
 
   if (!users) return <p className="muted">Chargement…</p>;
@@ -57,8 +57,8 @@ export default function SubscribersAdmin() {
   const planName = (id) => plans.find((p) => p.id === id)?.name || id || '—';
 
   const csv = () => {
-    const lines = [['prenom', 'nom', 'email', 'telephone', 'statut', 'formule', 'valable_jusqu_au', 'nb_paiements', 'total_paye_fcfa']].concat(
-      rows.map(({ u, st, paid }) => [u.firstName, u.lastName, u.email, u.phone, st.label, planName(u.subscription?.planId), new Date(st.until).toISOString().slice(0, 10), paid.count, paid.total])
+    const lines = [['prenom', 'nom', 'email', 'statut', 'formule', 'valable_jusqu_au', 'nb_paiements', 'total_paye_fcfa']].concat(
+      rows.map(({ u, st, paid }) => [u.firstName, u.lastName, u.email, st.label, planName(u.subscription?.planId), new Date(st.until).toISOString().slice(0, 10), paid.count, paid.total])
     );
     const blob = new Blob(['\ufeff' + lines.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
     Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'abonnes.csv' }).click();
@@ -89,7 +89,7 @@ export default function SubscribersAdmin() {
             <tbody>
               {rows.map(({ u, st, paid }) => (
                 <tr key={u.id}>
-                  <td><strong>{u.firstName} {u.lastName}</strong><div className="muted small">{u.email}{u.phone ? ` · ${u.phone}` : ''}</div></td>
+                  <td><strong>{u.firstName} {u.lastName}</strong><div className="muted small">{u.email}</div></td>
                   <td><span className={`badge ${st.cls}`}>{st.label}</span></td>
                   <td>{st.key === 'essai' ? 'Essai' : planName(u.subscription?.planId)}</td>
                   <td>{formatDateTime(st.until)}</td>
@@ -106,7 +106,6 @@ export default function SubscribersAdmin() {
         <Modal title={`${sel.u.firstName} ${sel.u.lastName}`} onClose={() => setSel(null)}>
           <table className="small"><tbody>
             <tr><th>E-mail</th><td>{sel.u.email}</td></tr>
-            <tr><th>Téléphone</th><td>{sel.u.phone || '—'}</td></tr>
             <tr><th>Inscrit le</th><td>{formatDateTime(sel.u.createdAt)}</td></tr>
             <tr><th>Fin du mois gratuit</th><td>{formatDateTime(toMillis(sel.u.createdAt) + TRIAL_MS)}</td></tr>
             <tr><th>Statut</th><td><span className={`badge ${sel.st.cls}`}>{sel.st.label}</span> jusqu'au {formatDateTime(sel.st.until)}</td></tr>

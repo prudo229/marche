@@ -4,3 +4,5 @@ dist
 functions/node_modules
 *.log
 .env*
+.firebaserc.local.json
+functions/.secret.local

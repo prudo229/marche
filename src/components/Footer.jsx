@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import InstallButton from './InstallButton';
 import { openConsent } from '../lib/consent';
+import { SUPPORT_EMAIL, TEAM } from '../lib/contact';
 import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
@@ -25,16 +26,19 @@ export default function Footer() {
               <Link to="/faq">Questions fréquentes</Link>
             </>
           )}
+          <Link to="/contact">Aide et suggestions</Link>
           <Link to="/installer">Comment installer MarketDay</Link>
           <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/conditions">Conditions générales</Link>
           <button className="btn-link" onClick={openConsent}>Gérer les cookies</button>
         </div>
         <div className="small">
+          <strong>Nous contacter</strong>
+          <p><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
           <strong>Une date incorrecte ?</strong>
           <p className="muted">Signalez-la depuis la fiche du marché : l'équipe vérifie chaque retour avant de mettre à jour le calendrier.</p>
           <InstallButton />
-          <p className="muted" style={{ marginTop: '1rem' }}>© {new Date().getFullYear()} MarketDay</p>
+          <p className="muted" style={{ marginTop: '1rem' }}>© {new Date().getFullYear()} MarketDay, par {TEAM}</p>
         </div>
       </div>
     </footer>

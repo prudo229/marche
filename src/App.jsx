@@ -12,12 +12,13 @@ import MarketDetail from './pages/MarketDetail';
 import Calendar from './pages/Calendar';
 import Pricing from './pages/Pricing';
 import Faq from './pages/Faq';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';
 import PaymentReturn from './pages/PaymentReturn';
 import Install from './pages/Install';
 import AuthLanding from './pages/AuthLanding';
+import Welcome from './pages/Welcome';
+import VerifyEmail from './pages/VerifyEmail';
+import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import { Privacy, Terms } from './pages/Legal';
 import CookieBanner from './components/CookieBanner';
@@ -32,14 +33,16 @@ import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
 import { db } from './firebase';
 import { trackPageView } from './lib/visits';
+import { refreshPush } from './lib/push';
 
 
 // Pages accessibles sans compte : tout le reste demande d'abord de créer un compte ou de se connecter.
-const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/confidentialite', '/conditions', '/installer'];
+const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/confidentialite', '/conditions', '/installer', '/contact'];
 
 export default function App() {
-  const { pathname } = useLocation();
-  const { user, profile, loading, isAdmin } = useAuth();
+  const { pathname, state } = useLocation();
+  const { user, profile, profileMissing, loading, isAdmin } = useAuth();
+  const home = state?.from || '/';
   const { general } = useData();
 
   useEffect(() => { window.scrollTo(0, 0); trackPageView(); }, [pathname]);
@@ -53,6 +56,8 @@ export default function App() {
   useEffect(() => {
     if (user && profile && user.email && profile.email !== user.email) updateDoc(doc(db, 'users', user.uid), { email: user.email }).catch(() => {});
   }, [user, profile]);
+  const uid = user?.uid;
+  useEffect(() => { if (uid) refreshPush(uid).catch(() => {}); }, [uid]);
 
   return (
     <>
@@ -64,7 +69,9 @@ export default function App() {
         {loading ? (
           <div className="container section center muted">Chargement…</div>
         ) : !user && !PUBLIC.includes(pathname) ? (
-          pathname === '/' ? <AuthLanding /> : <Navigate to="/" replace state={{ from: pathname }} />
+          pathname === '/' ? <Welcome /> : <Navigate to="/" replace state={{ from: pathname }} />
+        ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/contact'].includes(pathname) ? (
+          <VerifyEmail key={user.uid} user={user} />
         ) : (
         <Suspense fallback={<div className="container section center muted">Chargement…</div>}>
           <Routes>
@@ -74,11 +81,12 @@ export default function App() {
             <Route path="/calendrier" element={<Calendar />} />
             <Route path="/tarifs" element={<Pricing />} />
             <Route path="/faq" element={<Faq />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/installer" element={<Install />} />
             <Route path="/confidentialite" element={<Privacy />} />
             <Route path="/conditions" element={<Terms />} />
-            <Route path="/connexion" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="connexion" />} />
-            <Route path="/inscription" element={user ? <Navigate to="/" replace /> : <AuthLanding initial="inscription" />} />
+            <Route path="/connexion" element={user ? <Navigate to={home} replace /> : <AuthLanding tab="connexion" />} />
+            <Route path="/inscription" element={user ? <Navigate to={home} replace /> : <AuthLanding tab="inscription" />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
             <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
             <Route path="/bloc-notes" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Notepad />}</RequireAuth>} />

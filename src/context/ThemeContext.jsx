@@ -4,7 +4,6 @@ export const THEMES = [
   { id: 'clair', label: 'Clair' },
   { id: 'sombre', label: 'Sombre' },
   { id: 'wax', label: 'Wax' },
-  { id: 'contraste', label: 'Contraste élevé' },
 ];
 
 const ThemeCtx = createContext(null);

@@ -69,10 +69,10 @@ function MarketForm({ initial, onClose }) {
         <label className="checkbox"><input type="checkbox" checked={!!m.approximate} onChange={set('approximate')} /> Position approximative</label>
 
         <h4 style={{ marginTop: '1rem' }}>Jour habituel (dates « estimées »)</h4>
-        <select value={rec.type} onChange={(e) => setRec(e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 4, anchor: '' } : { type: 'none' })}>
+        <select value={rec.type} onChange={(e) => setRec(e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 5, anchor: '' } : { type: 'none' })}>
           <option value="none">Aucun (seulement les dates ci-dessous)</option>
           <option value="weekly">Chaque semaine, certains jours</option>
-          <option value="interval">Tous les N jours</option>
+          <option value="interval">Tous les N jours (1 = tous les jours)</option>
         </select>
         {rec.type === 'weekly' && (
           <div className="row" style={{ marginTop: '.5rem' }}>
@@ -85,7 +85,7 @@ function MarketForm({ initial, onClose }) {
         )}
         {rec.type === 'interval' && (
           <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem', marginTop: '.5rem' }}>
-            <div className="field"><label>Tous les … jours</label><input className="input" type="number" min="2" max="30" value={rec.everyDays} onChange={(e) => setRec({ ...rec, everyDays: Number(e.target.value) })} /></div>
+            <div className="field"><label>Tous les … jours</label><input className="input" type="number" min="1" max="30" value={rec.everyDays} onChange={(e) => setRec({ ...rec, everyDays: Number(e.target.value) })} /></div>
             <div className="field"><label>Date de référence</label><input className="input" type="date" required value={rec.anchor} onChange={(e) => setRec({ ...rec, anchor: e.target.value })} /></div>
           </div>
         )}

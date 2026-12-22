@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
+import { SUPPORT_EMAIL } from '../lib/contact';
 import { useData } from '../context/DataContext';
 
-const UPDATED = '21 décembre 2026';
+const UPDATED = '22 décembre 2026';
 
 function Editor() {
   const { general } = useData();
   return (
     <ul>
-      <li><strong>Éditeur :</strong> {general?.editorName || 'MarketDay (raison sociale à compléter dans Admin › Paramètres)'}</li>
+      <li><strong>Éditeur :</strong> {general?.editorName || "Let's Work"}</li>
       <li><strong>Adresse :</strong> {general?.editorAddress || 'Bénin (adresse à compléter)'}</li>
-      <li><strong>Contact :</strong> {general?.supportEmail ? <a href={`mailto:${general.supportEmail}`}>{general.supportEmail}</a> : 'e-mail de support à compléter'}{general?.editorPhone ? ` · ${general.editorPhone}` : ''}</li>
-      <li><strong>Hébergement :</strong> GitHub Pages (GitHub Inc.) pour le site ; Google Firebase (Google LLC) pour les comptes et les données.</li>
+      <li><strong>Contact :</strong> <a href={`mailto:${general?.supportEmail || SUPPORT_EMAIL}`}>{general?.supportEmail || SUPPORT_EMAIL}</a>{general?.editorPhone ? ` · ${general.editorPhone}` : ''}</li>
+      <li><strong>Hébergement :</strong> Google Firebase (Google LLC) et GitHub Pages (GitHub Inc.).</li>
     </ul>
   );
 }
@@ -25,8 +26,9 @@ export function Privacy() {
       <h2>2. Données collectées</h2>
       <ul>
         <li><strong>Compte :</strong> prénom, nom, adresse e-mail, mot de passe (chiffré par Firebase, jamais visible par nous).</li>
-        <li><strong>Facultatif :</strong> numéro de téléphone (uniquement pour les rappels par SMS).</li>
-        <li><strong>Utilisation du service :</strong> marchés suivis, liste d'achats, préférences de notification, signalements d'erreur.</li>
+        <li><strong>Facultatif :</strong> identifiant technique fourni par votre navigateur si vous activez les notifications sur votre téléphone.</li>
+        <li><strong>Service client :</strong> les messages que vous nous envoyez.</li>
+        <li><strong>Utilisation du service :</strong> marchés suivis, bloc-notes d'achats, préférences de notification, signalements d'erreur.</li>
         <li><strong>Paiements :</strong> formule, montant, date, statut et référence de transaction FedaPay. <strong>Nous ne voyons ni ne conservons jamais vos numéros de carte ou codes Mobile Money</strong> : ils sont saisis directement chez FedaPay.</li>
         <li><strong>Mesure d'audience :</strong> un simple compteur de visites et de pages vues par jour, sans identifiant personnel, uniquement si vous l'acceptez.</li>
       </ul>
@@ -39,7 +41,7 @@ export function Privacy() {
         <li>Sécurité et prévention de la fraude — intérêt légitime.</li>
       </ul>
       <h2>4. Destinataires</h2>
-      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (hébergement, authentification, envoi d'e-mails), FedaPay (paiement), notre prestataire SMS le cas échéant. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
+      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (hébergement, authentification, envoi d'e-mails), FedaPay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
       <h2>5. Durée de conservation</h2>
       <ul>
         <li>Compte : tant qu'il est actif, puis supprimé 2 ans après la dernière connexion.</li>
@@ -66,7 +68,7 @@ export function Terms() {
       <h2>2. Éditeur</h2>
       <Editor />
       <h2>3. Accès au service</h2>
-      <p>La consultation des marchés et du calendrier est gratuite et ouverte à tous. La création d'un compte est gratuite. Les rappels personnalisés et la liste d'achats sont réservés aux abonnés. Chaque nouveau compte client bénéficie d'un mois (30 jours) d'accès gratuit à toutes les fonctionnalités, sans engagement ni moyen de paiement ; à son terme, l'accès aux fonctions payantes est suspendu jusqu'à la souscription d'une formule, dont la période commence à la fin du mois gratuit.</p>
+      <p>La création d'un compte est gratuite et nécessite de confirmer son adresse e-mail dans un délai de 2 minutes. Elle donne accès à la consultation des marchés et du calendrier. Les rappels personnalisés et le bloc-notes d'achats sont réservés aux abonnés. Chaque nouveau compte client bénéficie d'un mois (30 jours) d'accès gratuit à toutes les fonctionnalités, sans engagement ni moyen de paiement ; à son terme, l'accès aux fonctions payantes est suspendu jusqu'à la souscription d'une formule, dont la période commence à la fin du mois gratuit.</p>
       <h2>4. Fiabilité des informations</h2>
       <p>Nous vérifions les dates avec soin. Une date <strong>« confirmée »</strong> a été vérifiée par notre équipe ; une date <strong>« estimée »</strong> est calculée à partir du jour habituel du marché et peut changer (jour férié, décision locale, événement). MarketDay ne peut être tenu responsable d'un déplacement fondé sur une date estimée, ni d'une modification décidée par les autorités ou les gestionnaires du marché. Signalez toute erreur depuis la fiche du marché.</p>
       <h2>5. Compte</h2>
@@ -81,7 +83,7 @@ export function Terms() {
       <h2>8. Rétractation et remboursement</h2>
       <p>Le service étant accessible immédiatement après paiement, vous acceptez qu'il commence à être exécuté dès l'activation. Un remboursement peut être accordé en cas de double paiement ou de dysfonctionnement imputable à MarketDay.</p>
       <h2>9. Notifications</h2>
-      <p>Vous choisissez vos canaux (application, e-mail, SMS) et pouvez les désactiver à tout moment. La réception d'un SMS ou d'un e-mail dépend aussi de votre opérateur ou fournisseur de messagerie.</p>
+      <p>Vous choisissez vos canaux (application, téléphone, e-mail) et pouvez les désactiver à tout moment. La réception dépend aussi de votre connexion, de votre téléphone et de votre fournisseur de messagerie.</p>
       <h2>10. Données personnelles</h2>
       <p>Voir notre <Link to="/confidentialite">politique de confidentialité</Link>.</p>
       <h2>11. Droit applicable</h2>

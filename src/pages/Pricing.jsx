@@ -6,7 +6,7 @@ import { paymentErrorMessage, startCheckout } from '../lib/payments';
 import { formatDateTime } from '../lib/dates';
 
 export const FEATURES_FREE = ['Consultation de tous les marchés', 'Calendrier et comptes à rebours', 'Recherche par ville ou par produit', 'Carte des marchés'];
-export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels par application, e-mail ou SMS', 'Liste d’achats personnelle', 'Reçus et historique des paiements'];
+export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels par e-mail et sur votre téléphone', 'Bloc-notes d’achats personnel', 'Reçus et historique des paiements'];
 
 export function PlanGrid() {
   const { plans } = useData();
@@ -63,7 +63,7 @@ export default function Pricing() {
       <div className="page-head center">
         <div className="eyebrow">Tarifs</div>
         <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>Ne ratez plus aucun marché</h1>
-        <p className="muted">La consultation reste gratuite. L'abonnement ajoute les rappels et la liste d'achats.</p>
+        <p className="muted">La consultation reste gratuite. L'abonnement ajoute les rappels et le bloc-notes d'achats.</p>
       </div>
       <PlanGrid />
       <div className="card" style={{ marginTop: '2rem' }}>

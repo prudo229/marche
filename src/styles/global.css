@@ -29,15 +29,6 @@
   --extrude: #1d6fd1;
   color-scheme: light;
 }
-[data-theme='contraste'] {
-  --bg: #000; --bg-alt: #0a0a0a; --surface: #000; --surface-2: #111;
-  --text: #fff; --muted: #e5e5e5; --border: #fff;
-  --primary: #ffe600; --primary-ink: #000; --primary-soft: #333000;
-  --accent: #00e5ff; --accent-ink: #000; --danger: #ff5c5c; --danger-soft: #330000;
-  --ok: #7dff7d; --warn: #ffe600; --warn-soft: #333000;
-  --shadow: none; --extrude: #555;
-  color-scheme: dark;
-}
 
 /* ===== Base ===== */
 *, *::before, *::after { box-sizing: border-box; }
@@ -324,3 +315,26 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
 .notepad-fab span[aria-hidden] { font-size: 1.4rem; }
 .notepad-promo { display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; flex-wrap: wrap; }
 .notepad-promo > span:nth-child(2) { flex: 1; min-width: 200px; }
+
+/* Confirmation du compte */
+.confirm-clock { font-family: 'Bricolage Grotesque Variable', sans-serif; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); margin: .5rem 0 1rem; }
+.code-input { text-align: center; font-size: 1.8rem; letter-spacing: .4em; font-weight: 700; }
+.np-status { margin: .8rem 0 0; }
+
+/* Présentation avant inscription */
+.solution-list { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+.solution-list li { display: flex; flex-direction: column; padding: .9rem 0; border-top: 1px solid var(--border); }
+.solution-list li:last-child { border-bottom: 1px solid var(--border); }
+
+/* Tous les onglets d'administration restent visibles */
+.tabs-wrap { flex-wrap: wrap; overflow-x: visible; }
+
+/* En-tête et bloc-notes sur petit écran */
+@media (max-width: 480px) {
+  .header-inner { gap: .4rem; }
+  .header-inner .install-pill { padding: .5rem .7rem; font-size: .82rem; }
+  .header-inner .install-pill .ico { display: none; }
+  .header-inner .bell .btn { padding: .4rem; }
+  .header-inner .menu-btn { padding: .4rem .7rem; }
+  .np-line .btn { padding: .3rem .45rem; min-height: 0; }
+}

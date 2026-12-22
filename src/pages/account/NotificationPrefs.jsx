@@ -4,7 +4,8 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { DEFAULT_PREFS } from '../Signup';
+import { DEFAULT_PREFS } from '../../lib/contact';
+import PushSwitch from '../../components/PushSwitch';
 import { DEFAULT_MARKET_ALERTS, alertLabel } from '../../lib/alerts';
 
 export default function NotificationPrefs() {
@@ -22,7 +23,12 @@ export default function NotificationPrefs() {
   const toggle = (k) => setP({ ...p, [k]: !p[k] });
   const toggleAlert = (k) => setP({ ...p, alerts: chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k] });
   const save = async (next = p) => {
-    await updateDoc(doc(db, 'users', user.uid), { notificationPrefs: next });
+    const { inapp, push = true, email, marketReminders, expiryReminders, alerts: keys } = next;
+    try {
+      await updateDoc(doc(db, 'users', user.uid), { notificationPrefs: { inapp, push, email, marketReminders, expiryReminders, ...(keys ? { alerts: keys } : {}) } });
+    } catch {
+      return setMsg("L'enregistrement a échoué. Réessayez.");
+    }
     setMsg('Préférences enregistrées.');
     setTimeout(() => setMsg(''), 2500);
   };
@@ -33,6 +39,7 @@ export default function NotificationPrefs() {
       {msg && <div className="alert alert-ok">{msg}</div>}
       {!subscription.active && <div className="alert alert-warn small">Les alertes de marché sont réservées aux abonnés. <Link to="/compte/abonnement">S'abonner</Link></div>}
 
+      <PushSwitch />
       <div className={`card email-optin ${p.email ? 'on' : ''}`}>
         <div className="row" style={{ alignItems: 'center' }}>
           <span style={{ fontSize: '2rem' }} aria-hidden="true">📧</span>
@@ -55,9 +62,8 @@ export default function NotificationPrefs() {
         ))}
         <label className="checkbox"><input type="checkbox" checked={p.expiryReminders} onChange={() => toggle('expiryReminders')} /> Me prévenir avant la fin de mon abonnement</label>
 
-        <h4 style={{ marginTop: '1.2rem' }}>Autres canaux</h4>
-        <label className="checkbox"><input type="checkbox" checked={p.inapp} onChange={() => toggle('inapp')} /> Dans l'application (🔔)</label>
-        <label className="checkbox"><input type="checkbox" checked={p.sms} onChange={() => toggle('sms')} disabled={!profile?.phone} /> Par SMS {profile?.phone ? `(${profile.phone})` : '— ajoutez un numéro dans Profil'}</label>
+        <h4 style={{ marginTop: '1.2rem' }}>Dans l'application</h4>
+        <label className="checkbox"><input type="checkbox" checked={p.inapp} onChange={() => toggle('inapp')} /> Afficher aussi les alertes sous la cloche 🔔</label>
 
         <h4 style={{ marginTop: '1.2rem' }}>Marchés concernés ({followed.length})</h4>
         {followed.length ? (

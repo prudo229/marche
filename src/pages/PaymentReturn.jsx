@@ -19,7 +19,7 @@ export default function PaymentReturn() {
   return (
     <div className="auth-box card center">
       {state.status === 'checking' && <><h2>Vérification du paiement…</h2><p className="muted">Nous confirmons la transaction auprès de FedaPay.</p></>}
-      {state.status === 'approved' && <><h2>🎉 Abonnement activé</h2><p>Merci ! Vos rappels et votre liste d'achats sont maintenant disponibles.</p><Link className="btn btn-primary" to="/compte">Aller à mon espace</Link></>}
+      {state.status === 'approved' && <><h2>🎉 Abonnement activé</h2><p>Merci ! Vos rappels et votre bloc-notes d'achats sont maintenant disponibles.</p><Link className="btn btn-primary" to="/compte">Aller à mon espace</Link></>}
       {state.status === 'pending' && <><h2>Paiement en attente</h2><p className="muted">La transaction n'est pas encore confirmée. Votre abonnement s'activera automatiquement dès confirmation.</p><Link className="btn" to="/compte">Mon espace</Link></>}
       {['declined', 'canceled', 'refunded'].includes(state.status) && <><h2>Paiement non abouti</h2><p className="muted">Aucun montant n'a été validé. Vous pouvez réessayer.</p><Link className="btn btn-primary" to="/tarifs">Réessayer</Link></>}
       {state.status === 'error' && <><h2>Vérification impossible</h2><p className="muted">{state.message}</p><Link className="btn" to="/compte">Mon espace</Link></>}

@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { asset } from '../lib/asset';
 
 // Carrousel 3D en CSS pur : léger, sans bibliothèque 3D.
-export default function MarketCarousel3D({ markets }) {
-  const items = markets.slice(0, 8);
+export default function MarketCarousel3D({ markets, to }) {
+  const items = markets.slice(0, 9);
   const n = items.length || 1;
   const radius = Math.round(85 / Math.tan(Math.PI / n)) + 24;
   return (
@@ -11,7 +11,7 @@ export default function MarketCarousel3D({ markets }) {
       <div className="carousel">
         {items.map((m, i) => (
           <Link
-            to={`/marches/${m.id}`}
+            to={to || `/marches/${m.id}`}
             key={m.id}
             className="carousel-face"
             style={{ transform: `rotateY(${(360 / n) * i}deg) translateZ(${radius}px)` }}

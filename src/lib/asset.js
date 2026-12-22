@@ -5,4 +5,5 @@ export function asset(path = '') {
   const clean = path.replace(/^\.?\//, '').replace(/^(images\/marche-\d)\.jpg$/, '$1.webp');
   return BASE + clean;
 }
-export const SITE_URL = 'https://prudo229.github.io/marche';
+// Adresse réelle du site (GitHub Pages ou marketday….web.app), sans barre finale.
+export const SITE_URL = (location.origin + BASE).replace(/\/$/, '');

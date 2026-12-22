@@ -2,8 +2,7 @@ rules_version = '2';
 
 // Règles de sécurité Firestore — MarketDay
 // Principe : le navigateur ne peut jamais s'attribuer un abonnement ni un rôle admin.
-// Les abonnements sont écrits par les Cloud Functions (après vérification FedaPay)
-// ou par un administrateur (geste commercial, journalisé).
+// Les abonnements sont écrits par les Cloud Functions (après vérification FedaPay).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -43,7 +42,9 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
 
       allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'email', 'phone', 'followedMarkets', 'notificationPrefs', 'onboarded', 'createdAt'])
+        // L'adresse e-mail doit être confirmée avant que le compte client n'existe.
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'email', 'followedMarkets', 'notificationPrefs', 'onboarded', 'createdAt'])
         && request.resource.data.email == request.auth.token.email
         // Date d'inscription = heure du serveur : l'essai gratuit ne peut pas être falsifié.
         && request.resource.data.createdAt == request.time
@@ -54,7 +55,7 @@ service cloud.firestore {
 
       // Le client ne modifie que ses propres champs « non sensibles ».
       allow update: if (isOwner(uid) && notDisabled(uid)
-          && onlyChanges(['firstName', 'lastName', 'phone', 'followedMarkets', 'notificationPrefs', 'onboarded', 'email'])
+          && onlyChanges(['firstName', 'lastName', 'followedMarkets', 'notificationPrefs', 'onboarded', 'email'])
           && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
           && request.resource.data.firstName.size() <= 60
           && request.resource.data.lastName.size() <= 60
@@ -84,7 +85,18 @@ service cloud.firestore {
         allow read: if isOwner(uid) || isAdmin();
         allow update: if isOwner(uid) && onlyChanges(['read']);
         allow delete: if isOwner(uid);
-        allow create: if isAdmin();
+        allow create: if false;
+      }
+
+      // Téléphones abonnés aux notifications (adresse fournie par le navigateur).
+      match /pushSubs/{sid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['endpoint', 'p256dh', 'auth', 'createdAt'])
+          && request.resource.data.endpoint is string && request.resource.data.endpoint.size() <= 1000
+          && request.resource.data.endpoint.matches('https://.*')
+          && request.resource.data.p256dh is string && request.resource.data.p256dh.size() <= 200
+          && request.resource.data.auth is string && request.resource.data.auth.size() <= 100;
       }
     }
 
@@ -110,6 +122,23 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---------- Service client et boîte à suggestions ----------
+    match /messages/{mid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'kind', 'subject', 'message', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 130
+        && request.resource.data.kind in ['question', 'suggestion', 'probleme', 'paiement']
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == 'nouveau'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && onlyChanges(['status']);
+    }
+
     // ---------- Statistiques de visites (+1 uniquement) ----------
     match /stats/{day} {
       allow read: if isAdmin();
@@ -127,9 +156,7 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
 
-    // Collections internes du serveur (file d'e-mails, SMS, rappels envoyés).
-    match /mail/{id} { allow read, write: if false; }
-    match /sms/{id} { allow read, write: if false; }
-    match /sentReminders/{id} { allow read, write: if false; }
+    // Tout le reste (codes d'inscription, clés de notification, rappels envoyés…) est réservé au serveur :
+    // aucune règle ne l'ouvre, donc tout accès depuis un navigateur est refusé.
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { createUserWithEmailAndPassword, EmailAuthProvider, getAuth, reauthenticateWithCredential, sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth';
+import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, reauthenticateWithCredential, sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth';
 import { app, db, SUPER_ADMIN_UID } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { authError } from '../../lib/authErrors';
@@ -11,14 +11,20 @@ import { logAction } from './audit';
 
 // Création de NOUVEAUX comptes administrateurs (et uniquement d'administrateurs).
 // Le compte est créé via une instance Firebase séparée, pour ne pas déconnecter l'admin en cours.
-async function createAdminAccount({ email, password, name }) {
+async function createAdminAccount({ email, password, name }, grant) {
   const secondary = initializeApp(app.options, `admin-creation-${Date.now()}`);
   const secAuth = getAuth(secondary);
+  if (import.meta.env.VITE_EMULATORS) connectAuthEmulator(secAuth, 'http://127.0.0.1:9099', { disableWarnings: true });
   try {
     const { user } = await createUserWithEmailAndPassword(secAuth, email, password);
-    await updateProfile(user, { displayName: name });
+    try {
+      await updateProfile(user, { displayName: name });
+      await grant(user.uid);
+    } catch (e) {
+      await deleteUser(user); // pas de compte à moitié créé
+      throw e;
+    }
     await signOut(secAuth);
-    return user.uid;
   } finally {
     await deleteApp(secondary);
   }
@@ -46,16 +52,15 @@ export default function AdminsAdmin() {
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, f.myPassword));
       // 2. Création du compte de connexion.
       const email = f.email.trim().toLowerCase();
-      const uid = await createAdminAccount({ email, password: f.password, name: f.name.trim() });
       // 3. Attribution du rôle administrateur (aucun profil client n'est créé).
-      await setDoc(doc(db, 'admins', uid), { email, name: f.name.trim(), grantedBy: user.uid, grantedByEmail: user.email, grantedAt: serverTimestamp() });
+      await createAdminAccount({ email, password: f.password, name: f.name.trim() }, (uid) => setDoc(doc(db, 'admins', uid), { email, name: f.name.trim(), grantedBy: user.uid, grantedByEmail: user.email, grantedAt: serverTimestamp() }));
       await logAction(user, 'admin.create', email);
       // 4. Lien pour que le nouvel admin choisisse son propre mot de passe.
       sendPasswordResetEmail(getAuth(app), email).catch(() => {});
       setMsg({ t: 'ok', m: `Compte administrateur créé pour ${email}. Un e-mail lui permet aussi de choisir son propre mot de passe.` });
       setF({ name: '', email: '', password: '', myPassword: '' });
     } catch (e2) {
-      setMsg({ t: 'error', m: authError(e2) });
+      setMsg({ t: 'error', m: ['auth/invalid-credential', 'auth/wrong-password'].includes(e2.code) ? 'Votre propre mot de passe (dernier champ) est incorrect.' : e2.code === 'auth/email-already-in-use' ? "Cette adresse est déjà utilisée par un compte. Prenez une autre adresse pour l'administrateur." : authError(e2) });
     } finally {
       setBusy(false);
     }

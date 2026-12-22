@@ -1,6 +1,6 @@
 // Service worker minimal : permet l'installation de l'application (PWA)
 // et garde en cache la coquille du site pour un chargement rapide.
-const CACHE = 'marketday-v3';
+const CACHE = 'marketday-v4';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './logo-mark.svg'])));
   self.skipWaiting();
@@ -22,4 +22,27 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html')))
   );
+});
+
+// ---------- Notifications sur le téléphone, même application fermée ----------
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* message vide */ }
+  const base = self.registration.scope;
+  e.waitUntil(self.registration.showNotification(d.title || 'MarketDay', {
+    body: d.body || '',
+    icon: base + 'icons/icon-192.png',
+    badge: base + 'icons/icon-192.png',
+    tag: d.tag,
+    vibrate: [200, 100, 200],
+    data: { path: String(d.path || '/') },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = self.registration.scope.replace(/\/$/, '') + e.notification.data.path;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((list) => {
+    const w = list.find((c) => c.url.startsWith(self.registration.scope));
+    return w ? w.focus().then((c) => c.navigate(url)) : self.clients.openWindow(url);
+  }));
 });

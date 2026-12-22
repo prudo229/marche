@@ -28,10 +28,10 @@ export default function Subscription() {
         ) : expired ? (
           <div className="alert alert-warn" style={{ margin: 0 }}>
             <strong>Votre abonnement a expiré le {formatDateTime(subscription.expiresAt)}.</strong><br />
-            Les rappels et la liste d'achats sont suspendus. Renouvelez pour les réactiver immédiatement.
+            Les rappels et le bloc-notes sont suspendus. Renouvelez pour les réactiver immédiatement.
           </div>
         ) : (
-          <div className="alert alert-warn" style={{ margin: 0 }}><strong>Votre mois gratuit est terminé.</strong><br />La consultation des marchés reste libre ; abonnez-vous pour retrouver les rappels et la liste d'achats.</div>
+          <div className="alert alert-warn" style={{ margin: 0 }}><strong>Votre mois gratuit est terminé.</strong><br />La consultation des marchés reste libre ; abonnez-vous pour retrouver les rappels et le bloc-notes.</div>
         )}
       </div>
       <h3>{subscription.paidActive ? 'Prolonger' : subscription.trialActive ? 'S’abonner dès maintenant (après le mois gratuit)' : expired ? 'Renouveler mon abonnement' : 'Choisir une formule'}</h3>

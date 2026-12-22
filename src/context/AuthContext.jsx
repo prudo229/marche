@@ -4,6 +4,7 @@ import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { auth, db, SUPER_ADMIN_UID } from '../firebase';
 import { toMillis } from '../lib/dates';
 import { TRIAL_MS } from '../lib/trial';
+import { detachPush } from '../lib/push';
 
 const AuthCtx = createContext(null);
 
@@ -12,6 +13,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [profileMissing, setProfileMissing] = useState(false); // vrai seulement si le serveur confirme l'absence de profil
 
   useEffect(() => {
     let unsubProfile = () => {};
@@ -19,25 +21,30 @@ export function AuthProvider({ children }) {
       unsubProfile();
       setUser(u);
       setProfile(null);
+      setProfileMissing(false);
       if (!u) {
         setIsAdmin(false);
         setLoading(false);
         return;
       }
       // Rôle admin : administrateur principal, ou document admins/{uid}.
+      setLoading(true);
       let admin = u.uid === SUPER_ADMIN_UID;
+      let roleKnown = true;
       if (!admin) {
         try {
           admin = (await getDoc(doc(db, 'admins', u.uid))).exists();
         } catch {
-          admin = false;
+          roleKnown = false;
         }
       }
+      if (auth.currentUser?.uid !== u.uid) return; // déconnecté entre-temps
       setIsAdmin(admin);
       unsubProfile = onSnapshot(
         doc(db, 'users', u.uid),
         (snap) => {
           setProfile(snap.exists() ? { id: snap.id, ...snap.data() } : null);
+          setProfileMissing(!snap.exists() && !snap.metadata.fromCache && roleKnown);
           setLoading(false);
         },
         () => setLoading(false)
@@ -68,7 +75,11 @@ export function AuthProvider({ children }) {
     active: paidActive || trialActive,
   };
 
-  const value = { user, profile, isAdmin, loading, subscription, logout: () => signOut(auth) };
+  const logout = async () => {
+    if (user) await Promise.race([detachPush(user.uid), new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
+    await signOut(auth);
+  };
+  const value = { user, profile, isAdmin, loading, subscription, profileMissing, logout };
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 

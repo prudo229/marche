@@ -7,20 +7,18 @@ import { formatDateTime } from '../../lib/dates';
 
 export default function Profile() {
   const { user, profile } = useAuth();
-  const [f, setF] = useState({ firstName: '', lastName: '', phone: '' });
+  const [f, setF] = useState({ firstName: '', lastName: '' });
   const [msg, setMsg] = useState(null);
   useEffect(() => {
-    if (profile) setF({ firstName: profile.firstName || '', lastName: profile.lastName || '', phone: profile.phone || '' });
+    if (profile) setF({ firstName: profile.firstName || '', lastName: profile.lastName || '' });
   }, [profile]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const save = async (e) => {
     e.preventDefault();
     setMsg(null);
-    const phone = f.phone.replace(/[^\d+]/g, '');
-    if (phone && !/^\+?\d{8,15}$/.test(phone)) return setMsg({ t: 'error', m: 'Numéro invalide. Exemple : +229 01 97 00 00 00' });
     try {
-      await updateDoc(doc(db, 'users', user.uid), { firstName: f.firstName.trim(), lastName: f.lastName.trim(), phone });
+      await updateDoc(doc(db, 'users', user.uid), { firstName: f.firstName.trim(), lastName: f.lastName.trim() });
       await updateProfile(user, { displayName: `${f.firstName.trim()} ${f.lastName.trim()}` });
       setMsg({ t: 'ok', m: 'Profil mis à jour.' });
     } catch (e2) {
@@ -35,10 +33,6 @@ export default function Profile() {
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem' }}>
         <div className="field"><label htmlFor="fn">Prénom</label><input id="fn" className="input" required value={f.firstName} onChange={set('firstName')} /></div>
         <div className="field"><label htmlFor="ln">Nom</label><input id="ln" className="input" required value={f.lastName} onChange={set('lastName')} /></div>
-      </div>
-      <div className="field">
-        <label htmlFor="ph">Téléphone (pour les SMS)</label>
-        <input id="ph" className="input" type="tel" inputMode="tel" placeholder="+229 01 97 00 00 00" value={f.phone} onChange={set('phone')} />
       </div>
       <div className="field">
         <label>E-mail</label>

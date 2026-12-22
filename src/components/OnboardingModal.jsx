@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import Modal from './Modal';
+import PushSwitch from './PushSwitch';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 
@@ -24,7 +25,7 @@ export default function OnboardingModal() {
         <ul>
           <li><strong>Consulter</strong> les jours de marché et leurs comptes à rebours.</li>
           <li><strong>Suivre</strong> vos marchés (★) pour recevoir une alerte 3 jours, 1 jour et 1 heure avant.</li>
-          <li><strong>Noter</strong> vos achats dans votre liste personnelle.</li>
+          <li><strong>Noter</strong> vos achats dans votre bloc-notes.</li>
           <li><strong>Recevoir</strong> les alertes par e-mail (déjà activé, modifiable dans Mon espace › Notifications).</li>
         </ul>
         <div className="card" style={{ background: 'var(--surface-2)' }}>
@@ -40,6 +41,7 @@ export default function OnboardingModal() {
             </p>
           )}
         </div>
+        <PushSwitch />
         <div className="row">
           <Link to="/marches" className="btn btn-primary" onClick={done}>Choisir mes marchés</Link>
           <button className="btn" onClick={done}>Plus tard</button>
