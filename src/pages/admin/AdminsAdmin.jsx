@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, reauthenticateWithCredential, sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth';
+import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, reauthenticateWithCredential, signOut, updateProfile } from 'firebase/auth';
 import { app, db, SUPER_ADMIN_UID } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
+import { sendReset } from '../../lib/passwordReset';
 import { authError } from '../../lib/authErrors';
 import { formatDateTime } from '../../lib/dates';
 import PasswordInput from '../../components/PasswordInput';
@@ -56,7 +57,7 @@ export default function AdminsAdmin() {
       await createAdminAccount({ email, password: f.password, name: f.name.trim() }, (uid) => setDoc(doc(db, 'admins', uid), { email, name: f.name.trim(), grantedBy: user.uid, grantedByEmail: user.email, grantedAt: serverTimestamp() }));
       await logAction(user, 'admin.create', email);
       // 4. Lien pour que le nouvel admin choisisse son propre mot de passe.
-      sendPasswordResetEmail(getAuth(app), email).catch(() => {});
+      sendReset(email).catch(() => {});
       setMsg({ t: 'ok', m: `Compte administrateur créé pour ${email}. Un e-mail lui permet aussi de choisir son propre mot de passe.` });
       setF({ name: '', email: '', password: '', myPassword: '' });
     } catch (e2) {

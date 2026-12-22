@@ -9,6 +9,13 @@ export const codeEmail = (firstName, code) => ({
   after: ['Il est valable 2 minutes. Passé ce délai, recommencez la création du compte.', "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."],
 });
 
+export const resetEmail = (firstName, code) => ({
+  title: `Bonjour ${firstName || ''}`.trim() + ',',
+  paragraphs: ['Vous avez demandé à changer le mot de passe de votre compte MarketDay. Touchez le bouton ci-dessous pour en choisir un nouveau.'],
+  cta: { label: 'Choisir un nouveau mot de passe', path: `/nouveau-mot-de-passe#code=${encodeURIComponent(code)}` },
+  after: ["Ce lien est valable 1 heure et ne sert qu'une fois.", "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé."],
+});
+
 export const welcomeEmail = (u) => ({
   title: `Bienvenue ${u.firstName || ''}, votre compte est confirmé`,
   paragraphs: [

@@ -13,4 +13,4 @@ const MAP = {
   'auth/operation-not-allowed': "La connexion par e-mail n'est pas activée dans Firebase.",
   'permission-denied': "Action refusée par la base de données : les règles Firestore du dépôt ne sont pas encore publiées.",
 };
-export const authError = (e) => MAP[e?.code] || e?.message || 'Une erreur est survenue.';
+export const authError = (e) => MAP[e?.code] || e?.message?.replace(/ \[\d+\]$/, '') || 'Une erreur est survenue.';

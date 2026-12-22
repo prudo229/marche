@@ -10,7 +10,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import crypto from 'node:crypto';
 import { CONTACT_EMAIL, SMTP_URL, getVapid, notifyUser, sendEmail, siteUrl } from './messaging.js';
-import { codeEmail, subscriptionEmail, welcomeEmail } from './emails.js';
+import { codeEmail, resetEmail, subscriptionEmail, welcomeEmail } from './emails.js';
 import { SEED_MARKETS } from './markets.js';
 import { addDays, beninDateStr, beninInstant, formatDate, upcomingDates } from './dates.js';
 
@@ -297,6 +297,28 @@ export const confirmSignup = onCall(async (req) => {
     firstName: f.firstName, lastName: f.lastName, email: f.email, followedMarkets: [],
     notificationPrefs: DEFAULT_PREFS, onboarded: false, createdAt: FieldValue.serverTimestamp(),
   });
+  return { ok: true };
+});
+
+// ---------------------------------------------------------------- mot de passe oublié
+export const requestPasswordReset = onCall({ secrets: [SMTP_URL] }, async (req) => {
+  const email = String(req.data?.email || '').trim().toLowerCase();
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'Adresse e-mail invalide.');
+  if (!(await hit(`reset:${email}`, 4, 3600000)) || !(await hit(`reset-ip:${req.rawRequest?.ip || 'inconnue'}`, 20, 3600000))) {
+    throw new HttpsError('resource-exhausted', 'Trop de demandes. Réessayez dans une heure.');
+  }
+  const user = await getAuth().getUserByEmail(email).catch((e) => {
+    if (e.code === 'auth/user-not-found') return null;
+    throw e;
+  });
+  if (!user || user.disabled) return { ok: true }; // même réponse : on ne révèle pas si un compte existe
+  try {
+    const link = await getAuth().generatePasswordResetLink(email);
+    await sendEmail(email, 'Votre nouveau mot de passe MarketDay', resetEmail(user.displayName?.split(' ')[0], new URL(link).searchParams.get('oobCode')));
+  } catch (e) {
+    logger.error('Mot de passe oublié', e.message);
+    throw new HttpsError('unavailable', "L'e-mail n'a pas pu être envoyé.");
+  }
   return { ok: true };
 });
 

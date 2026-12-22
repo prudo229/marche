@@ -40,7 +40,7 @@ cd marche && bash deployer.sh
 
 Le script se relance sans risque. Il :
 1. réserve une adresse `marketday….web.app` et y publie le site avec les règles de sécurité (**gratuit**) ;
-2. si le projet est au forfait **Blaze**, installe le serveur : codes de confirmation, e-mails de bienvenue
+2. si le projet est au forfait **Blaze**, installe le serveur : codes de confirmation, mot de passe oublié, e-mails de bienvenue
    et de reçu, rappels automatiques, notifications sur le téléphone, paiements, décompte des comptes supprimés.
    Il demande une adresse Gmail et son [mot de passe d'application](https://myaccount.google.com/apppasswords).
 

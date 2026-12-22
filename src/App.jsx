@@ -13,6 +13,7 @@ import Calendar from './pages/Calendar';
 import Pricing from './pages/Pricing';
 import Faq from './pages/Faq';
 import ForgotPassword from './pages/ForgotPassword';
+import NewPassword from './pages/NewPassword';
 import PaymentReturn from './pages/PaymentReturn';
 import Install from './pages/Install';
 import AuthLanding from './pages/AuthLanding';
@@ -37,10 +38,11 @@ import { refreshPush } from './lib/push';
 
 
 // Pages accessibles sans compte : tout le reste demande d'abord de créer un compte ou de se connecter.
-const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/confidentialite', '/conditions', '/installer', '/contact'];
+const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe', '/confidentialite', '/conditions', '/installer', '/contact'];
 
 export default function App() {
-  const { pathname, state } = useLocation();
+  const { pathname: rawPath, state } = useLocation();
+  const pathname = rawPath.replace(/(.)\/$/, '$1'); // l'hébergeur ajoute parfois une barre finale
   const { user, profile, profileMissing, loading, isAdmin } = useAuth();
   const home = state?.from || '/';
   const { general } = useData();
@@ -70,7 +72,7 @@ export default function App() {
           <div className="container section center muted">Chargement…</div>
         ) : !user && !PUBLIC.includes(pathname) ? (
           pathname === '/' ? <Welcome /> : <Navigate to="/" replace state={{ from: pathname }} />
-        ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/contact'].includes(pathname) ? (
+        ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/contact', '/nouveau-mot-de-passe'].includes(pathname) ? (
           <VerifyEmail key={user.uid} user={user} />
         ) : (
         <Suspense fallback={<div className="container section center muted">Chargement…</div>}>
@@ -88,6 +90,7 @@ export default function App() {
             <Route path="/connexion" element={user ? <Navigate to={home} replace /> : <AuthLanding tab="connexion" />} />
             <Route path="/inscription" element={user ? <Navigate to={home} replace /> : <AuthLanding tab="inscription" />} />
             <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+            <Route path="/nouveau-mot-de-passe" element={<NewPassword />} />
             <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
             <Route path="/bloc-notes" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Notepad />}</RequireAuth>} />
             <Route path="/compte/*" element={<RequireAuth>{isAdmin ? <Navigate to="/admin" replace /> : <Account />}</RequireAuth>} />
