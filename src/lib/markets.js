@@ -3,7 +3,9 @@
 // - `dates` : dates notées, considérées comme confirmées.
 // - `recurrence` : rythme habituel ; les dates calculées sont « estimées » tant qu'un admin ne les a pas confirmées.
 // - Les coordonnées sont celles du centre de la localité (à préciser par l'admin).
-const every5 = (anchor) => ({ type: 'interval', everyDays: 5, anchor });
+// « Tous les 5 jours » se compte à la manière béninoise, jour du marché compris :
+// le marché suivant tombe donc 4 jours après (marché le 22 → le 26).
+const every5 = (anchor) => ({ type: 'interval', everyDays: 4, anchor });
 
 export const SEED_MARKETS = [
   {

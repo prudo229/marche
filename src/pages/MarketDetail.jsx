@@ -52,7 +52,7 @@ export default function MarketDetail() {
           {m.recurrence?.type === 'weekly' && m.recurrence.weekdays?.length > 0 && (
             <p className="small">Jour habituel : <strong>{m.recurrence.weekdays.map((d) => WEEKDAYS[d]).join(' et ')}</strong></p>
           )}
-          {m.recurrence?.type === 'interval' && <p className="small">S'anime <strong>{m.recurrence.everyDays === 1 ? 'tous les jours' : `tous les ${m.recurrence.everyDays} jours`}</strong>.</p>}
+          {m.recurrence?.type === 'interval' && <p className="small">S'anime <strong>{m.recurrence.everyDays === 1 ? 'tous les jours' : `tous les ${m.recurrence.everyDays + 1} jours`}</strong>{m.recurrence.everyDays > 1 && ', jour du marché compris'}.</p>}
           {next ? (
             <div className="card">
               <div className="row small" style={{ marginBottom: '.6rem' }}>
