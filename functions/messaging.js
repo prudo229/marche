@@ -9,7 +9,7 @@ const db = () => getFirestore();
 export const SMTP_URL = defineSecret('SMTP_URL');
 export const CONTACT_EMAIL = 'pionniermodeste@gmail.com';
 export const TEAM = "Let's Work";
-export const siteUrl = () => (process.env.SITE_URL || 'https://prudo229.github.io/marche').replace(/\/$/, '');
+export const siteUrl = () => (process.env.SITE_URL || 'https://marketday-benin.vercel.app').replace(/\/$/, '');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

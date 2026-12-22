@@ -7,7 +7,7 @@ import { PAGES, marketMeta } from '../src/lib/pageMeta.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 
 const DIST = 'dist';
-const SITE = (process.env.SITE_URL || 'https://prudo229.github.io/marche').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://marketday-benin.vercel.app').replace(/\/$/, '');
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -21,7 +21,7 @@ function render(path, { title, description, noindex }) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
     .replace(/(<meta name="robots" content=")[^"]*/, `$1${noindex ? 'noindex' : 'index, follow'}`)
-    .replace(/https:\/\/prudo229\.github\.io\/marche\//g, SITE + '/');
+    .replace(/https:\/\/marketday-benin\.vercel\.app\//g, SITE + '/');
 }
 
 function write(path, html) {

@@ -20,8 +20,9 @@ if [ -z "$SITE" ]; then
   [ -n "$SITE" ] || { echo "Aucune adresse marketday n'est libre. Créez un site dans Firebase > Hosting puis relancez."; exit 1; }
   echo "{\"site\":\"$SITE\"}" > .firebaserc.local.json
 fi
-export SITE_URL="https://$SITE.web.app"
-echo "Adresse : $SITE_URL"
+# Adresse officielle visitée par les utilisateurs (Vercel) : liens des e-mails et retour de paiement.
+export SITE_URL="https://marketday-benin.vercel.app"
+echo "Adresse officielle : $SITE_URL (copie de secours : https://$SITE.web.app)"
 fb target:apply hosting marketday "$SITE"
 
 echo "== 3/4  Site et règles de sécurité (gratuit)"
