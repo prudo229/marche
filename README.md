@@ -14,7 +14,7 @@ avec des rappels personnalisés, pour éviter les trajets inutiles.
 | Visiteur | Présentation (problème, solution, offre), création de compte, contact |
 | Commun | Marchés classés par département, recherche par nom / ville / produit (« légumes »…), calendrier, fiches marché avec compte à rebours et carte, FAQ (10 questions), 3 thèmes (clair, sombre, wax), signalement d'erreur |
 | Client | Inscription (prénom, nom, e-mail, mot de passe), confirmation de l'e-mail en 2 minutes avant toute connexion, présentation et installation de l'application à la 1ʳᵉ connexion, marchés suivis, bloc-notes d'achats, aide et suggestions, abonnement et renouvellement, historique des paiements et reçus, préférences de notification (téléphone, e-mail, application), **changement de nom, d'e-mail et de mot de passe**, mot de passe oublié |
-| Admin | Tableau de bord (inscrits, abonnements actifs, revenus, visites), gestion des marchés et des dates (confirmées / estimées / annulées), abonnés (consultation), transactions (export CSV), messages clients et signalements (réponse, suppression), réglages des rappels automatiques, formules et prix, administrateurs et journal des actions |
+| Admin | Tableau de bord (inscrits, abonnements actifs, revenus), gestion des marchés et des dates (confirmées / estimées / annulées), abonnés (consultation), transactions (export CSV), messages clients et signalements (réponse, suppression), réglages des rappels automatiques, formules et prix, administrateurs et journal des actions |
 
 Les dates sont affichées **« confirmée »** uniquement si un admin les a vérifiées ; celles calculées à partir
 du jour habituel sont marquées **« estimée »**.
@@ -97,7 +97,7 @@ npm run dev
 | 16 | Liens cassés | toutes les pages publiques parcourues automatiquement : 0 lien cassé |
 | 17 | Formulaires validés | nom, mot de passe (lettre + chiffre), longueurs maximales, règles Firestore côté serveur |
 | 18 | Protection anti-spam | champs pièges invisibles, limite d'un signalement par minute, Firebase App Check (reCAPTCHA v3) prêt à activer |
-| 19 | Mesure d'audience | visites et pages vues par jour, anonymes, dans le tableau de bord admin |
+| 19 | Mesure d'audience | visites et pages vues par jour, anonymes, dans la collection Firestore `stats` (non affichées dans l'administration) |
 | 20 | Appel à l'action clair | la première page présente l'offre et mène à « Créer mon compte » ; « Payer » sur chaque formule |
 
 ### Activer l'anti-robots (App Check)
