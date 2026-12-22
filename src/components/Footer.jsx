@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import InstallButton from './InstallButton';
-import { openConsent } from '../lib/consent';
 import { SUPPORT_EMAIL, TEAM } from '../lib/contact';
 import { useAuth } from '../context/AuthContext';
 
@@ -30,7 +29,6 @@ export default function Footer() {
           <Link to="/installer">Comment installer MarketDay</Link>
           <Link to="/confidentialite">Politique de confidentialité</Link>
           <Link to="/conditions">Conditions générales</Link>
-          <button className="btn-link" onClick={openConsent}>Gérer les cookies</button>
         </div>
         <div className="small">
           <strong>Nous contacter</strong>

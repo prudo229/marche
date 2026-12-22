@@ -75,7 +75,7 @@ npm install
 npm run dev
 ```
 
-## Checklist de mise en ligne (20/20)
+## Checklist de mise en ligne (points 5 et 19 devenus sans objet)
 
 | # | Point | Où c'est fait |
 |---|---|---|
@@ -83,7 +83,7 @@ npm run dev
 | 2 | Conditions générales | page `/conditions` + case à cocher obligatoire à l'inscription |
 | 3 | Clés secrètes hors du front-end | clés FedaPay et messagerie dans les secrets Cloud Functions ; la clé web Firebase est publique par nature (à restreindre aux domaines du site dans Google Cloud › Identifiants) |
 | 4 | Forcer le HTTPS | redirection automatique dans `index.html` ; GitHub Pages : cocher « Enforce HTTPS » |
-| 5 | Bandeau de consentement cookies | `CookieBanner` ; la mesure d'audience ne démarre qu'après acceptation ; lien « Gérer les cookies » en pied de page |
+| 5 | Bandeau de consentement cookies | inutile : aucun cookie publicitaire ni mesure d'audience, seulement le stockage indispensable au site |
 | 6 | Titres et descriptions méta | une page HTML générée par adresse (`scripts/postbuild.mjs`) + mise à jour à la navigation |
 | 7 | Image d'aperçu réseaux sociaux | `public/og-image.jpg` (1200×630) + balises Open Graph / Twitter |
 | 8 | Favicon | `favicon.ico`, `favicon.svg`, icônes 192/512, icône iPhone |
@@ -97,7 +97,7 @@ npm run dev
 | 16 | Liens cassés | toutes les pages publiques parcourues automatiquement : 0 lien cassé |
 | 17 | Formulaires validés | nom, mot de passe (lettre + chiffre), longueurs maximales, règles Firestore côté serveur |
 | 18 | Protection anti-spam | champs pièges invisibles, limite d'un signalement par minute, Firebase App Check (reCAPTCHA v3) prêt à activer |
-| 19 | Mesure d'audience | visites et pages vues par jour, anonymes, dans la collection Firestore `stats` (non affichées dans l'administration) |
+| 19 | Mesure d'audience | retirée à la demande de l'équipe |
 | 20 | Appel à l'action clair | la première page présente l'offre et mène à « Créer mon compte » ; « Payer » sur chaque formule |
 
 ### Activer l'anti-robots (App Check)

@@ -30,14 +30,12 @@ export function Privacy() {
         <li><strong>Service client :</strong> les messages que vous nous envoyez.</li>
         <li><strong>Utilisation du service :</strong> marchés suivis, bloc-notes d'achats, préférences de notification, signalements d'erreur.</li>
         <li><strong>Paiements :</strong> formule, montant, date, statut et référence de transaction FedaPay. <strong>Nous ne voyons ni ne conservons jamais vos numéros de carte ou codes Mobile Money</strong> : ils sont saisis directement chez FedaPay.</li>
-        <li><strong>Mesure d'audience :</strong> un simple compteur de visites et de pages vues par jour, sans identifiant personnel, uniquement si vous l'acceptez.</li>
       </ul>
       <h2>3. Finalités et bases légales</h2>
       <ul>
         <li>Fournir le service (calendrier, compte, rappels) — exécution du contrat.</li>
         <li>Gérer les abonnements et les paiements, émettre des reçus — exécution du contrat et obligations comptables.</li>
         <li>Envoyer les rappels et messages selon vos préférences — votre consentement, modifiable à tout moment dans <Link to="/compte/notifications">Mon espace › Notifications</Link>.</li>
-        <li>Mesurer l'audience pour améliorer le site — votre consentement (bandeau cookies).</li>
         <li>Sécurité et prévention de la fraude — intérêt légitime.</li>
       </ul>
       <h2>4. Destinataires</h2>
@@ -46,10 +44,9 @@ export function Privacy() {
       <ul>
         <li>Compte : tant qu'il est actif, puis supprimé 2 ans après la dernière connexion.</li>
         <li>Paiements et reçus : 10 ans (obligations comptables).</li>
-        <li>Statistiques de visites : agrégées, sans donnée personnelle.</li>
       </ul>
       <h2>6. Cookies et stockage local</h2>
-      <p>Nous n'utilisons <strong>aucun cookie publicitaire</strong>. Le site enregistre sur votre appareil : votre session de connexion (indispensable), votre thème d'affichage, le fait d'avoir vu l'animation d'accueil et votre choix concernant la mesure d'audience. Vous pouvez modifier ce choix à tout moment via le lien « Gérer les cookies » en bas de page.</p>
+      <p>Nous n'utilisons <strong>aucun cookie publicitaire</strong> et ne mesurons pas l'audience du site. Le site enregistre sur votre appareil : votre session de connexion (indispensable), votre thème d'affichage et le fait d'avoir vu l'animation d'accueil.</p>
       <h2>7. Vos droits</h2>
       <p>Vous pouvez accéder à vos données, les rectifier (directement dans <Link to="/compte/profil">Mon espace</Link>), demander leur suppression, vous opposer à un traitement ou retirer votre consentement en écrivant au contact ci-dessus. Vous pouvez également saisir l'Autorité de Protection des Données Personnelles (APDP) du Bénin.</p>
       <h2>8. Sécurité</h2>

@@ -139,17 +139,6 @@ service cloud.firestore {
       allow update: if isAdmin() && onlyChanges(['status']);
     }
 
-    // ---------- Statistiques de visites (+1 uniquement) ----------
-    match /stats/{day} {
-      allow read: if isAdmin();
-      allow create: if request.resource.data.keys().hasOnly(['visits', 'pageviews'])
-        && request.resource.data.pageviews == 1
-        && request.resource.data.get('visits', 1) == 1;
-      allow update: if request.resource.data.keys().hasOnly(['visits', 'pageviews'])
-        && request.resource.data.get('pageviews', 0) == resource.data.get('pageviews', 0) + 1
-        && request.resource.data.get('visits', 0) - resource.data.get('visits', 0) in [0, 1];
-    }
-
     // ---------- Journal des actions admin ----------
     match /auditLog/{id} {
       allow create: if isAdmin() && request.resource.data.uid == request.auth.uid;

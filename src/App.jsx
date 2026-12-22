@@ -22,7 +22,6 @@ import VerifyEmail from './pages/VerifyEmail';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import { Privacy, Terms } from './pages/Legal';
-import CookieBanner from './components/CookieBanner';
 import TrialBanner from './components/TrialBanner';
 import { usePageMeta } from './lib/usePageMeta';
 
@@ -33,7 +32,6 @@ import NotepadFab from './components/NotepadFab';
 import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
 import { db } from './firebase';
-import { trackPageView } from './lib/visits';
 import { refreshPush } from './lib/push';
 
 
@@ -47,12 +45,7 @@ export default function App() {
   const home = state?.from || '/';
   const { general } = useData();
 
-  useEffect(() => { window.scrollTo(0, 0); trackPageView(); }, [pathname]);
-  useEffect(() => {
-    const h = () => trackPageView();
-    window.addEventListener('jdm-consent-change', h);
-    return () => window.removeEventListener('jdm-consent-change', h);
-  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   usePageMeta(pathname.startsWith('/marches/') ? null : undefined);
   // Garde l'e-mail du profil aligné après un changement d'adresse confirmé.
   useEffect(() => {
@@ -102,7 +95,6 @@ export default function App() {
       </main>
       <OnboardingModal />
       <NotepadFab />
-      <CookieBanner />
       <Footer />
     </>
   );
