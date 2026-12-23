@@ -73,7 +73,7 @@ export const createCheckout = onCall({ secrets: [FEDAPAY_SECRET_KEY] }, async (r
 
   // URL de retour : uniquement vers notre propre site.
   let callbackUrl = String(req.data?.returnUrl || '');
-  const allowedOrigins = [siteUrl(), 'https://marketday-benin.vercel.app', 'https://marche-4e224.web.app', 'https://marche-4e224.firebaseapp.com', 'https://prudo229.github.io'].map((o) => new URL(o).origin);
+  const allowedOrigins = [siteUrl(), 'https://marketday-benin.prudencegohoungo7.workers.dev', 'https://marche-4e224.web.app', 'https://marche-4e224.firebaseapp.com', 'https://prudo229.github.io'].map((o) => new URL(o).origin);
   if (!URL.canParse(callbackUrl) || !allowedOrigins.includes(new URL(callbackUrl).origin)) callbackUrl = `${siteUrl()}/paiement/retour`;
 
   const created = txOf(

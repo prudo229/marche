@@ -56,7 +56,7 @@ Tant que le serveur n'est pas installé, la confirmation du compte passe par un 
 Le site affiche le calendrier de `src/lib/markets.js` (copie identique dans `functions/markets.js`).
 Pour modifier les marchés depuis l'administration : **Admin › Marchés › « Importer… »**.
 
-**Adresse officielle : https://marketday-benin.vercel.app** (Vercel). Chaque envoi sur `main` y est publié automatiquement.
+**Adresse officielle : https://marketday-benin.prudencegohoungo7.workers.dev** (Cloudflare). Chaque envoi sur `main` y est publié automatiquement. Serveur et rappels : dossier `worker/`, tests : `npm test`.
 
 GitHub Pages reste publié à chaque envoi sur `main` (Settings › Pages › Source : **GitHub Actions**).
 L'adresse `marketday….web.app` se met à jour en relançant `deployer.sh`.
