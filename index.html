@@ -34,6 +34,31 @@
     <meta name="application-name" content="MarketDay" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
+    <script>
+      // Pendant la mise en ligne d'une nouvelle version, un fichier peut manquer quelques secondes :
+      // la page se recharge alors toute seule (4 essais) au lieu de rester blanche.
+      (function () {
+        var KEY = 'md-recharge', waits = [800, 2500, 6000, 12000], busy = false, n = 0;
+        try { n = Number(sessionStorage.getItem(KEY)) || 0; } catch (e) { n = 9; }
+        function again() {
+          if (busy) return;
+          busy = true;
+          var root = document.getElementById('root'), last = n >= waits.length;
+          if (root && !root.innerHTML) {
+            root.innerHTML = '<div style="font-family:sans-serif;text-align:center;padding:30vh 1rem 0;color:#1f1a14"><p>MarketDay se met à jour, un instant…</p>' + (last ? '<button onclick="sessionStorage.clear();location.reload()" style="padding:.8rem 1.4rem;border:0;border-radius:999px;background:#0e7a4b;color:#fff;font-weight:bold">Recharger</button>' : '') + '</div>';
+          }
+          if (last) return;
+          try { sessionStorage.setItem(KEY, n + 1); } catch (e) { return; }
+          setTimeout(function () { location.reload(); }, waits[n]);
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target, url = t && (t.src || t.href);
+          if (url && (t.type === 'module' || t.rel === 'stylesheet' || t.rel === 'modulepreload') && url.indexOf(location.origin) === 0) again();
+        }, true);
+        window.addEventListener('vite:preloadError', function (e) { e.preventDefault(); again(); });
+        setTimeout(function () { if (!busy) try { sessionStorage.removeItem(KEY); } catch (e) {} }, 60000);
+      })();
+    </script>
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <script>
       // Anciennes adresses (Vercel, GitHub Pages, Firebase) : sans serveur, donc sans notifications ni paiements.
