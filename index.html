@@ -36,6 +36,11 @@
 
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <script>
+      // Anciennes adresses (Vercel, GitHub Pages, Firebase) : sans serveur, donc sans notifications ni paiements.
+      // Elles renvoient vers le site officiel, sur la même page.
+      if (/(\.vercel\.app|\.github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname)) {
+        location.replace('https://marketday-benin.link229.workers.dev' + location.pathname.replace(/^\/marche(?=\/|$)/, '').replace(/^$/, '/') + location.search + location.hash);
+      }
       // Point 4 de la checklist : force le HTTPS (hors développement local).
       if (location.protocol === 'http:' && !/^(localhost|127\.|192\.168\.)/.test(location.hostname)) {
         location.replace('https://' + location.host + location.pathname + location.search + location.hash);
