@@ -14,10 +14,12 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "marche-4e224",
     "SITE_URL": "https://marketday-benin.link229.workers.dev",
-    "ONESIGNAL_APP_ID": "349bd18f-0312-47b1-a333-fb2b4de4d2f6" // identifiant public de l'application OneSignal
+    "ONESIGNAL_APP_ID": "349bd18f-0312-47b1-a333-fb2b4de4d2f6", // identifiant public de l'application OneSignal
+    "GMAIL_USER": "" // adresse Gmail qui envoie les e-mails
   },
   "observability": { "enabled": true }
   // Secrets, à saisir dans Cloudflare et jamais dans ce dépôt :
   //   FIREBASE_SERVICE_ACCOUNT (contenu du fichier JSON de clé de service)
   //   ONESIGNAL_API_KEY (clé API de l'application OneSignal)
+  //   GMAIL_APP_PASSWORD (mot de passe d'application de GMAIL_USER)
 }

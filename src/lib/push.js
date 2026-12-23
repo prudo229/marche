@@ -1,9 +1,12 @@
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+
 // Notifications sur le téléphone (OneSignal), même application fermée.
 // Le script OneSignal n'est chargé que si l'utilisateur active les notifications.
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 export const pushPermission = () => (pushSupported() ? Notification.permission : 'unsupported');
 
-const FLAG = 'jdm-push'; // « ce téléphone a activé les notifications »
+const FLAG = 'jdm-push'; // présent si ce téléphone a activé les notifications ; contient l'identifiant du compte une fois le serveur informé
 const NOT_READY = "Le service de notification n'est pas encore en service. Réessayez plus tard.";
 let ready;
 
@@ -41,7 +44,12 @@ function load() {
   })().catch((e) => { ready = undefined; throw e; });
   return ready;
 }
-const enabledHere = () => pushPermission() === 'granted' && localStorage.getItem(FLAG) === '1';
+const enabledHere = () => pushPermission() === 'granted' && !!localStorage.getItem(FLAG);
+
+/** Le serveur n'envoie pas en plus un e-mail à ceux qui reçoivent déjà les notifications. */
+async function tellServer(uid, phone) {
+  await updateDoc(doc(db, 'users', uid), { 'notificationPrefs.phone': phone }).then(() => { if (phone) localStorage.setItem(FLAG, uid); }).catch(() => {});
+}
 
 /** Les notifications sont-elles actives sur ce téléphone ? */
 export async function currentSub() {
@@ -56,20 +64,32 @@ export async function enablePush(uid) {
   await OneSignal.login(uid);
   await OneSignal.User.PushSubscription.optIn();
   localStorage.setItem(FLAG, '1');
+  await tellServer(uid, true);
 }
 
 /** Après connexion : rattache ce téléphone au compte connecté. */
 export async function refreshPush(uid) {
-  if (enabledHere()) await (await load()).login(uid);
+  const flag = localStorage.getItem(FLAG);
+  if (!flag) return;
+  if (!enabledHere()) { // autorisation retirée dans les réglages du navigateur
+    localStorage.removeItem(FLAG);
+    return tellServer(uid, false);
+  }
+  await (await load()).login(uid);
+  if (flag !== uid) await tellServer(uid, true);
 }
 
 /** À la déconnexion : ce téléphone ne reçoit plus les messages du compte. */
-export async function detachPush() {
-  if (enabledHere()) await (await load()).logout();
+export async function detachPush(uid) {
+  if (!enabledHere()) return;
+  localStorage.setItem(FLAG, '1');
+  await tellServer(uid, false);
+  await (await load()).logout();
 }
-export async function disablePush() {
+export async function disablePush(uid) {
   await (await load()).User.PushSubscription.optOut();
   localStorage.removeItem(FLAG);
+  await tellServer(uid, false);
 }
 
 /** Demande au serveur d'envoyer une notification d'essai à ce compte. */

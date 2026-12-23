@@ -99,3 +99,18 @@ export async function createMany(env, docs) {
     if (failed) throw new Error(`Firestore batchWrite ${failed.code}`);
   }
 }
+
+/** Supprime plusieurs documents (500 au plus). */
+export async function deleteMany(env, paths) {
+  await call(env, ':batchWrite', { method: 'POST', body: { writes: paths.map((p) => ({ delete: `${root(env)}/${p}` })) } });
+}
+
+/** Ajoute `by` à un compteur, sans conflit entre deux demandes simultanées, et renvoie le nouveau total. Crée le document au besoin. */
+export async function increment(env, path, field, by, extra = {}) {
+  const { data } = await call(env, ':commit', { method: 'POST', body: { writes: [{
+    update: { name: `${root(env)}/${path}`, fields: encodeFields(extra) },
+    updateMask: { fieldPaths: Object.keys(extra) },
+    updateTransforms: [{ fieldPath: field, increment: encode(by) }],
+  }] } });
+  return decode(data.writeResults[0].transformResults[0]);
+}

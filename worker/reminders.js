@@ -2,7 +2,10 @@ import { alertMessage, DEFAULT_MARKET_ALERTS } from '../src/lib/alerts.js';
 import { beninInstant, formatDate, upcomingDates } from '../src/lib/dates.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 import { TRIAL_MS } from '../src/lib/trial.js';
-import { createMany, getDoc, query, setDoc } from './firestore.js';
+import { SUPPORT_EMAIL } from '../src/lib/contact.js';
+import { supportEmail } from './emails.js';
+import { createMany, deleteMany, getDoc, query, setDoc } from './firestore.js';
+import { mailReady, queueMail } from './mail.js';
 import { pushReady, sendPush } from './onesignal.js';
 
 // Rappels automatiques, lancés toutes les 5 minutes par Cloudflare.
@@ -14,13 +17,15 @@ export const SLOT = 5 * 60000;
 const MAX_CATCH_UP = 6 * 3600000; // au-delà, un rappel n'a plus d'intérêt
 const DAY = 86400000;
 const STATE = 'serverPrivate/reminders';
-const FIELDS = ['subscription', 'createdAt', 'notificationPrefs', 'disabled'];
+const FIELDS = ['subscription', 'createdAt', 'notificationPrefs', 'disabled', 'email', 'firstName'];
 
 const DEFAULT_EXPIRY_REMINDERS = [
   { key: '3j', minutesBefore: 4320, enabled: true },
   { key: '1j', minutesBefore: 1440, enabled: true },
   { key: '2h', minutesBefore: 120, enabled: true },
 ];
+/** Gmail limite les envois : un seul e-mail par marché, celui le plus proche de la veille (jamais « dans une heure », lu trop tard). */
+const emailAlert = (alerts) => alerts.filter((a) => a.minutesBefore >= 720).sort((a, b) => Math.abs(a.minutesBefore - 1440) - Math.abs(b.minutesBefore - 1440))[0]?.key;
 const ms = (d) => (d instanceof Date ? d.getTime() : 0);
 const trialEnd = (u) => ms(u.createdAt) + TRIAL_MS;
 const isActive = (u, now) => ms(u.subscription?.accessUntil) > now || (ms(u.createdAt) > 0 && trialEnd(u) > now);
@@ -65,13 +70,17 @@ export async function runReminders(env, now = Date.now()) {
 
   // Messages déjà partis lors d'un passage incomplet : inutile de les refaire.
   const done = new Set(state?.done || []);
-  const notify = async (users, { key, title, body, path, type }) => {
+  const notify = async (users, { key, title, body, path, type, mail }) => {
     if (done.has(key)) return;
     const wants = (u, k) => allowed[k] !== false && u.notificationPrefs?.[k] !== false;
     const bell = users.filter((u) => wants(u, 'inapp'));
     const phone = users.filter((u) => wants(u, 'push'));
     if (bell.length) await createMany(env, bell.map((u) => ({ path: `users/${u.id}/notifications/${key}`, fields: { title, body, type, path, read: false, createdAt: new Date(now) } })));
     if (phone.length && pushReady(env)) await sendPush(env, { key, uids: phone.map((u) => u.id), title, body, path });
+    const byMail = mail ? users.filter((u) => u.email && wants(u, 'email') && mail.to(u)) : [];
+    if (byMail.length) {
+      await queueMail(env, mail.rank, byMail.map((u) => ({ id: `${key}_${u.id}`, to: u.email, content: { title, paragraphs: [`Bonjour ${u.firstName || ''}`.trim() + ',', body], cta: { label: mail.label, path }, after: ['Pour ne plus recevoir ces e-mails : Mon espace › Notifications.'] } })), mail.ttl, now);
+    }
     done.add(key);
     sent += users.length;
   };
@@ -93,6 +102,8 @@ export async function runReminders(env, now = Date.now()) {
           body: alertMessage(alert, { name: market.name, locality: market.locality, date: formatDate(date.date), time, verified: date.verified }),
           path: `/marches/${encodeURIComponent(market.id)}`,
           type: 'market',
+          // Par e-mail : la veille, et seulement si le téléphone ne reçoit pas déjà les notifications.
+          mail: alert.key === emailAlert(alerts) && { rank: 2, ttl: alert.minutesBefore * 45000, label: 'Voir le marché', to: (u) => !u.notificationPrefs?.phone },
         });
       });
     }
@@ -113,7 +124,7 @@ export async function runReminders(env, now = Date.now()) {
         const slot = Math.ceil((at - shift) / SLOT);
         slots.set(slot, [...(slots.get(slot) || []), u]);
       }
-      for (const [slot, list] of slots) await notify(list, { ...message, key: `${label}_${slot}`, type: 'expiry', path: '/compte/abonnement' });
+      for (const [slot, list] of slots) await notify(list, { ...message, key: `${label}_${slot}`, type: 'expiry', path: '/compte/abonnement', mail: !/2h$/.test(label) && { rank: 1, ttl: 12 * 3600000, label: 'Voir mon abonnement', to: () => true } });
     });
 
   for (const r of (settings.expiryReminders || DEFAULT_EXPIRY_REMINDERS).filter((x) => x.enabled)) {
@@ -137,6 +148,26 @@ export async function runReminders(env, now = Date.now()) {
     title: 'Votre abonnement a expiré',
     body: 'Les rappels et le bloc-notes sont suspendus. Renouvelez pour les réactiver immédiatement.',
   });
+
+  // 3) Messages écrits au service client : transmis par e-mail à l'équipe.
+  if (mailReady(env)) {
+    await attempt('service client', async () => {
+      const list = await query(env, 'messages', { where: [['createdAt', 'GREATER_THAN', new Date(from)], ['createdAt', 'LESS_THAN_OR_EQUAL', new Date(to)]], limit: 20 });
+      const fresh = list.filter((m) => !done.has(`msg_${m.id}`));
+      if (!fresh.length) return;
+      const to_ = (await getDoc(env, 'settings/general'))?.supportEmail || SUPPORT_EMAIL;
+      await queueMail(env, 0, fresh.map((m) => ({ id: `msg_${m.id}`, to: to_, replyTo: m.email, content: supportEmail(m) })), 3 * DAY, now);
+      fresh.forEach((m) => done.add(`msg_${m.id}`));
+    });
+  }
+
+  // 4) Une fois par heure : ménage des codes et compteurs périmés.
+  if (to % 3600000 === 0) {
+    for (const [col, field] of [['rateLimits', 'until'], ['pendingSignups', 'expiresAt']]) {
+      const old = await query(env, col, { where: [[field, 'LESS_THAN_OR_EQUAL', new Date(now)]], limit: 200 }).catch(() => []);
+      if (old.length) await deleteMany(env, old.map((d) => `${col}/${d.id}`)).catch(() => {});
+    }
+  }
 
   await setDoc(env, STATE, { doneUntil: new Date(errors.length ? from : to), lastRun: new Date(now), done: errors.length ? [...done] : [], errors: errors.slice(0, 10) });
   if (errors.length) console.error('Rappels en échec :', errors.join(' | '));

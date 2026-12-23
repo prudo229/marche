@@ -25,7 +25,12 @@ export default function NotificationPrefs() {
   const save = async (next = p) => {
     const { inapp, push = true, email, marketReminders, expiryReminders, alerts: keys } = next;
     try {
-      await updateDoc(doc(db, 'users', user.uid), { notificationPrefs: { inapp, push, email, marketReminders, expiryReminders, ...(keys ? { alerts: keys } : {}) } });
+      await updateDoc(doc(db, 'users', user.uid), {
+        // Champ par champ : « phone », tenu à jour par l'interrupteur du téléphone, garde sa valeur.
+        'notificationPrefs.inapp': inapp, 'notificationPrefs.push': push, 'notificationPrefs.email': email,
+        'notificationPrefs.marketReminders': marketReminders, 'notificationPrefs.expiryReminders': expiryReminders,
+        ...(keys ? { 'notificationPrefs.alerts': keys } : {}),
+      });
     } catch {
       return setMsg("L'enregistrement a échoué. Réessayez.");
     }
@@ -45,7 +50,7 @@ export default function NotificationPrefs() {
           <span style={{ fontSize: '2rem' }} aria-hidden="true">📧</span>
           <div style={{ flex: 1 }}>
             <strong>Alertes par e-mail</strong>
-            <div className="small muted">{p.email ? `Activées : vous recevrez les alertes sur ${user.email}` : 'Désactivées : activez-les pour être prévenu par e-mail.'}</div>
+            <div className="small muted">{p.email ? `Activées sur ${user.email} : la veille du marché, si les notifications ne sont pas actives sur votre téléphone, et avant la fin de votre abonnement.` : 'Désactivées : activez-les pour être prévenu par e-mail.'}</div>
           </div>
           <label className="switch">
             <input type="checkbox" checked={!!p.email} onChange={() => { const n = { ...p, email: !p.email, marketReminders: true }; setP(n); save(n); }} aria-label="Recevoir les alertes par e-mail" />

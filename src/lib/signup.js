@@ -1,7 +1,7 @@
 import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import { auth, db, functions } from '../firebase';
+import { auth, db } from '../firebase';
+import { api } from './api';
 import { DEFAULT_PREFS } from './contact';
 
 export const CONFIRM_SECONDS = 120;
@@ -17,12 +17,12 @@ export const clearExpired = () => sessionStorage.removeItem('md-signup-expired')
 export const clearPending = () => localStorage.removeItem(KEY);
 
 // Erreurs voulues par le serveur ; toute autre erreur signifie que le serveur d'envoi n'est pas en service.
-const SERVER_REFUSALS = ['functions/already-exists', 'functions/invalid-argument', 'functions/resource-exhausted'];
+const SERVER_REFUSALS = ['api/already-exists', 'api/invalid-argument', 'api/resource-exhausted'];
 
 /** 'code' : un code a été envoyé. 'link' : serveur absent, Firebase a envoyé un lien de confirmation. */
 export async function startSignup(f) {
   try {
-    await httpsCallable(functions, 'requestSignupCode', { timeout: 30000 })(f);
+    await api('inscription/code', { firstName: f.firstName, lastName: f.lastName, email: f.email });
     return 'code';
   } catch (e) {
     if (SERVER_REFUSALS.includes(e.code)) throw e;
@@ -48,7 +48,7 @@ export async function startSignup(f) {
 }
 
 export async function confirmCode(f, code) {
-  await httpsCallable(functions, 'confirmSignup')({ ...f, code });
+  await api('inscription/confirmer', { ...f, code });
   await signInWithEmailAndPassword(auth, f.email, f.password);
 }
 

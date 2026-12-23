@@ -1,6 +1,8 @@
+import { confirmCode, requestCode, requestReset } from './accounts.js';
 import { requireUser } from './auth.js';
 import { getDoc } from './firestore.js';
 import { ApiError, json } from './http.js';
+import { flushMail, mailReady } from './mail.js';
 import { pushReady, sendPush } from './onesignal.js';
 import { runReminders } from './reminders.js';
 
@@ -11,11 +13,15 @@ const routes = {
   // État du serveur, sans rien révéler de confidentiel.
   'GET /api/etat': async (_req, env) => {
     if (etat.until > Date.now()) return json(etat.data);
-    const data = { serveur: 'ok', base: 'à configurer', rappels: 'à configurer', notifications: pushReady(env) ? 'ok' : 'à configurer' };
+    const data = { serveur: 'ok', base: 'à configurer', rappels: 'à configurer', notifications: pushReady(env) ? 'ok' : 'à configurer', emails: mailReady(env) ? 'ok' : 'à configurer' };
     if (env.FIREBASE_SERVICE_ACCOUNT) {
       try {
         const last = await getDoc(env, 'serverPrivate/reminders');
         data.base = 'ok';
+        if (mailReady(env)) {
+          const mail = await getDoc(env, 'serverPrivate/mail');
+          data.emails = !mail ? 'en attente du premier envoi' : mail.error ? 'erreur' : 'ok';
+        }
         data.rappels = !last ? 'en attente du premier passage' : Date.now() - last.lastRun > 20 * 60000 ? 'arrêtés' : last.errors.length ? 'erreur, nouvel essai automatique' : 'ok';
       } catch (e) {
         console.error('État de la base :', e.message);
@@ -34,6 +40,10 @@ const routes = {
     const { uid, emailVerified } = await requireUser(req, env);
     return json({ uid, emailVerified });
   },
+
+  'POST /api/inscription/code': async (req, env) => json(await requestCode(req, env)),
+  'POST /api/inscription/confirmer': async (req, env) => json(await confirmCode(req, env)),
+  'POST /api/mot-de-passe': async (req, env) => json(await requestReset(req, env)),
 
   // Essai : une notification envoyée uniquement au compte connecté, une par minute au plus (même clé = ignorée par OneSignal).
   'POST /api/notification-essai': async (req, env) => {
@@ -54,6 +64,9 @@ export default {
     if (!env.FIREBASE_SERVICE_ACCOUNT) return console.log('Rappels : clé Firebase à configurer');
     const { sent, errors } = await runReminders(env);
     if (sent || errors.length) console.log(`Rappels : ${sent} destinataire(s), ${errors.length} erreur(s)`);
+    // Après l'enregistrement des rappels : un envoi d'e-mails lent ou en panne ne les bloque jamais.
+    const mails = await flushMail(env).catch((e) => console.error('E-mails :', e.message));
+    if (mails) console.log(`E-mails : ${mails} envoyé(s)`);
   },
 
   async fetch(request, env) {

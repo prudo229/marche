@@ -51,7 +51,7 @@ export default function Signup({ onSwitch }) {
     try {
       await confirmCode(data(), code);
     } catch (e2) {
-      if (e2.code === 'functions/deadline-exceeded') restart(EXPIRED);
+      if (e2.code === 'api/deadline-exceeded') restart(EXPIRED);
       else { setErr(authError(e2)); setCode(''); }
     } finally {
       setBusy(false);
