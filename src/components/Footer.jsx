@@ -12,7 +12,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="muted small" style={{ marginTop: '.8rem' }}>
-            Les jours de marché du Bénin réunis en un seul endroit, avec des alertes par e-mail avant chaque marché.
+            Les jours de marché du Bénin réunis en un seul endroit, avec des alertes sur votre téléphone avant chaque marché.
           </p>
         </div>
         <div className="small stack" style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>

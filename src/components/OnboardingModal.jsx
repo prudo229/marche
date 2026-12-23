@@ -26,7 +26,7 @@ export default function OnboardingModal() {
           <li><strong>Consulter</strong> les jours de marché et leurs comptes à rebours.</li>
           <li><strong>Suivre</strong> vos marchés (★) pour recevoir une alerte 3 jours, 1 jour et 1 heure avant.</li>
           <li><strong>Noter</strong> vos achats dans votre bloc-notes.</li>
-          <li><strong>Recevoir</strong> les alertes par e-mail (déjà activé, modifiable dans Mon espace › Notifications).</li>
+          <li><strong>Recevoir</strong> les alertes sur votre téléphone, ou par e-mail la veille (modifiable dans Mon espace › Notifications).</li>
         </ul>
         <div className="card" style={{ background: 'var(--surface-2)' }}>
           <strong>📱 Installer l'application</strong>

@@ -1,7 +1,7 @@
 // Titres et descriptions de chaque page (utilisés par le navigateur ET par le
 // script de build qui génère une page HTML par adresse pour les moteurs de recherche).
 export const APP = 'MarketDay';
-export const DEFAULT_DESC = 'Les jours de marché du Bénin en un seul endroit : calendrier, comptes à rebours et alertes par e-mail 3 jours, 1 jour et 1 heure avant chaque marché.';
+export const DEFAULT_DESC = 'Les jours de marché du Bénin en un seul endroit : calendrier, comptes à rebours et alertes sur votre téléphone 3 jours, 1 jour et 1 heure avant chaque marché.';
 
 export const PAGES = {
   '/': { title: `${APP} — Les jours de marché du Bénin`, description: DEFAULT_DESC },

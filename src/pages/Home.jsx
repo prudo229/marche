@@ -37,7 +37,7 @@ export default function Home() {
             <div className="eyebrow">Bénin · commerçants, acheteurs, habitants</div>
             <h1 className="title-3d">Le bon marché,<br /><span className="hl">le bon jour.</span></h1>
             <p className="lead">
-              Consultez les jours de marché, suivez vos marchés préférés et recevez une alerte par e-mail 3 jours, 1 jour et 1 heure avant l'ouverture.
+              Consultez les jours de marché, suivez vos marchés préférés et recevez une alerte sur votre téléphone 3 jours, 1 jour et 1 heure avant l'ouverture.
             </p>
             <form className="searchbar" onSubmit={(e) => { e.preventDefault(); navigate(`/marches?q=${encodeURIComponent(q)}`); }} role="search">
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville ou nom du marché" aria-label="Rechercher un marché" />
@@ -87,7 +87,7 @@ export default function Home() {
             <div className="stack steps">
               <div className="step"><strong>Une source unique et vérifiée</strong><br /><span className="muted">Chaque date est marquée « confirmée » ou « estimée ».</span></div>
               <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tapez une ville ou le nom d'un marché.</span></div>
-              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Par e-mail et sur votre téléphone, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
+              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Sur votre téléphone 3 jours, 1 jour et 1 heure avant l'ouverture, ou par e-mail la veille.</span></div>
               <div className="step"><strong>Votre bloc-notes d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
             </div>
           </div>

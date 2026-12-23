@@ -6,7 +6,7 @@ import { paymentErrorMessage, startCheckout } from '../lib/payments';
 import { formatDateTime } from '../lib/dates';
 
 export const FEATURES_FREE = ['Consultation de tous les marchés', 'Calendrier et comptes à rebours', 'Recherche par ville ou par produit', 'Carte des marchés'];
-export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels par e-mail et sur votre téléphone', 'Bloc-notes d’achats personnel', 'Reçus et historique des paiements'];
+export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels sur votre téléphone, ou par e-mail la veille', 'Bloc-notes d’achats personnel', 'Reçus et historique des paiements'];
 
 export function PlanGrid() {
   const { plans } = useData();
