@@ -31,3 +31,9 @@ export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 
     if (!res.ok) throw new Error(`OneSignal ${res.status}`);
   }
 }
+
+/** Efface un utilisateur et tous ses appareils chez OneSignal. */
+export async function deleteUser(env, uid) {
+  const res = await fetch(`https://api.onesignal.com/apps/${env.ONESIGNAL_APP_ID}/users/by/external_id/${encodeURIComponent(uid)}`, { method: 'DELETE', headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}` } });
+  if (!res.ok && res.status !== 404) throw new Error(`OneSignal suppression ${res.status}`); // 404 : jamais inscrit aux notifications
+}

@@ -1,41 +1,19 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
-import { initializeApp, deleteApp } from 'firebase/app';
-import { connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, getAuth, reauthenticateWithCredential, signOut, updateProfile } from 'firebase/auth';
-import { app, db, SUPER_ADMIN_UID } from '../../firebase';
+import { collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
+import { db, SUPER_ADMIN_UID } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
-import { sendReset } from '../../lib/passwordReset';
+import { api } from '../../lib/api';
 import { authError } from '../../lib/authErrors';
 import { formatDateTime } from '../../lib/dates';
 import PasswordInput from '../../components/PasswordInput';
 import { logAction } from './audit';
 
-// Création de NOUVEAUX comptes administrateurs (et uniquement d'administrateurs).
-// Le compte est créé via une instance Firebase séparée, pour ne pas déconnecter l'admin en cours.
-async function createAdminAccount({ email, password, name }, grant) {
-  const secondary = initializeApp(app.options, `admin-creation-${Date.now()}`);
-  const secAuth = getAuth(secondary);
-  if (import.meta.env.VITE_EMULATORS) connectAuthEmulator(secAuth, 'http://127.0.0.1:9099', { disableWarnings: true });
-  try {
-    const { user } = await createUserWithEmailAndPassword(secAuth, email, password);
-    try {
-      await updateProfile(user, { displayName: name });
-      await grant(user.uid);
-    } catch (e) {
-      await deleteUser(user); // pas de compte à moitié créé
-      throw e;
-    }
-    await signOut(secAuth);
-  } finally {
-    await deleteApp(secondary);
-  }
-}
-
 export default function AdminsAdmin() {
   const { user } = useAuth();
   const [admins, setAdmins] = useState([]);
   const [log, setLog] = useState([]);
-  const [f, setF] = useState({ name: '', email: '', password: '', myPassword: '' });
+  const [f, setF] = useState({ name: '', email: '', myPassword: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -46,22 +24,19 @@ export default function AdminsAdmin() {
   const create = async (e) => {
     e.preventDefault();
     setMsg(null);
-    if (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) return setMsg({ t: 'error', m: 'Mot de passe administrateur : 10 caractères minimum, avec lettres et chiffres.' });
     setBusy(true);
     try {
-      // 1. Confirmation de l'identité de l'admin qui crée le compte.
+      // Confirmation de l'identité de l'admin ; le serveur vérifie ensuite son rôle et crée le compte.
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, f.myPassword));
-      // 2. Création du compte de connexion.
+      await user.getIdToken(true);
       const email = f.email.trim().toLowerCase();
-      // 3. Attribution du rôle administrateur (aucun profil client n'est créé).
-      await createAdminAccount({ email, password: f.password, name: f.name.trim() }, (uid) => setDoc(doc(db, 'admins', uid), { email, name: f.name.trim(), grantedBy: user.uid, grantedByEmail: user.email, grantedAt: serverTimestamp() }));
-      await logAction(user, 'admin.create', email);
-      // 4. Lien pour que le nouvel admin choisisse son propre mot de passe.
-      sendReset(email).catch(() => {});
-      setMsg({ t: 'ok', m: `Compte administrateur créé pour ${email}. Un e-mail lui permet aussi de choisir son propre mot de passe.` });
-      setF({ name: '', email: '', password: '', myPassword: '' });
+      const { sent } = await api('admin/creer', { name: f.name, email }, { user });
+      setMsg(sent
+        ? { t: 'ok', m: `Compte administrateur créé. Un e-mail vient de partir à ${email} pour choisir son mot de passe (valable 1 heure).` }
+        : { t: 'warn', m: `Compte administrateur créé, mais l'e-mail n'est pas parti. ${email} doit utiliser « Mot de passe oublié » sur la page de connexion.` });
+      setF({ name: '', email: '', myPassword: '' });
     } catch (e2) {
-      setMsg({ t: 'error', m: ['auth/invalid-credential', 'auth/wrong-password'].includes(e2.code) ? 'Votre propre mot de passe (dernier champ) est incorrect.' : e2.code === 'auth/email-already-in-use' ? "Cette adresse est déjà utilisée par un compte. Prenez une autre adresse pour l'administrateur." : authError(e2) });
+      setMsg({ t: 'error', m: ['auth/invalid-credential', 'auth/wrong-password'].includes(e2.code) ? 'Votre propre mot de passe (dernier champ) est incorrect.' : authError(e2) });
     } finally {
       setBusy(false);
     }
@@ -88,10 +63,9 @@ export default function AdminsAdmin() {
       </div>
       <form className="card" onSubmit={create}>
         <h3>Créer un compte administrateur</h3>
-        <p className="hint">Crée un nouveau compte de connexion réservé à l'administration (ce n'est pas un compte client). Les clients, eux, créent leur compte eux-mêmes.</p>
+        <p className="hint">La personne reçoit un e-mail pour choisir elle-même son mot de passe. Utilisez une adresse qui n'a pas déjà un compte client.</p>
         <div className="field"><label htmlFor="an">Nom complet</label><input id="an" className="input" required minLength={3} maxLength={80} value={f.name} onChange={set('name')} /></div>
         <div className="field"><label htmlFor="ae">E-mail</label><input id="ae" className="input" type="email" required value={f.email} onChange={set('email')} /></div>
-        <div className="field"><label htmlFor="ap">Mot de passe provisoire</label><PasswordInput id="ap" autoComplete="new-password" value={f.password} onChange={set('password')} /><div className="hint">10 caractères minimum, lettres et chiffres. Le nouvel admin recevra aussi un e-mail pour le changer.</div></div>
         <div className="field"><label htmlFor="mp">Votre mot de passe (confirmation)</label><PasswordInput id="mp" value={f.myPassword} onChange={set('myPassword')} /></div>
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Création…' : 'Créer le compte administrateur'}</button>
       </form>

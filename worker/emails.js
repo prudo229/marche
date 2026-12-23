@@ -34,6 +34,13 @@ export const resetEmail = (firstName, oobCode) => ({
   cta: { label: 'Choisir un nouveau mot de passe', path: `/nouveau-mot-de-passe#code=${encodeURIComponent(oobCode)}` },
   after: ["Ce lien est valable 1 heure et ne sert qu'une fois.", `${IGNORE} : votre mot de passe reste inchangé.`],
 });
+export const inviteEmail = (name, by, oobCode) => ({
+  subject: 'Votre accès administrateur MarketDay',
+  title: `Bonjour ${name},`,
+  paragraphs: [`${by} vous a donné un accès administrateur à MarketDay. Choisissez votre mot de passe pour l'activer.`],
+  cta: { label: 'Choisir mon mot de passe', path: `/nouveau-mot-de-passe#code=${encodeURIComponent(oobCode)}` },
+  after: ["Ce lien est valable 1 heure. Ensuite, utilisez « Mot de passe oublié » sur la page de connexion.", "Si vous n'attendiez pas ce message, ignorez-le."],
+});
 export const welcomeEmail = (firstName) => ({
   subject: 'Bienvenue sur MarketDay',
   title: `Bienvenue ${firstName}, votre compte est confirmé`,

@@ -32,5 +32,5 @@ export async function requireUser(request, env, now = Date.now()) {
   if (!claimsOk) throw denied();
   const key = await publicKey(header.kid, now);
   if (!key || !(await verifyRs256(key, jwt.signature, jwt.data))) throw denied();
-  return { uid: p.sub, email: p.email || '', emailVerified: p.email_verified === true };
+  return { uid: p.sub, email: p.email || '', emailVerified: p.email_verified === true, authTime: p.auth_time || 0 };
 }

@@ -1,4 +1,5 @@
 import { confirmCode, requestCode, requestReset } from './accounts.js';
+import { cleanDeletedAccounts, createAdmin } from './admin.js';
 import { requireUser } from './auth.js';
 import { getDoc } from './firestore.js';
 import { ApiError, json } from './http.js';
@@ -44,6 +45,7 @@ const routes = {
 
   'POST /api/inscription/code': async (req, env) => json(await requestCode(req, env)),
   'POST /api/inscription/confirmer': async (req, env) => json(await confirmCode(req, env)),
+  'POST /api/admin/creer': async (req, env) => json(await createAdmin(req, env)),
   'POST /api/paiement/creer': async (req, env) => json(await createPayment(req, env)),
   'POST /api/paiement/verifier': async (req, env) => json(await checkPayment(req, env)),
   'POST /api/paiement/bathos': async (req, env) => json(await bathosWebhook(req, env)), // appelé par BATHOS Pay
@@ -52,7 +54,7 @@ const routes = {
 
 export default {
   // Toutes les 5 minutes (voir wrangler.jsonc).
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
     if (!env.FIREBASE_SERVICE_ACCOUNT) return console.log('Rappels : clé Firebase à configurer');
     const { sent, errors } = await runReminders(env);
     if (sent || errors.length) console.log(`Rappels : ${sent} destinataire(s), ${errors.length} erreur(s)`);
@@ -60,6 +62,10 @@ export default {
     // Après l'enregistrement des rappels : un envoi d'e-mails lent ou en panne ne les bloque jamais.
     const mails = await flushMail(env).catch((e) => console.error('E-mails :', e.message));
     if (mails) console.log(`E-mails : ${mails} envoyé(s)`);
+    if (new Date(event.scheduledTime).getUTCMinutes() === 35) {
+      const n = await cleanDeletedAccounts(env).catch((e) => console.error('Comptes supprimés :', e.message));
+      if (n) console.log(`Comptes supprimés : ${n} effacé(s)`);
+    }
   },
 
   async fetch(request, env) {

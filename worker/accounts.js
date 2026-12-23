@@ -6,7 +6,7 @@ import { mailReady, queueMail, sendNow } from './mail.js';
 import { isEmail } from './smtp.js';
 
 // Inscription avec code et mot de passe oublié.
-const SUPER_ADMIN_UID = '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
+export const SUPER_ADMIN_UID = '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
 const CODE_TTL = 2 * 60000; // le compte n'existe pas tant que le code n'est pas saisi
 const MAX_TRIES = 5;
 const HOUR = 3600000;
@@ -21,7 +21,7 @@ function randomCode() {
 const invalid = (m) => new ApiError(400, 'invalid-argument', m);
 const unavailable = (m) => new ApiError(503, 'unavailable', m);
 
-async function identity(env, action, body) {
+export async function identity(env, action, body) {
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts${action}`, {
     method: 'POST', headers: { Authorization: `Bearer ${await accessToken(env)}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -55,7 +55,7 @@ function readPerson(d) {
 }
 
 /** Compte déjà lié à cet e-mail. Un essai resté sans confirmation (ni profil, ni rôle) peut être repris. */
-async function existing(env, email) {
+export async function existing(env, email) {
   const user = await findUser(env, email);
   if (!user) return null;
   const taken = user.emailVerified || user.localId === SUPER_ADMIN_UID || (await getDoc(env, `users/${user.localId}`)) || (await getDoc(env, `admins/${user.localId}`));

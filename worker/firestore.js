@@ -132,3 +132,10 @@ export async function commit(env, writes) {
 export async function updateDoc(env, path, fields) {
   if (!(await commit(env, [{ path, fields }]))) throw new Error('Firestore : document absent');
 }
+
+/** Lit une page d'une collection. Renvoie les documents et `next`, à fournir pour la page suivante. */
+export async function listDocs(env, collection, { pageSize = 100, pageToken, field } = {}) {
+  const q = new URLSearchParams({ pageSize: String(pageSize), ...(pageToken ? { pageToken } : {}), ...(field ? { 'mask.fieldPaths': field } : {}) });
+  const { data } = await call(env, `${seg(collection)}?${q}`);
+  return { docs: (data.documents || []).map(toDoc), next: data.nextPageToken || '' };
+}
