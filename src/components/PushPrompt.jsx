@@ -13,7 +13,12 @@ export default function PushPrompt() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [ok, setOk] = useState(false);
+  const [toast, setToast] = useState('');
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(''), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
   const ready = !!user && !isAdmin && !!profile?.onboarded;
   const uid = user?.uid;
 
@@ -26,37 +31,23 @@ export default function PushPrompt() {
     return () => clearTimeout(t);
   }, [ready, possible, uid]);
 
+  if (toast) return <div className="toast" role="status">{toast}</div>;
   if (!open || !ready || pathname.startsWith('/installer') || pathname.startsWith('/compte/notifications') || pathname.startsWith('/paiement')) return null;
-  const close = () => { if (!ok) askLater(); setOpen(false); };
+  const close = () => { askLater(); setOpen(false); };
   const allow = async () => {
     setBusy(true);
     setErr('');
     try {
-      await enablePush(uid);
-      setOk(true);
+      // Dès l'accord du client, le message quitte l'écran ; l'inscription du téléphone se termine derrière.
+      await enablePush(uid, () => { setOpen(false); setToast('✅ Notifications activées'); });
     } catch (e) {
-      // Accord déjà donné : la suite se terminera toute seule, inutile d'inquiéter le client.
-      if (enabledHere()) setOk('later');
-      else setErr(e.message);
+      if (!enabledHere()) setErr(e.message); // accord déjà donné : terminé automatiquement à la prochaine ouverture
     } finally {
       setBusy(false);
     }
   };
   const blocked = pushSupported() && pushPermission() === 'denied';
 
-  if (ok) {
-    return (
-      <Modal title={ok === 'later' ? '✅ Accord enregistré' : "✅ C'est activé"} onClose={close}>
-        {ok === 'later' && <p>La connexion est faible : l'activation se terminera toute seule quand vous rouvrirez MarketDay avec internet.</p>}
-        <p>Vous serez prévenu 3 jours, 1 jour et 1 heure avant chaque marché que vous suivez, même si l'application est fermée.</p>
-        {!profile.followedMarkets?.length && <p>Il vous reste à choisir vos marchés avec l'étoile ★.</p>}
-        <div className="modal-actions">
-          {!profile.followedMarkets?.length && <Link to="/marches" className="btn btn-primary" onClick={close}>Choisir mes marchés</Link>}
-          <button className="btn" onClick={close}>Fermer</button>
-        </div>
-      </Modal>
-    );
-  }
   return (
     <Modal title="🔔 Activez vos rappels" onClose={close} keepOpen>
       {iosToInstall ? (

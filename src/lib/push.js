@@ -79,7 +79,7 @@ async function attach(uid) {
   tellServer(uid, true); // sans attendre : hors connexion, l'écriture reste en file
 }
 
-export async function enablePush(uid) {
+export async function enablePush(uid, onAllowed = () => {}) {
   if (!pushSupported()) throw new Error("Ce navigateur ne gère pas les notifications. Sur iPhone, installez d'abord l'application sur l'écran d'accueil.");
   // Demandé en premier : le navigateur exige que la question suive directement le clic.
   const answer = await Notification.requestPermission();
@@ -87,6 +87,7 @@ export async function enablePush(uid) {
   if (answer !== 'granted') throw new Error("Vous n'avez pas encore répondu à la demande du téléphone. Réessayez, puis touchez « Autoriser ».");
   // Noté dès l'accord : si la connexion lâche ensuite, l'activation se termine toute seule à la prochaine ouverture.
   localStorage.setItem(FLAG, '1');
+  onAllowed();
   await attach(uid);
   window.dispatchEvent(new Event('push-change'));
 }

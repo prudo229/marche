@@ -226,6 +226,7 @@ details.faq p { margin: .7rem 0 0; color: var(--muted); }
 .footer { border-top: 1px solid var(--border); padding: 2.5rem 0; background: var(--bg-alt); }
 
 .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 90; display: grid; place-items: center; padding: 1rem; }
+.toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 95; max-width: 92vw; padding: .8rem 1.2rem; border-radius: 999px; background: var(--primary); color: var(--primary-ink); font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: pop .3s ease; }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .modal-head h3 { margin: 0; }
 .modal-head .btn { flex: none; margin: -.35rem -.5rem 0 0; }

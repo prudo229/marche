@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Règles de sécurité Firestore — MarketDay
 // Principe : le navigateur ne peut jamais s'attribuer un abonnement ni un rôle admin.
-// Les abonnements sont écrits par les Cloud Functions (après vérification FedaPay).
+// Les abonnements sont écrits par le serveur (après vérification auprès de BATHOS Pay).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -107,7 +107,7 @@ service cloud.firestore {
       allow delete: if isAdmin() && uid != '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
     }
 
-    // ---------- Paiements : écrits uniquement par les Cloud Functions ----------
+    // ---------- Paiements : écrits uniquement par le serveur ----------
     match /payments/{pid} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
