@@ -8,17 +8,25 @@ export const pushPermission = () => (pushSupported() ? Notification.permission :
 
 const FLAG = 'jdm-push'; // présent si ce téléphone a activé les notifications ; contient l'identifiant du compte une fois le serveur informé
 const NOT_READY = "Le service de notification n'est pas encore en service. Réessayez plus tard.";
+const SLOW = 'Le service de notification ne répond pas. Vérifiez votre connexion, puis réessayez.';
 let ready;
 
-function load() {
+/** Charge et démarre OneSignal, une seule fois par page (un second démarrage serait refusé). */
+function start() {
   ready ||= (async () => {
-    const res = await fetch('/api/config');
+    const res = await fetch('/api/config').catch(() => { throw new Error(SLOW); });
     const appId = res.ok && res.headers.get('Content-Type')?.includes('json') ? (await res.json()).oneSignalAppId : null;
     if (!appId) throw new Error(NOT_READY);
     window.OneSignalDeferred = window.OneSignalDeferred || [];
-    return await new Promise((resolve, reject) => {
-      const fail = () => reject(new Error('Le service de notification ne répond pas. Vérifiez votre connexion, puis réessayez.'));
-      const timer = setTimeout(fail, 20000);
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => { s.remove(); reject(new Error(SLOW)); };
+      document.head.append(s);
+    });
+    return new Promise((resolve, reject) => {
       window.OneSignalDeferred.push(async (OneSignal) => {
         try {
           await OneSignal.init({
@@ -28,22 +36,24 @@ function load() {
             serviceWorkerParam: { scope: '/push/onesignal/' },
             welcomeNotification: { disable: true },
           });
-          clearTimeout(timer);
           resolve(OneSignal);
         } catch (e) {
           console.error('OneSignal', e);
-          fail();
+          reject(new Error(SLOW));
         }
       });
-      const s = document.createElement('script');
-      s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-      s.async = true;
-      s.onerror = fail;
-      document.head.append(s);
     });
   })().catch((e) => { ready = undefined; throw e; });
   return ready;
 }
+/** Attend 25 secondes au plus. Le démarrage continue ensuite : un nouvel essai en profite au lieu de tout recommencer. */
+function load() {
+  let t;
+  const late = new Promise((_, no) => { t = setTimeout(() => no(new Error(SLOW)), 25000); });
+  return Promise.race([start(), late]).finally(() => clearTimeout(t));
+}
+/** Prépare le service pendant que le client lit le message : l'activation est ensuite plus rapide. */
+export const preparePush = () => { if (pushSupported()) start().catch(() => {}); };
 
 // Message « Autoriser les notifications » : reproposé 2 jours après « Plus tard », 30 jours après une désactivation volontaire.
 const ASK = 'jdm-push-ask';
@@ -62,19 +72,26 @@ export async function currentSub() {
   return enabledHere();
 }
 
-export async function enablePush(uid) {
-  if (!pushSupported()) throw new Error("Ce navigateur ne gère pas les notifications. Sur iPhone, installez d'abord l'application sur l'écran d'accueil.");
-  // Demandé en premier : le navigateur exige que la question suive directement le clic.
-  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications refusées. Autorisez-les dans les réglages du navigateur pour ce site.');
+async function attach(uid) {
   const OneSignal = await load();
   await OneSignal.login(uid);
   await OneSignal.User.PushSubscription.optIn();
-  localStorage.setItem(FLAG, '1');
-  window.dispatchEvent(new Event('push-change'));
-  await tellServer(uid, true);
+  tellServer(uid, true); // sans attendre : hors connexion, l'écriture reste en file
 }
 
-/** Après connexion : rattache ce téléphone au compte connecté. */
+export async function enablePush(uid) {
+  if (!pushSupported()) throw new Error("Ce navigateur ne gère pas les notifications. Sur iPhone, installez d'abord l'application sur l'écran d'accueil.");
+  // Demandé en premier : le navigateur exige que la question suive directement le clic.
+  const answer = await Notification.requestPermission();
+  if (answer === 'denied') throw new Error('Notifications bloquées. Autorisez-les dans les réglages du navigateur pour ce site.');
+  if (answer !== 'granted') throw new Error("Vous n'avez pas encore répondu à la demande du téléphone. Réessayez, puis touchez « Autoriser ».");
+  // Noté dès l'accord : si la connexion lâche ensuite, l'activation se termine toute seule à la prochaine ouverture.
+  localStorage.setItem(FLAG, '1');
+  await attach(uid);
+  window.dispatchEvent(new Event('push-change'));
+}
+
+/** Après connexion : rattache ce téléphone au compte connecté, et termine une activation interrompue. */
 export async function refreshPush(uid) {
   const flag = localStorage.getItem(FLAG);
   if (!flag) return;
@@ -82,20 +99,20 @@ export async function refreshPush(uid) {
     localStorage.removeItem(FLAG);
     return tellServer(uid, false);
   }
+  if (flag !== uid) return attach(uid);
   await (await load()).login(uid);
-  if (flag !== uid) await tellServer(uid, true);
 }
 
 /** À la déconnexion : ce téléphone ne reçoit plus les messages du compte. */
 export async function detachPush(uid) {
   if (!enabledHere()) return;
   localStorage.setItem(FLAG, '1');
-  await tellServer(uid, false);
+  tellServer(uid, false);
   await (await load()).logout();
 }
 export async function disablePush(uid) {
   await (await load()).User.PushSubscription.optOut();
   localStorage.removeItem(FLAG);
   askLater(30);
-  await tellServer(uid, false);
+  tellServer(uid, false);
 }

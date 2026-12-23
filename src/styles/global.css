@@ -226,6 +226,11 @@ details.faq p { margin: .7rem 0 0; color: var(--muted); }
 .footer { border-top: 1px solid var(--border); padding: 2.5rem 0; background: var(--bg-alt); }
 
 .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 90; display: grid; place-items: center; padding: 1rem; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.modal-head h3 { margin: 0; }
+.modal-head .btn { flex: none; margin: -.35rem -.5rem 0 0; }
+.modal-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+@media (max-width: 560px) { .modal-actions { flex-direction: column; } .modal-actions .btn { width: 100%; justify-content: center; text-align: center; } }
 .modal { width: min(560px, 100%); max-height: 90vh; overflow: auto; background: var(--surface); border-radius: 24px; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,.4); animation: pop .3s ease; }
 @keyframes pop { from { transform: perspective(800px) rotateX(-12deg) scale(.95); opacity: 0; } }
 
