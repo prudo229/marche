@@ -13,7 +13,7 @@
   "triggers": { "crons": ["*/5 * * * *"] }, // rappels automatiques
   "vars": {
     "FIREBASE_PROJECT_ID": "marche-4e224",
-    "SITE_URL": "https://marketday-benin.prudencegohoungo7.workers.dev",
+    "SITE_URL": "https://marketday-benin.link229.workers.dev",
     "ONESIGNAL_APP_ID": "" // identifiant public de l'application OneSignal
   },
   "observability": { "enabled": true }

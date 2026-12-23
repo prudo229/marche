@@ -21,7 +21,7 @@ if [ -z "$SITE" ]; then
   echo "{\"site\":\"$SITE\"}" > .firebaserc.local.json
 fi
 # Adresse officielle visitée par les utilisateurs (Cloudflare) : liens des e-mails et retour de paiement.
-export SITE_URL="https://marketday-benin.prudencegohoungo7.workers.dev"
+export SITE_URL="https://marketday-benin.link229.workers.dev"
 echo "Adresse officielle : $SITE_URL (copie de secours : https://$SITE.web.app)"
 fb target:apply hosting marketday "$SITE"
 
