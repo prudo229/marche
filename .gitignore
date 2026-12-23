@@ -6,3 +6,5 @@ functions/node_modules
 .env*
 .firebaserc.local.json
 functions/.secret.local
+.wrangler
+.dev.vars*

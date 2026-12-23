@@ -1,0 +1,17 @@
+{
+  // Hébergement Cloudflare : le site (dist) et le serveur (worker) sous la même adresse.
+  "name": "marketday-benin",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 404.html contient l'application : elle affiche la bonne page ou « Ce marché est fermé… ».
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": { "FIREBASE_PROJECT_ID": "marche-4e224" },
+  "observability": { "enabled": true }
+  // Secrets, à saisir dans Cloudflare et jamais dans ce dépôt :
+  //   FIREBASE_SERVICE_ACCOUNT (contenu du fichier JSON de clé de service)
+}
