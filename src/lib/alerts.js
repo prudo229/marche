@@ -16,3 +16,29 @@ export const DEFAULT_MARKET_ALERTS = [
   { key: '1j', minutesBefore: 1440, enabled: true },
   { key: '1h', minutesBefore: 60, enabled: true },
 ];
+
+// ---------- texte des alertes (utilisé par le site et par le serveur) ----------
+export const ALERT_TAGS = ['{marche}', '{lieu}', '{date}', '{heure}', '{quand}'];
+export const defaultMessage = (min) =>
+  min >= 2880 ? 'Bonjour ! {marche} aura lieu {quand}, le {date} à {heure}. Préparez-vous !'
+    : min >= 1440 ? 'Rappel : {marche} aura lieu {quand} à {heure}.'
+      : 'Attention ! {marche} commence {quand}.';
+
+const NUM = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'];
+const word = (n) => NUM[n] || String(n);
+export function alertWhen(min) {
+  if (min === 1440) return 'demain';
+  if (min >= 1440 && min % 1440 === 0) return `dans ${word(min / 1440)} jours`;
+  if (min >= 60 && min % 60 === 0) return `dans ${word(min / 60)} heure${min > 60 ? 's' : ''}`;
+  return `dans ${min} minutes`;
+}
+const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const withArticle = (name) => (/^(grand |petit )?marché/i.test(name) ? `le ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `le marché ${name}`);
+const hour = (hhmm) => { const [h, m] = hhmm.split(':'); return `${h} h${m === '00' ? '' : ` ${m}`}`; };
+
+/** Remplit un modèle d'alerte. Une majuscule est mise en début de phrase. */
+export function alertMessage({ minutesBefore, message }, { name, locality, date, time, verified }) {
+  const values = { marche: withArticle(name), lieu: locality || '', date, heure: hour(time), quand: alertWhen(minutesBefore) };
+  const text = (message?.trim() || defaultMessage(minutesBefore)).replace(/\{(\w+)\}/g, (tag, k) => values[k] ?? tag);
+  return upper(text.replace(/([.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase())) + (verified ? '' : ' (Date estimée, à confirmer.)');
+}

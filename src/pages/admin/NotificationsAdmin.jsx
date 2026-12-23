@@ -3,7 +3,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../lib/seed';
-import { ALERT_CHOICES } from '../../lib/alerts';
+import { ALERT_CHOICES, ALERT_TAGS, alertMessage, defaultMessage } from '../../lib/alerts';
 import { authError } from '../../lib/authErrors';
 import { logAction } from './audit';
 
@@ -35,12 +35,17 @@ export default function NotificationsAdmin() {
       <div className="card">
         <h3>Alertes des jours de marché</h3>
         <p className="hint">Envoyées automatiquement aux clients qui suivent le marché, avant son heure d'ouverture (heure du Bénin). Vous n'avez rien à envoyer. Les marchés ouverts tous les jours n'envoient pas d'alerte.</p>
+        <p className="hint">Vous pouvez écrire votre propre message. Ces mots sont remplacés automatiquement : {ALERT_TAGS.join(' ')}</p>
         {s.marketAlerts.map((r, i) => (
-          <div className="list-item" key={r.key}>
+          <div key={r.key} style={{ marginBottom: '1rem' }}>
+          <div className="list-item">
             <label className="checkbox" style={{ margin: 0, flex: 1 }}><input type="checkbox" checked={r.enabled} onChange={(e) => upd('marketAlerts', i, 'enabled', e.target.checked)} /> Alerte n° {i + 1}</label>
             <select value={r.minutesBefore} onChange={(e) => upd('marketAlerts', i, 'minutesBefore', Number(e.target.value))} style={{ width: 'auto' }}>
               {ALERT_CHOICES.map(([m, l]) => <option key={m} value={m}>{l}</option>)}
             </select>
+          </div>
+          <textarea className="input" rows="2" maxLength="300" aria-label={`Message de l'alerte n° ${i + 1}`} value={r.message ?? ''} placeholder={defaultMessage(r.minutesBefore)} onChange={(e) => upd('marketAlerts', i, 'message', e.target.value)} />
+          <p className="small muted" style={{ margin: '.3rem 0 0' }}>Aperçu : {alertMessage(r, { name: 'Marché de Lokossa', locality: 'Lokossa', date: 'Vendredi 15 janvier 2027', time: '08:00', verified: true })}</p>
           </div>
         ))}
       </div>

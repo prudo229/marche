@@ -1,23 +1,33 @@
 import { requireUser } from './auth.js';
-import { query } from './firestore.js';
+import { getDoc } from './firestore.js';
 import { ApiError, json } from './http.js';
+import { pushReady } from './onesignal.js';
+import { runReminders } from './reminders.js';
 
 // Serveur MarketDay sur Cloudflare. Le site lui-même est servi directement depuis dist.
+let etat = { until: 0 }; // réponse gardée une minute : cette adresse publique ne doit pas épuiser le quota de la base
+
 const routes = {
   // État du serveur, sans rien révéler de confidentiel.
   'GET /api/etat': async (_req, env) => {
-    let base = 'à configurer';
+    if (etat.until > Date.now()) return json(etat.data);
+    const data = { serveur: 'ok', base: 'à configurer', rappels: 'à configurer', notifications: pushReady(env) ? 'ok' : 'à configurer' };
     if (env.FIREBASE_SERVICE_ACCOUNT) {
       try {
-        await query(env, 'markets', { limit: 1 });
-        base = 'ok';
+        const last = await getDoc(env, 'serverPrivate/reminders');
+        data.base = 'ok';
+        data.rappels = !last ? 'en attente du premier passage' : Date.now() - last.lastRun > 20 * 60000 ? 'arrêtés' : last.errors.length ? 'erreur, nouvel essai automatique' : 'ok';
       } catch (e) {
         console.error('État de la base :', e.message);
-        base = 'erreur';
+        data.base = 'erreur';
       }
+      etat = { data, until: Date.now() + 60000 };
     }
-    return json({ serveur: 'ok', base });
+    return json(data);
   },
+
+  // Réglages publics utiles au site.
+  'GET /api/config': async (_req, env) => json({ oneSignalAppId: env.ONESIGNAL_APP_ID || null }),
 
   // Permet au site de vérifier que la connexion Firebase est bien reconnue par le serveur.
   'GET /api/moi': async (req, env) => {
@@ -27,6 +37,13 @@ const routes = {
 };
 
 export default {
+  // Toutes les 5 minutes (voir wrangler.jsonc).
+  async scheduled(_event, env) {
+    if (!env.FIREBASE_SERVICE_ACCOUNT) return console.log('Rappels : clé Firebase à configurer');
+    const { sent, errors } = await runReminders(env);
+    if (sent || errors.length) console.log(`Rappels : ${sent} destinataire(s), ${errors.length} erreur(s)`);
+  },
+
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

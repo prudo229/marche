@@ -1,0 +1,33 @@
+// Envoi des notifications sur le téléphone par OneSignal.
+export const pushReady = (env) => Boolean(env.ONESIGNAL_APP_ID && env.ONESIGNAL_API_KEY);
+
+/** Identifiant stable tiré d'une clé : OneSignal ignore un second envoi portant le même identifiant pendant 30 jours. */
+export async function stableUuid(key) {
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))).slice(0, 16);
+  b[6] = (b[6] & 0x0f) | 0x50;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** Envoie un même message à une liste d'utilisateurs (identifiants Firebase), 20 000 au plus par appel. */
+export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 6 * 3600 }) {
+  for (let i = 0; i < uids.length; i += 20000) {
+    const res = await fetch('https://api.onesignal.com/notifications?c=push', {
+      method: 'POST',
+      headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        app_id: env.ONESIGNAL_APP_ID,
+        target_channel: 'push',
+        include_aliases: { external_id: uids.slice(i, i + 20000) },
+        headings: { en: title, fr: title },
+        contents: { en: body, fr: body },
+        url: env.SITE_URL + path,
+        ttl,
+        idempotency_key: await stableUuid(`${key}#${i}`),
+      }),
+    });
+    // 200 sans identifiant : aucun de ces utilisateurs n'a activé les notifications. Ce n'est pas une panne.
+    if (!res.ok) throw new Error(`OneSignal ${res.status}`);
+  }
+}

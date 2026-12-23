@@ -39,7 +39,7 @@ export function Privacy() {
         <li>Sécurité et prévention de la fraude — intérêt légitime.</li>
       </ul>
       <h2>4. Destinataires</h2>
-      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (hébergement, authentification, envoi d'e-mails), FedaPay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
+      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (base de données, authentification, envoi d'e-mails), Cloudflare (hébergement), OneSignal (notifications sur le téléphone, si vous les activez), FedaPay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
       <h2>5. Durée de conservation</h2>
       <ul>
         <li>Compte : tant qu'il est actif, puis supprimé 2 ans après la dernière connexion.</li>

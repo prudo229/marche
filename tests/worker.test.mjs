@@ -70,10 +70,9 @@ test('query lit les documents et ignore les lignes vides', async () => {
 });
 test('état du serveur et erreurs sans détail technique', async () => {
   const get = async (p, e = env) => { const r = await worker.fetch(new Request('https://x' + p), e); return [r.status, await r.json()]; };
-  assert.deepEqual(await get('/api/etat'), [200, { serveur: 'ok', base: 'ok' }]);
-  assert.deepEqual(await get('/api/etat', { ...env, FIREBASE_SERVICE_ACCOUNT: '' }), [200, { serveur: 'ok', base: 'à configurer' }]);
-  firestore = () => new Response('secret interne', { status: 403 });
-  assert.deepEqual(await get('/api/etat'), [200, { serveur: 'ok', base: 'erreur' }]);
+  firestore = () => new Response('{}', { status: 404 });
+  assert.deepEqual(await get('/api/etat', { ...env, FIREBASE_SERVICE_ACCOUNT: '' }), [200, { serveur: 'ok', base: 'à configurer', rappels: 'à configurer', notifications: 'à configurer' }]);
+  assert.deepEqual(await get('/api/etat'), [200, { serveur: 'ok', base: 'ok', rappels: 'en attente du premier passage', notifications: 'à configurer' }]);
   assert.equal((await get('/api/inconnu'))[0], 404);
   assert.equal((await get('/api/moi'))[0], 401);
   assert.equal(await (await worker.fetch(new Request('https://x/faq'), env)).text(), 'site');

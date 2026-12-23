@@ -76,11 +76,26 @@ export async function createDoc(env, collection, id, fields) {
 }
 
 /** Recherche : where = [[champ, opérateur, valeur], …] ; opérateurs Firestore (EQUAL, ARRAY_CONTAINS, GREATER_THAN…). */
-export async function query(env, collection, { where = [], limit } = {}) {
+export async function query(env, collection, { where = [], limit, select } = {}) {
   const filters = where.map(([fieldPath, op, value]) => ({ fieldFilter: { field: { fieldPath }, op, value: encode(value) } }));
   const { data } = await call(env, ':runQuery', {
     method: 'POST',
-    body: { structuredQuery: { from: [{ collectionId: collection }], where: filters.length ? { compositeFilter: { op: 'AND', filters } } : undefined, limit } },
+    body: { structuredQuery: { from: [{ collectionId: collection }], select: select && { fields: select.map((fieldPath) => ({ fieldPath })) }, where: filters.length ? { compositeFilter: { op: 'AND', filters } } : undefined, limit } },
   });
   return data.filter((r) => r.document).map((r) => toDoc(r.document));
+}
+
+/** Écrit (remplace) un document entier. */
+export async function setDoc(env, path, fields) {
+  await call(env, seg(path), { method: 'PATCH', body: { fields: encodeFields(fields) } });
+}
+
+/** Crée plusieurs documents, 500 par appel. Ceux qui existent déjà sont laissés intacts. */
+export async function createMany(env, docs) {
+  for (let i = 0; i < docs.length; i += 500) {
+    const writes = docs.slice(i, i + 500).map(({ path, fields }) => ({ update: { name: `${root(env)}/${path}`, fields: encodeFields(fields) }, currentDocument: { exists: false } }));
+    const { data } = await call(env, ':batchWrite', { method: 'POST', body: { writes } });
+    const failed = (data.status || []).find((x) => x.code && x.code !== 6 && x.code !== 9); // 6 et 9 : existe déjà
+    if (failed) throw new Error(`Firestore batchWrite ${failed.code}`);
+  }
 }
