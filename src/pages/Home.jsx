@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import MarketCarousel3D from '../components/MarketCarousel3D';
 import MarketCard from '../components/MarketCard';
+import { LoadingCards } from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { beninInstant, nextDate } from '../lib/dates';
@@ -9,7 +10,7 @@ import { FAQ } from '../lib/faq';
 import { asset } from '../lib/asset';
 
 export default function Home() {
-  const { markets, plans } = useData();
+  const { markets, preview, minPrice, loadingMarkets } = useData();
   const { user } = useAuth();
   const [q, setQ] = useState('');
   const navigate = useNavigate();
@@ -23,9 +24,6 @@ export default function Home() {
         .map((x) => x.m),
     [markets]
   );
-  // Prix de la formule mensuelle (la moins chère des formules d'un mois), jamais une moyenne.
-  const monthly = plans.filter((p) => p.days <= 31).map((p) => p.price);
-  const minPrice = monthly.length ? Math.min(...monthly) : 200;
 
   return (
     <>
@@ -52,7 +50,7 @@ export default function Home() {
               <Link to="/calendrier" className="btn btn-lg">Voir le calendrier</Link>
             </div>
           </div>
-          <MarketCarousel3D markets={markets} />
+          <MarketCarousel3D markets={preview} />
         </div>
       </section>
 
@@ -74,6 +72,7 @@ export default function Home() {
             <span className="spacer" />
             <Link to="/marches" className="btn btn-sm">Tous les marchés →</Link>
           </div>
+          {loadingMarkets && <LoadingCards />}
           <div className="grid grid-3">
             {upcoming.map((m) => <MarketCard key={m.id} market={m} />)}
           </div>
@@ -91,7 +90,7 @@ export default function Home() {
               <div className="step"><strong>Votre bloc-notes d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
             </div>
           </div>
-          <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" />
+          <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" decoding="async" />
         </div>
       </section>
 
@@ -113,7 +112,7 @@ export default function Home() {
           {FAQ.slice(0, 5).map(([q, a]) => (
             <details className="faq" key={q}><summary>{q}</summary><p>{a}</p></details>
           ))}
-          <p style={{ marginTop: '1.5rem' }}><Link to="/faq">Voir les 10 questions →</Link></p>
+          <p style={{ marginTop: '1.5rem' }}><Link to="/faq">Voir les {FAQ.length} questions →</Link></p>
         </div>
       </section>
     </>

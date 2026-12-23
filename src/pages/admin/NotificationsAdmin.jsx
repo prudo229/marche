@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
-import { useAuth } from '../../context/AuthContext';
+import { db, doc, getDoc, setDoc } from '../../db';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../lib/seed';
 import { ALERT_CHOICES, ALERT_TAGS, alertMessage, defaultMessage } from '../../lib/alerts';
 import { authError } from '../../lib/authErrors';
 
 export default function NotificationsAdmin() {
-  const { user } = useAuth();
   const [s, setS] = useState(null);
   const [msg, setMsg] = useState(null);
 
   useEffect(() => {
-    getDoc(doc(db, 'settings', 'notifications')).then((d) => setS(d.exists() ? { ...DEFAULT_NOTIFICATION_SETTINGS, ...d.data() } : DEFAULT_NOTIFICATION_SETTINGS));
+    getDoc(doc(db, 'settings', 'notifications')).then((d) => setS(d.exists() ? { ...DEFAULT_NOTIFICATION_SETTINGS, ...d.data() } : DEFAULT_NOTIFICATION_SETTINGS)).catch((e) => { setS(DEFAULT_NOTIFICATION_SETTINGS); setMsg({ t: 'error', m: `Réglages non lus : ${authError(e)} Rechargez avant de modifier.` }); });
   }, []);
   if (!s) return <p className="muted">Chargement…</p>;
 

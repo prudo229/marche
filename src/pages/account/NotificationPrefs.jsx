@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, doc, getDoc, updateDoc } from '../../db';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { DEFAULT_PREFS } from '../../lib/contact';
@@ -13,7 +12,7 @@ export default function NotificationPrefs() {
   const { markets } = useData();
   const [p, setP] = useState(DEFAULT_PREFS);
   const [alerts, setAlerts] = useState(DEFAULT_MARKET_ALERTS);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(null);
   useEffect(() => { if (profile?.notificationPrefs) setP({ ...DEFAULT_PREFS, ...profile.notificationPrefs }); }, [profile]);
   useEffect(() => {
     getDoc(doc(db, 'settings', 'notifications')).then((d) => d.exists() && d.data().marketAlerts && setAlerts(d.data().marketAlerts)).catch(() => {});
@@ -32,16 +31,16 @@ export default function NotificationPrefs() {
         ...(keys ? { 'notificationPrefs.alerts': keys } : {}),
       });
     } catch {
-      return setMsg("L'enregistrement a échoué. Réessayez.");
+      return setMsg({ t: 'error', m: "L'enregistrement a échoué. Réessayez." });
     }
-    setMsg('Préférences enregistrées.');
-    setTimeout(() => setMsg(''), 2500);
+    setMsg({ t: 'ok', m: 'Préférences enregistrées.' });
+    setTimeout(() => setMsg(null), 2500);
   };
   const followed = markets.filter((m) => profile?.followedMarkets?.includes(m.id));
 
   return (
     <div className="stack" style={{ maxWidth: 640 }}>
-      {msg && <div className="alert alert-ok">{msg}</div>}
+      {msg && <div className={`alert alert-${msg.t}`} role="status">{msg.m}</div>}
       {!subscription.active && <div className="alert alert-warn small">Les alertes de marché sont réservées aux abonnés. <Link to="/compte/abonnement">S'abonner</Link></div>}
 
       <PushSwitch />

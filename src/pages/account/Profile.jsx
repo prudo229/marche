@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { updateProfile } from 'firebase/auth';
-import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, doc, updateDoc } from '../../db';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTime } from '../../lib/dates';
 

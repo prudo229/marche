@@ -6,6 +6,12 @@ export default function Modal({ title, onClose, children, keepOpen = false }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  // La page derrière la fenêtre ne défile plus.
+  useEffect(() => {
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = before; };
+  }, []);
   return (
     <div className="modal-back" onClick={(e) => !keepOpen && e.target === e.currentTarget && onClose?.()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>

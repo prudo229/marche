@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes, Navigate } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Profile from './account/Profile';
 import Security from './account/Security';
@@ -23,6 +24,13 @@ const TABS = [
 
 export default function Account() {
   const { user, profile, subscription } = useAuth();
+  // Sur téléphone, l'onglet ouvert reste visible dans la barre qui défile.
+  const tabs = useRef(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const on = tabs.current?.querySelector('.on');
+    if (on) tabs.current.scrollLeft = on.offsetLeft - (tabs.current.clientWidth - on.offsetWidth) / 2;
+  }, [pathname]);
   const soon = subscription.paidActive && subscription.expiresAtMs - Date.now() < 3 * 86400000;
   return (
     <div className="container" style={{ paddingBottom: '4rem' }}>
@@ -35,7 +43,7 @@ export default function Account() {
         </div>
         {soon && <div className="alert alert-warn" style={{ marginTop: '1rem' }}>Votre abonnement expire bientôt. <NavLink to="/compte/abonnement">Renouveler maintenant</NavLink></div>}
       </div>
-      <nav className="tabs">
+      <nav className="tabs tabs-slide" ref={tabs}>
         {TABS.map(([path, label]) => <NavLink key={path} to={`/compte/${path}`} className={({ isActive }) => (isActive ? 'on' : '')}>{label}</NavLink>)}
       </nav>
       <Routes>

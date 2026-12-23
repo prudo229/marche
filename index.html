@@ -44,7 +44,7 @@
           if (busy) return;
           busy = true;
           var root = document.getElementById('root'), last = n >= waits.length;
-          if (root && !root.innerHTML) {
+          if (root && (!root.innerHTML || document.getElementById('coque'))) {
             root.innerHTML = '<div style="font-family:sans-serif;text-align:center;padding:30vh 1rem 0;color:#1f1a14"><p>MarketDay se met à jour, un instant…</p>' + (last ? '<button onclick="sessionStorage.clear();location.reload()" style="padding:.8rem 1.4rem;border:0;border-radius:999px;background:#0e7a4b;color:#fff;font-weight:bold">Recharger</button>' : '') + '</div>';
           }
           if (last) return;
@@ -55,11 +55,31 @@
           var t = e.target, url = t && (t.src || t.href);
           if (url && (t.type === 'module' || t.rel === 'stylesheet' || t.rel === 'modulepreload') && url.indexOf(location.origin) === 0) again();
         }, true);
-        window.addEventListener('vite:preloadError', function (e) { e.preventDefault(); again(); });
+        window.addEventListener('vite:preloadError', function (e) {
+          if (window.mdPrefetch) return; // simple téléchargement d'avance
+          e.preventDefault();
+          again();
+        });
         setTimeout(function () { if (!busy) try { sessionStorage.removeItem(KEY); } catch (e) {} }, 60000);
       })();
     </script>
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+    <script>
+      // Couleurs choisies par l'utilisateur, avant le premier affichage : pas d'éclair blanc en thème sombre.
+      try {
+        var th = localStorage.getItem('jdm-theme');
+        document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+      } catch (e) {}
+    </script>
+    <style>
+      #coque { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1rem; background: #fbf6ec; color: #1f1a14; font: 800 1.5rem system-ui, sans-serif; }
+      [data-theme='sombre'] #coque { background: #12100d; color: #f4ede1; }
+      [data-theme='wax'] #coque { background: #fff4e2; }
+      #coque i { width: 120px; height: 5px; border-radius: 9px; overflow: hidden; background: #0e7a4b33; }
+      #coque i::after { content: ''; display: block; width: 45%; height: 100%; border-radius: 9px; background: #0e7a4b; animation: coque 1.1s ease-in-out infinite; }
+      @keyframes coque { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
+    </style>
     <script>
       // Anciennes adresses (Vercel, GitHub Pages, Firebase) : sans serveur, donc sans notifications ni paiements.
       // Elles renvoient vers le site officiel, sur la même page.
@@ -74,7 +94,7 @@
   </head>
   <body>
     <noscript>MarketDay a besoin de JavaScript pour afficher les jours de marché. Activez-le dans votre navigateur.</noscript>
-    <div id="root"></div>
+    <div id="root"><div id="coque"><img src="%BASE_URL%logo-mark.svg" width="72" height="72" alt="" /><span>MarketDay</span><i></i></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

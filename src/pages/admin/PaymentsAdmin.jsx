@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { db } from '../../firebase';
-import { formatDateTime, toMillis } from '../../lib/dates';
+import { db, collection, getDocs, limit, orderBy, query, where } from '../../db';
+import PayStatus, { payLabel } from '../../components/PayStatus';
+import { downloadCsv } from '../../lib/csv';
+import { formatDateTime } from '../../lib/dates';
 
 export default function PaymentsAdmin() {
   const [status, setStatus] = useState('');
@@ -12,14 +13,9 @@ export default function PaymentsAdmin() {
     getDocs(q).then((s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => setItems([]));
   }, [status]);
 
-  const csv = () => {
-    const rows = [['date', 'client', 'email', 'formule', 'montant_fcfa', 'statut', 'transaction_bathos']].concat(
-      items.map((p) => [new Date(toMillis(p.createdAt)).toISOString(), p.customerName, p.email, p.planName, p.amount, p.status, p.transactionId])
-    );
-    const blob = new Blob([rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'transactions.csv' });
-    a.click();
-  };
+  const csv = () => downloadCsv('transactions.csv', [['date', 'client', 'email', 'formule', 'montant_fcfa', 'statut', 'transaction_bathos']].concat(
+    items.map((p) => [formatDateTime(p.createdAt), p.customerName, p.email, p.planName, Number(p.amount), payLabel(p.status), p.transactionId || p.id])
+  ));
   const total = (items || []).filter((p) => p.status === 'approved').reduce((s, p) => s + Number(p.amount || 0), 0);
 
   return (
@@ -34,9 +30,9 @@ export default function PaymentsAdmin() {
       </div>
       <div className="card table-wrap">
         {!items ? <p className="muted">Chargement…</p> : items.length === 0 ? <p className="muted">Aucune transaction.</p> : (
-          <table>
+          <table className="cards">
             <thead><tr><th>Date</th><th>Client</th><th>Formule</th><th>Montant</th><th>Statut</th><th>Réf. BATHOS Pay</th></tr></thead>
-            <tbody>{items.map((p) => <tr key={p.id}><td>{formatDateTime(p.createdAt)}</td><td>{p.customerName}<div className="muted small">{p.email}</div></td><td>{p.planName}</td><td>{Number(p.amount).toLocaleString('fr-FR')}</td><td>{p.status}</td><td className="small">{p.transactionId || p.id}</td></tr>)}</tbody>
+            <tbody>{items.map((p) => <tr key={p.id}><td data-l="Date">{formatDateTime(p.createdAt)}</td><td data-l="Client"><div>{p.customerName}<div className="muted small">{p.email}</div></div></td><td data-l="Formule">{p.planName}</td><td data-l="Montant">{Number(p.amount).toLocaleString('fr-FR')} FCFA</td><td data-l="Statut"><PayStatus status={p.status} /></td><td data-l="Référence" className="small">{p.transactionId || p.id}</td></tr>)}</tbody>
           </table>
         )}
       </div>

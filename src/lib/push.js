@@ -1,5 +1,4 @@
-import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { updateUser } from './store';
 
 // Notifications sur le téléphone (OneSignal), même application fermée.
 // Le script OneSignal n'est chargé que si l'utilisateur active les notifications.
@@ -64,7 +63,7 @@ export const enabledHere = () => pushPermission() === 'granted' && !!localStorag
 
 /** Le serveur n'envoie pas en plus un e-mail à ceux qui reçoivent déjà les notifications. */
 async function tellServer(uid, phone) {
-  await updateDoc(doc(db, 'users', uid), { 'notificationPrefs.phone': phone }).then(() => { if (phone) localStorage.setItem(FLAG, uid); }).catch(() => {});
+  await updateUser(uid, { 'notificationPrefs.phone': phone }).then(() => { if (phone) localStorage.setItem(FLAG, uid); }).catch(() => {});
 }
 
 /** Les notifications sont-elles actives sur ce téléphone ? */

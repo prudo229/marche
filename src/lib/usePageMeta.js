@@ -15,9 +15,10 @@ function setMeta(attr, key, value) {
 
 // Met à jour le titre, la description, l'URL canonique et les balises de partage.
 export function usePageMeta(override) {
-  const { pathname } = useLocation();
+  const { pathname: raw } = useLocation();
+  const pathname = raw.replace(/(.)\/$/, '$1');
   const skip = override === null; // la page gère elle-même ses balises
-  const meta = override || PAGES[pathname] || { title: APP, description: DEFAULT_DESC, noindex: true };
+  const meta = override || PAGES[pathname] || PAGES[`/${pathname.split('/')[1]}`] || { title: APP, description: DEFAULT_DESC, noindex: true };
   useEffect(() => {
     if (skip) return;
     document.title = meta.title;

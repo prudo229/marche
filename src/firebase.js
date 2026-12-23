@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Configuration web Firebase (ces valeurs sont publiques par nature :
@@ -22,14 +21,13 @@ const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 if (RECAPTCHA_SITE_KEY) {
   initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
 }
-export const auth = getAuth(app);
+// Connexion par e-mail seulement : on évite de charger les outils des fenêtres Google, Facebook, etc.
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 auth.languageCode = 'fr';
-export const db = getFirestore(app);
 
 // Tests locaux avec les émulateurs Firebase (jamais actif sur le site publié).
 if (import.meta.env.VITE_EMULATORS) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
 
 // Administrateur principal, créé au lancement du projet dans Firebase.

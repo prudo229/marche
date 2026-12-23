@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MarketCard from '../components/MarketCard';
 import MarketMap from '../components/LazyMap';
+import { LoadingCards } from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { searchMarkets } from '../lib/search';
 
@@ -53,10 +54,10 @@ export default function Markets() {
         )}
       </div>
 
-      {loadingMarkets && <p className="muted">Chargement…</p>}
+      {loadingMarkets && <LoadingCards n={6} />}
       {!loadingMarkets && results.length === 0 && (
         <div className="card center" style={{ margin: '2rem 0' }}>
-          <p>Aucun marché ne correspond à « {q} ».</p>
+          <p>Aucun marché ne correspond{q ? ` à « ${q} »` : ''}.</p>
           <button className="btn btn-sm" onClick={() => { setQ(''); setDept(''); }}>Tout afficher</button>
         </div>
       )}
@@ -67,12 +68,12 @@ export default function Markets() {
           <p className="hint">Les positions marquées « approximative » correspondent au centre de la localité.</p>
         </div>
       ) : (
-        groups.map(([d, list]) => (
-          <section key={d} style={{ marginBottom: '2.5rem' }}>
+        <div className="market-groups">{groups.map(([d, list]) => (
+          <section key={d} style={{ '--n2': Math.min(list.length, 2), '--n3': Math.min(list.length, 3) }}>
             <h2 style={{ fontSize: '1.5rem' }}>{d} <span className="muted small">· {list.length} marché{list.length > 1 ? 's' : ''}</span></h2>
-            <div className="grid grid-3">{list.map((m) => <MarketCard key={m.id} market={m} />)}</div>
+            <div className="group-cards">{list.map((m) => <MarketCard key={m.id} market={m} />)}</div>
           </section>
-        ))
+        ))}</div>
       )}
     </div>
   );

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc, writeBatch } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
-import { db } from '../../firebase';
+import { db, collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc, writeBatch } from '../../db';
 import { formatDateTime } from '../../lib/dates';
 
 const CLOSED = ['corrigé', 'rejeté'];

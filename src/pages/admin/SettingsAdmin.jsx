@@ -1,44 +1,47 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
-import { useAuth } from '../../context/AuthContext';
+import { db, doc, getDoc, setDoc } from '../../db';
+import { authError } from '../../lib/authErrors';
 import { DEFAULT_GENERAL_SETTINGS, DEFAULT_PLANS } from '../../lib/seed';
 
 export default function SettingsAdmin() {
-  const { user } = useAuth();
   const [plans, setPlans] = useState(null);
   const [gen, setGen] = useState(DEFAULT_GENERAL_SETTINGS);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(null);
   useEffect(() => {
-    getDoc(doc(db, 'settings', 'plans')).then((d) => setPlans(d.exists() ? d.data().plans : DEFAULT_PLANS));
-    getDoc(doc(db, 'settings', 'general')).then((d) => d.exists() && setGen({ ...DEFAULT_GENERAL_SETTINGS, ...d.data() }));
+    getDoc(doc(db, 'settings', 'plans')).then((d) => setPlans(d.exists() ? d.data().plans : DEFAULT_PLANS)).catch((e) => { setPlans(DEFAULT_PLANS); setMsg({ t: 'error', m: `Réglages non lus : ${authError(e)} Rechargez avant de modifier.` }); });
+    getDoc(doc(db, 'settings', 'general')).then((d) => d.exists() && setGen({ ...DEFAULT_GENERAL_SETTINGS, ...d.data() })).catch(() => {});
   }, []);
   if (!plans) return <p className="muted">Chargement…</p>;
   const upd = (i, k, v) => setPlans(plans.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
 
   const save = async () => {
     const clean = plans.map((p) => ({ ...p, id: p.id.trim(), price: Math.max(100, Math.round(Number(p.price))), days: Math.max(1, Math.round(Number(p.days))) }));
-    await setDoc(doc(db, 'settings', 'plans'), { plans: clean });
-    await setDoc(doc(db, 'settings', 'general'), { ...gen, graceHours: Math.max(0, Number(gen.graceHours) || 0) });
-    setMsg('Paramètres enregistrés.');
+    if (new Set(clean.map((p) => p.id)).size !== clean.length || clean.some((p) => !p.id || !p.name.trim() || !Number.isFinite(p.price) || !Number.isFinite(p.days))) return setMsg({ t: 'error', m: 'Chaque formule doit avoir un identifiant différent, un nom, un prix et une durée.' });
+    try {
+      await setDoc(doc(db, 'settings', 'plans'), { plans: clean });
+      await setDoc(doc(db, 'settings', 'general'), { ...gen, graceHours: Math.max(0, Number(gen.graceHours) || 0) });
+      setMsg({ t: 'ok', m: 'Paramètres enregistrés.' });
+    } catch (e) {
+      setMsg({ t: 'error', m: `L'enregistrement a échoué : ${authError(e)}` });
+    }
   };
 
   return (
     <div className="stack" style={{ maxWidth: 820 }}>
-      {msg && <div className="alert alert-ok">{msg}</div>}
+      {msg && <div className={`alert alert-${msg.t}`} role="status">{msg.m}</div>}
       <div className="card table-wrap">
         <h3>Formules d'abonnement</h3>
         <p className="hint">Le prix est relu par le serveur au moment du paiement : modifier ici suffit. Vérifiez le montant minimum accepté par BATHOS Pay.</p>
-        <table>
+        <table className="cards cards-form">
           <thead><tr><th>Identifiant</th><th>Nom</th><th>Prix (FCFA)</th><th>Durée (jours)</th><th>Mise en avant</th><th /></tr></thead>
           <tbody>
             {plans.map((p, i) => (
               <tr key={i}>
-                <td><input className="input" value={p.id} onChange={(e) => upd(i, 'id', e.target.value)} /></td>
-                <td><input className="input" value={p.name} onChange={(e) => upd(i, 'name', e.target.value)} /></td>
-                <td><input className="input" type="number" min="100" value={p.price} onChange={(e) => upd(i, 'price', e.target.value)} /></td>
-                <td><input className="input" type="number" min="1" value={p.days} onChange={(e) => upd(i, 'days', e.target.value)} /></td>
-                <td><input type="checkbox" checked={!!p.highlight} onChange={(e) => upd(i, 'highlight', e.target.checked)} /></td>
+                <td data-l="Identifiant"><input className="input" value={p.id} onChange={(e) => upd(i, 'id', e.target.value)} /></td>
+                <td data-l="Nom"><input className="input" value={p.name} onChange={(e) => upd(i, 'name', e.target.value)} /></td>
+                <td data-l="Prix (FCFA)"><input className="input" type="number" min="100" value={p.price} onChange={(e) => upd(i, 'price', e.target.value)} /></td>
+                <td data-l="Durée (jours)"><input className="input" type="number" min="1" value={p.days} onChange={(e) => upd(i, 'days', e.target.value)} /></td>
+                <td data-l="Mise en avant"><input type="checkbox" checked={!!p.highlight} onChange={(e) => upd(i, 'highlight', e.target.checked)} /></td>
                 <td><button className="btn btn-ghost btn-sm" onClick={() => setPlans(plans.filter((_, j) => j !== i))} aria-label="Retirer">✕</button></td>
               </tr>
             ))}

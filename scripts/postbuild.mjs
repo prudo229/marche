@@ -25,7 +25,7 @@ function render(path, { title, description, noindex }) {
 }
 
 function write(path, html) {
-  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, `${path}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
@@ -33,7 +33,9 @@ function write(path, html) {
 const pages = { ...PAGES };
 for (const m of SEED_MARKETS) pages[`/marches/${m.id}`] = marketMeta(m);
 // Pages privées : générées pour éviter un statut 404, mais non indexées.
-for (const p of ['/compte', '/admin', '/paiement/retour']) pages[p] = { title: 'MarketDay', description: '', noindex: true };
+delete pages['/paiement'];
+const PRIVATE = { compte: ['marches', 'liste', 'abonnement', 'paiements', 'notifications', 'profil', 'securite'], admin: ['tableau-de-bord', 'marches', 'abonnes', 'paiements', 'messages', 'signalements', 'notifications', 'parametres', 'administrateurs'], paiement: ['retour'] };
+for (const [dir, tabs] of Object.entries(PRIVATE)) for (const t of tabs) pages[`/${dir}/${t}`] = PAGES[`/${dir}`];
 
 for (const [path, meta] of Object.entries(pages)) write(path, render(path, meta));
 writeFileSync(join(DIST, '404.html'), render('/404', { title: 'Page introuvable | MarketDay', description: "Cette page n'existe pas.", noindex: true }));

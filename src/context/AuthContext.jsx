@@ -1,12 +1,20 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
-import { auth, db, SUPER_ADMIN_UID } from '../firebase';
+import { auth, SUPER_ADMIN_UID } from '../firebase';
+import { store } from '../lib/store';
 import { toMillis } from '../lib/dates';
 import { TRIAL_MS } from '../lib/trial';
 import { detachPush } from '../lib/push';
 
 const AuthCtx = createContext(null);
+
+const KEY = 'md-session';
+const plain = (v) => (v?.toMillis ? v.toMillis() : Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v);
+const remember = (uid, isAdmin, profile) => { try { localStorage.setItem(KEY, JSON.stringify({ uid, isAdmin, profile: plain(profile) })); } catch { /* stockage plein ou bloqué */ } };
+const forget = () => { try { localStorage.removeItem(KEY); } catch { /* stockage bloqué */ } };
+function remembered(uid) {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.uid === uid ? s : null; } catch { return null; }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -16,43 +24,60 @@ export function AuthProvider({ children }) {
   const [profileMissing, setProfileMissing] = useState(false); // vrai seulement si le serveur confirme l'absence de profil
 
   useEffect(() => {
-    let unsubProfile = () => {};
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      unsubProfile();
+    let stop = () => {};
+    const unsub = onAuthStateChanged(auth, (u) => {
+      stop();
+      let alive = true, stopProfile = () => {};
+      stop = () => { alive = false; stopProfile(); };
       setUser(u);
-      setProfile(null);
       setProfileMissing(false);
       if (!u) {
+        forget();
+        setProfile(null);
         setIsAdmin(false);
         setLoading(false);
         return;
       }
-      // Rôle admin : administrateur principal, ou document admins/{uid}.
-      setLoading(true);
-      let admin = u.uid === SUPER_ADMIN_UID;
-      let roleKnown = true;
-      if (!admin) {
-        try {
-          admin = (await getDoc(doc(db, 'admins', u.uid))).exists();
-        } catch {
-          roleKnown = false;
+      // Rôle et profil sont lus en même temps. En attendant la réponse, on affiche ceux de la dernière visite :
+      // ils ne donnent aucun droit, les règles de la base vérifient tout de leur côté.
+      const saved = remembered(u.uid);
+      const main = u.uid === SUPER_ADMIN_UID;
+      setProfile(saved?.profile || null);
+      setIsAdmin(main || !!saved?.isAdmin);
+      setLoading(!saved);
+      const role = { done: main, known: main, admin: main };
+      const prof = { done: false, data: null, missing: false };
+      const settle = () => {
+        if (!alive || !role.done || !prof.done) return; // déconnecté, ou réponse incomplète
+        setProfileMissing(prof.missing && role.known);
+        setLoading(false);
+        if (role.known && (role.admin || prof.data)) remember(u.uid, role.admin, prof.data);
+      };
+      store().then(({ db, doc, getDoc, onSnapshot }) => {
+        if (!alive) return;
+        if (!main) {
+          // Rôle admin : administrateur principal, ou document admins/{uid}.
+          getDoc(doc(db, 'admins', u.uid))
+            .then((d) => { role.known = true; role.admin = d.exists(); if (alive) setIsAdmin(role.admin); })
+            .catch(() => {})
+            .finally(() => { role.done = true; settle(); });
         }
-      }
-      if (auth.currentUser?.uid !== u.uid) return; // déconnecté entre-temps
-      setIsAdmin(admin);
-      unsubProfile = onSnapshot(
-        doc(db, 'users', u.uid),
-        (snap) => {
-          setProfile(snap.exists() ? { id: snap.id, ...snap.data() } : null);
-          setProfileMissing(!snap.exists() && !snap.metadata.fromCache && roleKnown);
-          setLoading(false);
-        },
-        () => setLoading(false)
-      );
+        stopProfile = onSnapshot(
+          doc(db, 'users', u.uid),
+          (snap) => {
+            prof.data = snap.exists() ? { id: snap.id, ...snap.data() } : null;
+            prof.missing = !snap.exists() && !snap.metadata.fromCache;
+            prof.done = true;
+            if (prof.data || prof.missing) setProfile(prof.data);
+            settle();
+          },
+          () => { prof.done = true; settle(); }
+        );
+      }).catch(() => { if (alive) setLoading(false); });
     });
     return () => {
       unsub();
-      unsubProfile();
+      stop();
     };
   }, []);
 

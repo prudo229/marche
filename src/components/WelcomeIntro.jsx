@@ -8,7 +8,7 @@ export default function WelcomeIntro() {
   useEffect(() => {
     if (!show) return;
     localStorage.setItem('jdm-intro-seen', '1');
-    const t = setTimeout(() => setShow(false), 4100);
+    const t = setTimeout(() => setShow(false), 2300);
     return () => clearTimeout(t);
   }, [show]);
   if (!show) return null;

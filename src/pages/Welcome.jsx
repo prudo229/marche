@@ -11,17 +11,15 @@ const PROBLEMS = [
 ];
 const SOLUTIONS = [
   ['Un calendrier unique', 'Les prochains jours de chaque marché, avec un compte à rebours.'],
-  ['Une alerte avant l\'ouverture', 'Suivez vos marchés : vous êtes prévenu automatiquement, par e-mail et sur votre téléphone.'],
+  ['Une alerte avant l\'ouverture', 'Suivez vos marchés : vous êtes prévenu automatiquement sur votre téléphone, ou par e-mail la veille.'],
   ['Une recherche par ville', 'Trouvez un marché, sa localité et sa position sur la carte.'],
   ['Un bloc-notes d\'achats', 'Produits, quantités et budget, toujours avec vous sur place.'],
 ];
 
 // Première page d'un visiteur : le problème, la solution et l'offre, avant toute création de compte.
 export default function Welcome() {
-  const { markets, plans } = useData();
+  const { preview, minPrice: price } = useData();
   const { state } = useLocation();
-  const monthly = plans.filter((p) => p.days <= 31).map((p) => p.price);
-  const price = monthly.length ? Math.min(...monthly) : 200;
   const cta = (label = 'Créer mon compte') => <Link to="/inscription" state={state} className="btn btn-primary btn-lg">{label}</Link>;
   return (
     <>
@@ -37,7 +35,7 @@ export default function Welcome() {
               <Link to="/connexion" state={state} className="btn btn-lg">J'ai déjà un compte</Link>
             </div>
           </div>
-          <MarketCarousel3D markets={markets} to="/inscription" />
+          <MarketCarousel3D markets={preview} to="/inscription" />
         </div>
       </section>
 

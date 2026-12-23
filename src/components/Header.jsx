@@ -15,16 +15,16 @@ export default function Header() {
 
   return (
     <header className="header">
-      <div className="container header-inner">
+      <div className="container container-wide header-inner">
         <Logo />
         <span className="spacer" />
         <nav className={`nav ${open ? 'open' : ''}`} onClick={close}>
           {user && (
             <>
-              <NavLink to="/" end>Accueil</NavLink>
+              <NavLink to="/" end className={({ isActive }) => `only-menu ${isActive ? 'active' : ''}`}>Accueil</NavLink>
               <NavLink to="/marches">Marchés</NavLink>
               <NavLink to="/calendrier">Calendrier</NavLink>
-              {!isAdmin && <NavLink to="/bloc-notes">📝 Bloc-notes</NavLink>}
+              {!isAdmin && <NavLink to="/bloc-notes">Bloc-notes</NavLink>}
               <NavLink to="/tarifs">Tarifs</NavLink>
               <NavLink to="/faq">FAQ</NavLink>
             </>
@@ -46,7 +46,7 @@ export default function Header() {
         </nav>
         <InstallButton className="btn btn-accent btn-sm install-pill" label={<><span className="ico" aria-hidden="true">📲 </span>Installer</>} />
         {user && <NotificationBell />}
-        <button className="btn btn-sm menu-btn" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }} aria-expanded={open} aria-label="Menu">☰</button>
+        <button className="btn btn-sm menu-btn" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }} aria-expanded={open} aria-label="Menu">{open ? '✕' : '☰'}</button>
       </div>
     </header>
   );

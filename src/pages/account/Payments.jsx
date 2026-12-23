@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, collection, onSnapshot, orderBy, query, where } from '../../db';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../../components/Modal';
 import { formatDateTime } from '../../lib/dates';
 import { asset } from '../../lib/asset';
-
-const STATUS = { approved: ['badge-ok', 'Payé'], pending: ['badge-warn', 'En attente'], declined: ['badge-danger', 'Refusé'], canceled: ['badge-danger', 'Annulé'], refunded: ['', 'Remboursé'], anomalie: ['badge-danger', 'À vérifier'] };
+import PayStatus from '../../components/PayStatus';
 
 export function Receipt({ p }) {
   return (
@@ -40,21 +38,18 @@ export default function Payments() {
   if (!items.length) return <p className="muted">Aucun paiement pour le moment.</p>;
   return (
     <div className="card table-wrap">
-      <table>
+      <table className="cards">
         <thead><tr><th>Date</th><th>Formule</th><th>Montant</th><th>Statut</th><th /></tr></thead>
         <tbody>
-          {items.map((p) => {
-            const [cls, label] = STATUS[p.status] || ['', p.status];
-            return (
-              <tr key={p.id}>
-                <td>{formatDateTime(p.createdAt)}</td>
-                <td>{p.planName}</td>
-                <td>{Number(p.amount).toLocaleString('fr-FR')} FCFA</td>
-                <td><span className={`badge ${cls}`}>{label}</span></td>
-                <td>{p.status === 'approved' && <button className="btn btn-sm" onClick={() => setReceipt(p)}>Reçu</button>}</td>
-              </tr>
-            );
-          })}
+          {items.map((p) => (
+            <tr key={p.id}>
+              <td data-l="Date">{formatDateTime(p.createdAt)}</td>
+              <td data-l="Formule">{p.planName}</td>
+              <td data-l="Montant">{Number(p.amount).toLocaleString('fr-FR')} FCFA</td>
+              <td data-l="Statut"><PayStatus status={p.status} /></td>
+              <td>{p.status === 'approved' && <button className="btn btn-sm" onClick={() => setReceipt(p)}>Voir le reçu</button>}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       {receipt && <Modal title="Reçu de paiement" onClose={() => setReceipt(null)}><Receipt p={receipt} /></Modal>}

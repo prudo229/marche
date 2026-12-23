@@ -1,38 +1,44 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { doc, updateDoc } from 'firebase/firestore';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WelcomeIntro from './components/WelcomeIntro';
 import OnboardingModal from './components/OnboardingModal';
 import PushPrompt from './components/PushPrompt';
+import ErrorBoundary from './components/ErrorBoundary';
+import Loading from './components/Loading';
 import RequireAuth from './components/RequireAuth';
 import Home from './pages/Home';
 import Markets from './pages/Markets';
-import MarketDetail from './pages/MarketDetail';
 import Calendar from './pages/Calendar';
 import Pricing from './pages/Pricing';
 import Faq from './pages/Faq';
 import ForgotPassword from './pages/ForgotPassword';
-import NewPassword from './pages/NewPassword';
-import PaymentReturn from './pages/PaymentReturn';
-import Install from './pages/Install';
 import AuthLanding from './pages/AuthLanding';
 import Welcome from './pages/Welcome';
 import VerifyEmail from './pages/VerifyEmail';
-import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
-import { Privacy, Terms } from './pages/Legal';
 import TrialBanner from './components/TrialBanner';
 import { usePageMeta } from './lib/usePageMeta';
 
-const Account = lazy(() => import('./pages/Account'));
-const Admin = lazy(() => import('./pages/Admin'));
-const Notepad = lazy(() => import('./pages/Notepad'));
+const loadAccount = () => import('./pages/Account');
+const loadAdmin = () => import('./pages/Admin');
+const loadNotepad = () => import('./pages/Notepad');
+const loadMarket = () => import('./pages/MarketDetail');
+const Account = lazy(loadAccount);
+const Admin = lazy(loadAdmin);
+const Notepad = lazy(loadNotepad);
+const MarketDetail = lazy(loadMarket);
+const Contact = lazy(() => import('./pages/Contact'));
+const Install = lazy(() => import('./pages/Install'));
+const NewPassword = lazy(() => import('./pages/NewPassword'));
+const PaymentReturn = lazy(() => import('./pages/PaymentReturn'));
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
 import NotepadFab from './components/NotepadFab';
 import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
-import { db } from './firebase';
+import { updateUser } from './lib/store';
 import { refreshPush } from './lib/push';
 
 
@@ -46,13 +52,31 @@ export default function App() {
   const home = state?.from || '/';
   const { general } = useData();
 
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // Nouvelle page : on remonte en haut. Pas en changeant d'onglet dans Mon espace ou l'administration,
+  // ni avec le bouton « retour », où le navigateur retrouve sa place.
+  const nav = useNavigationType();
+  const last = useRef(pathname);
+  useEffect(() => {
+    const section = (p) => /^\/(compte|admin)\//.exec(p)?.[1];
+    const same = section(pathname) && section(pathname) === section(last.current);
+    last.current = pathname;
+    if (nav !== 'POP' && !same) window.scrollTo(0, 0);
+  }, [pathname, nav]);
   usePageMeta(pathname.startsWith('/marches/') ? null : undefined);
   // Garde l'e-mail du profil aligné après un changement d'adresse confirmé.
   useEffect(() => {
-    if (user && profile && user.email && profile.email !== user.email) updateDoc(doc(db, 'users', user.uid), { email: user.email }).catch(() => {});
+    if (user && profile && user.email && profile.email !== user.email) updateUser(user.uid, { email: user.email }).catch(() => {});
   }, [user, profile]);
   const uid = user?.uid;
+  // Une fois la page affichée, on télécharge d'avance les écrans du compte : ils s'ouvrent ensuite aussitôt.
+  useEffect(() => {
+    if (!uid || loading || navigator.connection?.saveData) return undefined;
+    const t = setTimeout(() => {
+      window.mdPrefetch = true; // un échec ici est sans importance (voir index.html)
+      Promise.allSettled(isAdmin ? [loadAdmin()] : [loadMarket(), loadAccount(), loadNotepad()]).finally(() => { window.mdPrefetch = false; });
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [uid, loading, isAdmin]);
   useEffect(() => { if (uid) refreshPush(uid).catch(() => {}); }, [uid]);
 
   return (
@@ -63,13 +87,14 @@ export default function App() {
       <TrialBanner />
       <main style={{ minHeight: '70vh' }}>
         {loading ? (
-          <div className="container section center muted">Chargement…</div>
+          <Loading cards={3} />
         ) : !user && !PUBLIC.includes(pathname) ? (
           pathname === '/' ? <Welcome /> : <Navigate to="/" replace state={{ from: pathname }} />
         ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/contact', '/nouveau-mot-de-passe'].includes(pathname) ? (
           <VerifyEmail key={user.uid} user={user} />
         ) : (
-        <Suspense fallback={<div className="container section center muted">Chargement…</div>}>
+        <ErrorBoundary page={pathname}>
+        <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/marches" element={<Markets />} />
@@ -92,6 +117,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+        </ErrorBoundary>
         )}
       </main>
       <OnboardingModal />

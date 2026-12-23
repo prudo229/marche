@@ -15,7 +15,7 @@ export default function Footer() {
             Les jours de marché du Bénin réunis en un seul endroit, avec des alertes sur votre téléphone avant chaque marché.
           </p>
         </div>
-        <div className="small stack" style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
+        <div className="small footer-links">
           <strong>Navigation</strong>
           {user && (
             <>

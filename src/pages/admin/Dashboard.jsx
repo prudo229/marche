@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, collection, getDocs, limit, orderBy, query } from '../../db';
 import { TRIAL_MS } from '../../lib/trial';
 import { formatDateTime, toMillis } from '../../lib/dates';
+import PayStatus from '../../components/PayStatus';
+import Loading from '../../components/Loading';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 
@@ -59,7 +60,7 @@ export default function Dashboard() {
   }, [load, user]);
   useEffect(() => { refresh(); }, [refresh]);
 
-  if (!s) return <p className="muted">Chargement des statistiques…</p>;
+  if (!s) return <Loading label="Chargement des statistiques…" />;
   return (
     <div className="stack">
       {errors.length > 0 && <div className="alert alert-error">Certaines statistiques n'ont pas pu être lues : {errors.join(' ; ')}<br /><span className="small">Si le message parle de « permissions », publiez les règles Firestore du dépôt.</span></div>}
@@ -72,9 +73,9 @@ export default function Dashboard() {
       <div className="card table-wrap">
         <h3>Dernières transactions</h3>
         {s.recent.length === 0 ? <p className="muted small">Aucune transaction.</p> : (
-          <table>
+          <table className="cards">
             <thead><tr><th>Date</th><th>Client</th><th>Formule</th><th>Montant</th><th>Statut</th></tr></thead>
-            <tbody>{s.recent.map((p) => <tr key={p.id}><td>{formatDateTime(p.createdAt)}</td><td>{p.customerName}<div className="muted small">{p.email}</div></td><td>{p.planName}</td><td>{num(Number(p.amount))} FCFA</td><td>{p.status}</td></tr>)}</tbody>
+            <tbody>{s.recent.map((p) => <tr key={p.id}><td data-l="Date">{formatDateTime(p.createdAt)}</td><td data-l="Client"><div>{p.customerName}<div className="muted small">{p.email}</div></div></td><td data-l="Formule">{p.planName}</td><td data-l="Montant">{num(Number(p.amount))} FCFA</td><td data-l="Statut"><PayStatus status={p.status} /></td></tr>)}</tbody>
           </table>
         )}
       </div>

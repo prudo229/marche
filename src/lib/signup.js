@@ -1,6 +1,6 @@
 import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
+import { store } from './store';
 import { api } from './api';
 import { DEFAULT_PREFS } from './contact';
 
@@ -58,6 +58,7 @@ export async function createProfile(user) {
   const p = getPending();
   const mine = p?.email === user.email?.toLowerCase() ? p : null;
   const [first, ...rest] = (user.displayName || '').trim().split(/\s+/);
+  const { db, doc, serverTimestamp, setDoc } = await store();
   await setDoc(doc(db, 'users', user.uid), {
     firstName: mine?.firstName || first || 'Client',
     lastName: mine?.lastName || rest.join(' '),

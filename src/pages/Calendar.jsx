@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { LoadingCards } from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { addDays, beninDateStr, formatDate, relativeDayLabel, upcomingDates } from '../lib/dates';
 
 export default function Calendar() {
-  const { markets } = useData();
+  const { markets, loadingMarkets } = useData();
   const [days, setDays] = useState(14);
   const [dept, setDept] = useState('');
   const departments = useMemo(() => [...new Set(markets.map((m) => m.department))].sort(), [markets]);
@@ -37,7 +38,8 @@ export default function Calendar() {
           </select>
         </div>
       </div>
-      {byDay.length === 0 && <p className="muted">Aucun marché sur cette période.</p>}
+      {loadingMarkets && <LoadingCards />}
+      {!loadingMarkets && byDay.length === 0 && <p className="muted">Aucun marché sur cette période.</p>}
       <div className="stack">
         {byDay.map(([date, list]) => (
           <div className="card" key={date}>
@@ -45,8 +47,8 @@ export default function Calendar() {
               <h3 style={{ margin: 0 }}>{formatDate(date)}</h3>
               <span className="badge">{relativeDayLabel(date)}</span>
             </div>
-            {list.map(({ m, d }) => (
-              <div key={m.id} className="list-item">
+            {list.map(({ m }) => (
+              <div key={m.id} className="list-item cal-item">
                 <Link to={`/marches/${m.id}`} style={{ flex: 1, fontWeight: 600 }}>{m.name}</Link>
                 <span className="muted small">{m.locality}</span>
               </div>

@@ -26,15 +26,10 @@ export function weekdayOf(dateStr) {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-export function formatDate(dateStr, { withWeekday = true } = {}) {
+export function formatDate(dateStr, { withWeekday = true, withYear = true } = {}) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const wd = WEEKDAYS[weekdayOf(dateStr)];
-  return `${withWeekday ? wd + ' ' : ''}${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-export function formatShort(dateStr) {
-  const [, m, d] = dateStr.split('-').map(Number);
-  return `${WEEKDAYS[weekdayOf(dateStr)].slice(0, 3)}. ${d} ${MONTHS[m - 1].slice(0, 4)}.`;
+  return `${withWeekday ? wd + ' ' : ''}${d === 1 ? '1er' : d} ${MONTHS[m - 1]}${withYear ? ` ${y}` : ''}`;
 }
 
 /**

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, collection, getDocs, limit, orderBy, query, where } from '../../db';
 import { useData } from '../../context/DataContext';
 import Modal from '../../components/Modal';
 import { formatDateTime, toMillis } from '../../lib/dates';
 import { normalize } from '../../lib/search';
+import { downloadCsv } from '../../lib/csv';
 import { TRIAL_MS } from '../../lib/trial';
 
 // Vue en lecture seule : qui a payé, combien, et l'état de chaque abonnement.
@@ -56,13 +56,9 @@ export default function SubscribersAdmin() {
   const totalRevenue = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
   const planName = (id) => plans.find((p) => p.id === id)?.name || id || '—';
 
-  const csv = () => {
-    const lines = [['prenom', 'nom', 'email', 'statut', 'formule', 'valable_jusqu_au', 'nb_paiements', 'total_paye_fcfa']].concat(
-      rows.map(({ u, st, paid }) => [u.firstName, u.lastName, u.email, st.label, planName(u.subscription?.planId), new Date(st.until).toISOString().slice(0, 10), paid.count, paid.total])
-    );
-    const blob = new Blob(['\ufeff' + lines.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
-    Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'abonnes.csv' }).click();
-  };
+  const csv = () => downloadCsv('abonnes.csv', [['prenom', 'nom', 'email', 'statut', 'formule', 'valable_jusqu_au', 'nb_paiements', 'total_paye_fcfa']].concat(
+    rows.map(({ u, st, paid }) => [u.firstName, u.lastName, u.email, st.label, planName(u.subscription?.planId), formatDateTime(st.until), paid.count, paid.total])
+  ));
 
   return (
     <div className="stack">
@@ -84,17 +80,17 @@ export default function SubscribersAdmin() {
       </div>
       <div className="card table-wrap">
         {rows.length === 0 ? <p className="muted">Aucun client dans cette catégorie.</p> : (
-          <table>
+          <table className="cards">
             <thead><tr><th>Client</th><th>Statut</th><th>Formule</th><th>Valable jusqu'au</th><th>Paiements</th><th>Total payé</th><th /></tr></thead>
             <tbody>
               {rows.map(({ u, st, paid }) => (
                 <tr key={u.id}>
-                  <td><strong>{u.firstName} {u.lastName}</strong><div className="muted small">{u.email}</div></td>
-                  <td><span className={`badge ${st.cls}`}>{st.label}</span></td>
-                  <td>{st.key === 'essai' ? 'Essai' : planName(u.subscription?.planId)}</td>
-                  <td>{formatDateTime(st.until)}</td>
-                  <td>{paid.count}</td>
-                  <td><strong>{paid.total.toLocaleString('fr-FR')} FCFA</strong></td>
+                  <td><div><strong>{u.firstName} {u.lastName}</strong><div className="muted small" style={{ overflowWrap: 'anywhere' }}>{u.email}</div></div></td>
+                  <td data-l="Statut"><span className={`badge ${st.cls}`}>{st.label}</span></td>
+                  <td data-l="Formule">{st.key === 'essai' ? 'Essai' : planName(u.subscription?.planId)}</td>
+                  <td data-l="Valable jusqu'au">{formatDateTime(st.until)}</td>
+                  <td data-l="Paiements">{paid.count}</td>
+                  <td data-l="Total payé"><strong>{paid.total.toLocaleString('fr-FR')} FCFA</strong></td>
                   <td><button className="btn btn-sm" onClick={() => setSel({ u, st, paid })}>Détails</button></td>
                 </tr>
               ))}
@@ -115,7 +111,7 @@ export default function SubscribersAdmin() {
           {sel.paid.list.length === 0 ? <p className="muted small">Aucun paiement.</p> : (
             <table className="small">
               <thead><tr><th>Date</th><th>Formule</th><th>Montant</th><th>Réf. BATHOS Pay</th></tr></thead>
-              <tbody>{sel.paid.list.map((p) => <tr key={p.id}><td>{formatDateTime(p.approvedAt || p.createdAt)}</td><td>{p.planName}</td><td>{Number(p.amount).toLocaleString('fr-FR')} FCFA</td><td>{p.transactionId}</td></tr>)}</tbody>
+              <tbody>{sel.paid.list.map((p) => <tr key={p.id}><td>{formatDateTime(p.approvedAt || p.createdAt)}</td><td>{p.planName}</td><td>{Number(p.amount).toLocaleString('fr-FR')} FCFA</td><td>{p.transactionId || p.id}</td></tr>)}</tbody>
             </table>
           )}
         </Modal>

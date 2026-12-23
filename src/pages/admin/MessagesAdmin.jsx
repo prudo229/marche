@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, updateDoc } from '../../db';
 import { formatDateTime } from '../../lib/dates';
 import { KINDS } from '../Contact';
 

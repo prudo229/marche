@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { doc, updateDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import Modal from './Modal';
-import { db } from '../firebase';
+import { updateUser } from '../lib/store';
 import { useAuth } from '../context/AuthContext';
 
 // Présentation de l'application et de son installation à la première connexion.
@@ -15,7 +14,7 @@ export default function OnboardingModal() {
     return () => window.removeEventListener('beforeinstallprompt', h);
   }, []);
   if (!user || !profile || profile.onboarded) return null;
-  const done = () => updateDoc(doc(db, 'users', user.uid), { onboarded: true });
+  const done = () => updateUser(user.uid, { onboarded: true }).catch(() => {});
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
     <Modal title={`Bienvenue, ${profile.firstName || ''} 👋`} onClose={done}>

@@ -1,20 +1,26 @@
-import { arrayRemove, arrayUnion, doc, updateDoc } from 'firebase/firestore';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../firebase';
+import { updateUser } from '../lib/store';
 import { useAuth } from '../context/AuthContext';
 
 export default function FollowButton({ marketId, small }) {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
   const following = profile?.followedMarkets?.includes(marketId);
   const toggle = async () => {
     if (!user) return navigate('/inscription');
-    await updateDoc(doc(db, 'users', user.uid), {
-      followedMarkets: following ? arrayRemove(marketId) : arrayUnion(marketId),
-    });
+    setBusy(true);
+    try {
+      await updateUser(user.uid, (s) => ({ followedMarkets: following ? s.arrayRemove(marketId) : s.arrayUnion(marketId) }));
+    } catch {
+      alert("L'enregistrement a échoué. Vérifiez votre connexion, puis réessayez.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
-    <button className={`btn ${following ? 'btn-accent' : 'btn-primary'} ${small ? 'btn-sm' : ''}`} onClick={toggle} aria-pressed={!!following}>
+    <button className={`btn ${following ? 'btn-accent' : 'btn-primary'} ${small ? 'btn-sm' : ''}`} onClick={toggle} disabled={busy} aria-pressed={!!following}>
       {following ? '★ Suivi' : '☆ Suivre'}
     </button>
   );

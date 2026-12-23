@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom';
 import Countdown from './Countdown';
 import FollowButton from './FollowButton';
 import { beninInstant, formatDate, nextDate, relativeDayLabel } from '../lib/dates';
-import { asset } from '../lib/asset';
+import { smallPhoto } from '../lib/asset';
 
 export default function MarketCard({ market }) {
   const next = nextDate(market);
   return (
     <article className="card market-card">
       <Link to={`/marches/${market.id}`} className="photo" aria-label={market.name}>
-        {market.photo && <img src={asset(market.photo)} alt={`Marché : ${market.name}`} loading="lazy" />}
+        {market.photo && <img src={smallPhoto(market.photo)} alt={`Marché : ${market.name}`} loading="lazy" decoding="async" />}
         <span className="badge">📍 {market.department}</span>
       </Link>
       <div className="body">
@@ -18,10 +18,7 @@ export default function MarketCard({ market }) {
         <div className="next-box">
           {next ? (
             <>
-              <div className="row small" style={{ marginBottom: '.45rem' }}>
-                <strong>{relativeDayLabel(next.date)}</strong>
-                <span className="muted">· {formatDate(next.date)}</span>
-              </div>
+              <div className="small next-date"><strong>{relativeDayLabel(next.date)}</strong> <span className="muted">{formatDate(next.date, { withYear: false })}</span></div>
               <Countdown target={beninInstant(next.date, market.hours || '06:00')} compact />
             </>
           ) : (

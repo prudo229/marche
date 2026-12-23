@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
-import { db } from '../firebase';
+import { store } from '../lib/store';
 import { useAuth } from '../context/AuthContext';
 import { formatDateTime } from '../lib/dates';
 
@@ -12,9 +11,14 @@ export default function NotificationBell() {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (!user) return;
-    const q = query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(30));
-    return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+    if (!user) return undefined;
+    let alive = true, stop = () => {};
+    store().then(({ db, collection, limit, onSnapshot, orderBy, query }) => {
+      if (!alive) return;
+      const q = query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(30));
+      stop = onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+    }).catch(() => {});
+    return () => { alive = false; stop(); };
   }, [user]);
 
   useEffect(() => {
@@ -24,7 +28,8 @@ export default function NotificationBell() {
   }, []);
 
   const unread = items.filter((n) => !n.read);
-  const markAll = () => unread.forEach((n) => updateDoc(doc(db, 'users', user.uid, 'notifications', n.id), { read: true }));
+  const markRead = (n) => store().then(({ db, doc, updateDoc }) => updateDoc(doc(db, 'users', user.uid, 'notifications', n.id), { read: true })).catch(() => {});
+  const markAll = () => unread.forEach(markRead);
 
   return (
     <div className="bell" ref={ref} style={{ position: 'relative' }}>
@@ -42,7 +47,7 @@ export default function NotificationBell() {
           {items.length === 0 && <p className="muted small" style={{ padding: '.5rem' }}>Aucune notification pour le moment.</p>}
           {items.map((n) => (
             <div key={n.id} className={`notif ${n.read ? '' : 'unread'}`}>
-              <strong className="small">{n.path ? <Link to={n.path} onClick={() => { setOpen(false); updateDoc(doc(db, 'users', user.uid, 'notifications', n.id), { read: true }); }}>{n.title}</Link> : n.title}</strong>
+              <strong className="small">{n.path ? <Link to={n.path} onClick={() => { setOpen(false); if (!n.read) markRead(n); }}>{n.title}</Link> : n.title}</strong>
               <div className="small">{n.body}</div>
               <div className="muted" style={{ fontSize: '.75rem' }}>{formatDateTime(n.createdAt)}</div>
             </div>

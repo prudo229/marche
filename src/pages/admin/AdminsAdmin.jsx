@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
-import { db, SUPER_ADMIN_UID } from '../../firebase';
+import { SUPER_ADMIN_UID } from '../../firebase';
+import { db, collection, deleteDoc, doc, onSnapshot } from '../../db';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { authError } from '../../lib/authErrors';

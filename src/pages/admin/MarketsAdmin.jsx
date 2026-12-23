@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { db, collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch } from '../../db';
 import { useAuth } from '../../context/AuthContext';
 import { SEED_MARKETS, DEFAULT_PLANS, DEFAULT_NOTIFICATION_SETTINGS, DEFAULT_GENERAL_SETTINGS } from '../../lib/seed';
 import { formatDate, nextDate, upcomingDates, WEEKDAYS } from '../../lib/dates';
 import { normalize } from '../../lib/search';
+import { authError } from '../../lib/authErrors';
 import Modal from '../../components/Modal';
 import { asset } from '../../lib/asset';
 
@@ -40,7 +40,11 @@ function MarketForm({ initial, onClose }) {
       updatedAt: serverTimestamp(),
       updatedBy: user.uid,
     };
-    await setDoc(doc(db, 'markets', id), data);
+    try {
+      await setDoc(doc(db, 'markets', id), data);
+    } catch (e2) {
+      return setErr(`L'enregistrement a échoué : ${authError(e2)}`);
+    }
     onClose();
   };
 
@@ -128,12 +132,12 @@ export default function MarketsAdmin() {
     b.set(doc(db, 'settings', 'plans'), { plans: DEFAULT_PLANS }, { merge: true });
     b.set(doc(db, 'settings', 'notifications'), DEFAULT_NOTIFICATION_SETTINGS, { merge: true });
     b.set(doc(db, 'settings', 'general'), DEFAULT_GENERAL_SETTINGS, { merge: true });
-    await b.commit();
+    try { await b.commit(); } catch (e) { return setMsg(authError(e)); }
     setMsg(`${SEED_MARKETS.length} marchés importés, ainsi que les réglages par défaut.`);
   };
   const remove = async (m) => {
     if (!confirm(`Supprimer définitivement « ${m.name} » ?`)) return;
-    await deleteDoc(doc(db, 'markets', m.id));
+    await deleteDoc(doc(db, 'markets', m.id)).catch((e) => setMsg(authError(e)));
   };
 
   if (!list) return <p className="muted">Chargement…</p>;
@@ -148,20 +152,20 @@ export default function MarketsAdmin() {
       )}
       <div className="row"><h3 style={{ margin: 0 }}>{list.length} marchés</h3><span className="spacer" /><button className="btn btn-primary" onClick={() => setEdit({})}>+ Ajouter un marché</button></div>
       <div className="card table-wrap">
-        <table>
-          <thead><tr><th>Marché</th><th>Localité</th><th>Prochaine date</th><th /></tr></thead>
+        <table className="cards">
+          <thead><tr><th>Marché</th><th>Localité</th><th>Prochain jour</th><th /></tr></thead>
           <tbody>
             {list.map((m) => {
               const n = nextDate(m);
               return (
                 <tr key={m.id}>
                   <td><strong>{m.name}</strong> {m.hidden && <span className="badge">masqué</span>}</td>
-                  <td>{m.locality}<div className="muted small">{m.department}</div></td>
-                  <td>{n ? formatDate(n.date) : <span className="badge badge-danger">à compléter</span>}</td>
-                  <td className="row" style={{ justifyContent: 'flex-end' }}>
+                  <td data-l="Localité"><div>{m.locality}<div className="muted small">{m.department}</div></div></td>
+                  <td data-l="Prochain jour">{n ? formatDate(n.date) : <span className="badge badge-danger">à compléter</span>}</td>
+                  <td><div className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
                     <button className="btn btn-sm" onClick={() => setEdit(m)}>Modifier</button>
                     <button className="btn btn-sm btn-ghost" onClick={() => remove(m)} aria-label="Supprimer">🗑</button>
-                  </td>
+                  </div></td>
                 </tr>
               );
             })}

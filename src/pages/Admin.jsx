@@ -28,7 +28,7 @@ export default function Admin() {
         <div className="eyebrow">Administration</div>
         <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.6rem)' }}>Espace administrateur</h1>
       </div>
-      <nav className="tabs tabs-wrap">
+      <nav className="tabs tabs-wrap tabs-admin">
         {TABS.map(([p, l]) => <NavLink key={p} to={`/admin/${p}`} className={({ isActive }) => (isActive ? 'on' : '')}>{l}</NavLink>)}
       </nav>
       <Routes>

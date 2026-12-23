@@ -17,6 +17,9 @@ export const PAGES = {
   '/connexion': { title: `Connexion | ${APP}`, description: 'Connectez-vous à votre espace MarketDay.', noindex: true },
   '/mot-de-passe-oublie': { title: `Mot de passe oublié | ${APP}`, description: 'Recevez un lien pour réinitialiser votre mot de passe MarketDay.', noindex: true },
   '/nouveau-mot-de-passe': { title: `Nouveau mot de passe | ${APP}`, description: 'Choisissez un nouveau mot de passe MarketDay.', noindex: true },
+  '/compte': { title: `Mon espace | ${APP}`, description: '', noindex: true },
+  '/admin': { title: `Administration | ${APP}`, description: '', noindex: true },
+  '/paiement': { title: `Paiement | ${APP}`, description: '', noindex: true },
   '/inscription': { title: `Créer un compte gratuit | ${APP}`, description: 'Créez votre compte MarketDay gratuitement et suivez vos marchés préférés.' },
 };
 

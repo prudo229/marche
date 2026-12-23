@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db } from '../firebase';
+import { db, addDoc, collection, serverTimestamp } from '../db';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { SUPPORT_EMAIL } from '../lib/contact';

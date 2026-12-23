@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import Countdown from '../components/Countdown';
 import FollowButton from '../components/FollowButton';
 import MarketMap from '../components/LazyMap';
 import Modal from '../components/Modal';
+import Loading from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
-import { db } from '../firebase';
+import { db, addDoc, collection, serverTimestamp } from '../db';
 import { beninInstant, formatDate, relativeDayLabel, upcomingDates, WEEKDAYS } from '../lib/dates';
 import { asset } from '../lib/asset';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -20,11 +20,12 @@ export default function MarketDetail() {
   const [report, setReport] = useState(false);
   const [msg, setMsg] = useState('');
   const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
   const m = markets.find((x) => x.id === id);
-  usePageMeta(m ? marketMeta(m) : { title: 'Marché introuvable | MarketDay', description: '', noindex: !loadingMarkets });
+  usePageMeta(m ? marketMeta(m) : loadingMarkets ? null : { title: 'Marché introuvable | MarketDay', description: '', noindex: true });
   const [website, setWebsite] = useState(''); // piège anti-robots
-  if (loadingMarkets) return <div className="container section muted">Chargement…</div>;
-  if (!m) return <div className="container section"><h2>Marché introuvable</h2><Link to="/marches">← Tous les marchés</Link></div>;
+  if (loadingMarkets) return <Loading />;
+  if (!m) return <div className="container section center"><h2>Marché introuvable</h2><p className="muted">Il a peut-être été retiré du calendrier.</p><Link className="btn btn-primary" to="/marches">Voir tous les marchés</Link></div>;
   const dates = upcomingDates(m, { count: 6 });
   const next = dates[0];
 
@@ -33,9 +34,14 @@ export default function MarketDetail() {
     // Anti-spam : champ caché rempli = robot ; et un signalement par minute maximum.
     const last = Number(localStorage.getItem('jdm-last-report') || 0);
     if (website || Date.now() - last < 60000) { setSent(true); return; }
-    localStorage.setItem('jdm-last-report', String(Date.now()));
-    await addDoc(collection(db, 'reports'), { marketId: m.id, marketName: m.name, message: msg.slice(0, 1000), uid: user?.uid || null, createdAt: serverTimestamp(), status: 'nouveau' });
-    setSent(true);
+    setFailed(false);
+    try {
+      await addDoc(collection(db, 'reports'), { marketId: m.id, marketName: m.name, message: msg.slice(0, 1000), uid: user?.uid || null, createdAt: serverTimestamp(), status: 'nouveau' });
+      localStorage.setItem('jdm-last-report', String(Date.now()));
+      setSent(true);
+    } catch {
+      setFailed(true);
+    }
   };
 
   return (
@@ -43,7 +49,7 @@ export default function MarketDetail() {
       <div className="page-head"><Link to="/marches">← Tous les marchés</Link></div>
       <div className="grid grid-2" style={{ alignItems: 'start', gap: '2rem' }}>
         <div>
-          <img src={asset(m.photo)} alt={`Marché : ${m.name}`} style={{ borderRadius: 24, width: '100%', aspectRatio: '4/3', objectFit: 'cover', boxShadow: 'var(--shadow)' }} />
+          <img fetchPriority="high" src={asset(m.photo)} alt={`Marché : ${m.name}`} style={{ borderRadius: 24, width: '100%', aspectRatio: '4/3', objectFit: 'cover', boxShadow: 'var(--shadow)' }} />
         </div>
         <div className="stack">
           <div className="eyebrow">{m.department} · {m.locality}</div>
@@ -111,6 +117,7 @@ export default function MarketDetail() {
             <div className="alert alert-ok">Merci ! L'équipe va vérifier votre signalement.</div>
           ) : (
             <form onSubmit={send}>
+              {failed && <div className="alert alert-error" role="alert">L'envoi a échoué. Vérifiez votre connexion, puis réessayez.</div>}
               <div className="field">
                 <label htmlFor="r">Qu'est-ce qui est incorrect ?</label>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />

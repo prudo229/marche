@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { db, collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from '../db';
 import { toMillis } from './dates';
 
 // Le bloc-notes est d'abord enregistré sur l'appareil, puis envoyé dans le compte.
