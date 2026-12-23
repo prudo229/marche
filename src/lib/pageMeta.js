@@ -6,9 +6,9 @@ export const DEFAULT_DESC = 'Les jours de marché du Bénin en un seul endroit :
 export const PAGES = {
   '/': { title: `${APP} — Les jours de marché du Bénin`, description: DEFAULT_DESC },
   '/marches': { title: `Marchés du Bénin par département | ${APP}`, description: 'Trouvez un marché par ville, département ou produit (légumes, céréales, igname…) et consultez ses prochaines dates.', noindex: true },
-  '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin, avec les dates confirmées et estimées.', noindex: true },
+  '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin.', noindex: true },
   '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Activez les rappels de marché par e-mail et sur votre téléphone, avec votre bloc-notes d'achats, à partir de 200 FCFA par mois.", noindex: true },
-  '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les dates confirmées ou estimées : toutes les réponses.', noindex: true },
+  '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les jours de marché : toutes les réponses.', noindex: true },
   '/installer': { title: `Installer l'application | ${APP}`, description: "Installez MarketDay sur votre téléphone Android ou iPhone, ou sur votre ordinateur, en quelques secondes." },
   '/confidentialite': { title: `Politique de confidentialité | ${APP}`, description: 'Quelles données MarketDay collecte, pourquoi, combien de temps et comment exercer vos droits.' },
   '/conditions': { title: `Conditions générales | ${APP}`, description: "Conditions générales d'utilisation et de vente de MarketDay : service, abonnement, paiement, résiliation." },

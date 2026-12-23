@@ -16,7 +16,7 @@ const jwt = (uid, ago = 5) => { const s = Math.floor(Date.now() / 1000); return 
 let docs, accounts, push, lookupDown;
 const real = globalThis.fetch;
 beforeEach(() => {
-  resetToken(); resetKeyCache(); docs = {}; accounts = {}; push = []; lookupDown = false;
+  resetToken(); resetKeyCache(); docs = {}; accounts = { chefP: { localId: SUPER, email: 'super@x.co' } }; push = []; lookupDown = false;
   setConnector(async () => { throw new Error('pas de réseau'); });
   globalThis.fetch = async (url, init = {}) => {
     url = decodeURIComponent(String(url));
@@ -67,12 +67,13 @@ test('comptes supprimés : données effacées, paiements et autres comptes intac
   add('vivant'); add('parti', false); add('recent', false, { createdAt: new Date() });
   Object.assign(docs, { 'users/parti/notifications/a': { x: 1 }, 'users/parti/shoppingList/b': { x: 1 }, 'users/parti/notepad/main': { x: 1 }, 'users/vivant/notifications/a': { x: 1 }, 'payments/p': { uid: 'parti' }, 'admins/chef': { email: 'c' }, 'admins/ancien': { email: 'd' } });
   accounts.chef = { localId: 'chef' };
-  assert.equal(await cleanDeletedAccounts(env), 1);
+  assert.deepEqual(await cleanDeletedAccounts(env), { removed: 1, more: false });
   assert.deepEqual(Object.keys(docs).filter((x) => !x.startsWith('serverPrivate')).sort(), ['admins/chef', 'payments/p', 'users/recent', 'users/vivant', 'users/vivant/notifications/a']);
   assert.deepEqual(push, ['parti']);
 });
 test('Firebase en panne ou réponse anormale : rien n\'est effacé', async () => {
   for (let i = 0; i < 20; i++) add(`c${i}`, false);
+  delete accounts.chefP;
   await assert.rejects(cleanDeletedAccounts(env), /aucun effacement/);
   lookupDown = true;
   await assert.rejects(cleanDeletedAccounts(env));
@@ -81,7 +82,18 @@ test('Firebase en panne ou réponse anormale : rien n\'est effacé', async () =>
 test('beaucoup de comptes : tout est traité en plusieurs passages', async () => {
   for (let i = 0; i < 450; i++) add(`c${String(i).padStart(3, '0')}`, i % 90 !== 0);
   let total = 0;
-  for (let i = 0; i < 6; i++) total += await cleanDeletedAccounts(env);
+  for (let i = 0; i < 6; i++) total += (await cleanDeletedAccounts(env)).removed;
   assert.equal(total, 5);
   assert.equal(Object.keys(docs).filter((x) => x.startsWith('users/')).length, 445);
+});
+
+test('tableau de bord : compte exact même si presque tous les comptes ont été supprimés', async () => {
+  const sync = async (uid) => { const r = await worker.fetch(new Request('https://s/api/admin/comptes', { method: 'POST', body: '{}', headers: { Authorization: `Bearer ${await jwt(uid)}` } }), env); return { http: r.status, ...(await r.json()) }; };
+  add('reste');
+  for (let i = 0; i < 14; i++) add(`p${i}`, false);
+  assert.equal((await sync('reste')).http, 403);
+  let n = 0, r;
+  do { r = await sync(SUPER); n++; } while (r.more);
+  assert.deepEqual(Object.keys(docs).filter((x) => x.startsWith('users/')), ['users/reste']);
+  assert.ok(n <= 6);
 });

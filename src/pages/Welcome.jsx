@@ -10,7 +10,7 @@ const PROBLEMS = [
   ['💸', 'On perd du temps et de l\'argent', 'Une journée de vente ou d\'achat manquée ne se rattrape pas.'],
 ];
 const SOLUTIONS = [
-  ['Un calendrier unique', 'Les prochains jours de chaque marché, avec un compte à rebours. Les dates vérifiées sont marquées « confirmée ».'],
+  ['Un calendrier unique', 'Les prochains jours de chaque marché, avec un compte à rebours.'],
   ['Une alerte avant l\'ouverture', 'Suivez vos marchés : vous êtes prévenu automatiquement, par e-mail et sur votre téléphone.'],
   ['Une recherche par ville', 'Trouvez un marché, sa localité et sa position sur la carte.'],
   ['Un bloc-notes d\'achats', 'Produits, quantités et budget, toujours avec vous sur place.'],

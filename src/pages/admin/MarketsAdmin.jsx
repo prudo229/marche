@@ -3,9 +3,8 @@ import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { SEED_MARKETS, DEFAULT_PLANS, DEFAULT_NOTIFICATION_SETTINGS, DEFAULT_GENERAL_SETTINGS } from '../../lib/seed';
-import { formatDate, nextDate, WEEKDAYS } from '../../lib/dates';
+import { formatDate, nextDate, upcomingDates, WEEKDAYS } from '../../lib/dates';
 import { normalize } from '../../lib/search';
-import { logAction } from './audit';
 import Modal from '../../components/Modal';
 import { asset } from '../../lib/asset';
 
@@ -21,6 +20,8 @@ function MarketForm({ initial, onClose }) {
   const set = (k) => (e) => setM({ ...m, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const rec = m.recurrence || { type: 'none' };
   const setRec = (r) => setM({ ...m, recurrence: r });
+
+  const next = upcomingDates(m, { count: 4 });
 
   const save = async (e) => {
     e.preventDefault();
@@ -40,7 +41,6 @@ function MarketForm({ initial, onClose }) {
       updatedBy: user.uid,
     };
     await setDoc(doc(db, 'markets', id), data);
-    await logAction(user, isNew ? 'market.create' : 'market.update', id);
     onClose();
   };
 
@@ -68,9 +68,9 @@ function MarketForm({ initial, onClose }) {
         </div>
         <label className="checkbox"><input type="checkbox" checked={!!m.approximate} onChange={set('approximate')} /> Position approximative</label>
 
-        <h4 style={{ marginTop: '1rem' }}>Jour habituel (dates « estimées »)</h4>
+        <h4 style={{ marginTop: '1rem' }}>Rythme du marché</h4>
         <select value={rec.type === 'interval' && rec.everyDays === 1 ? 'daily' : rec.type} onChange={(e) => setRec(e.target.value === 'daily' ? { type: 'interval', everyDays: 1, anchor: '2026-12-22' } : e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 4, anchor: '' } : { type: 'none' })}>
-          <option value="none">Aucun (seulement les dates ci-dessous)</option>
+          <option value="none">Aucun (seulement les jours ajoutés ci-dessous)</option>
           <option value="weekly">Chaque semaine, certains jours</option>
           <option value="daily">Tous les jours</option>
           <option value="interval">Tous les … jours (jour du marché compris)</option>
@@ -91,13 +91,12 @@ function MarketForm({ initial, onClose }) {
           </div>
         )}
 
-        <h4 style={{ marginTop: '1rem' }}>Dates précises</h4>
-        <p className="hint">Cochez « vérifiée » uniquement pour une date confirmée sur place. Une date « annulée » retire le jour estimé correspondant.</p>
+        <h4 style={{ marginTop: '1rem' }}>Changements exceptionnels (facultatif)</h4>
+        <p className="hint">Ajoutez un jour en plus du rythme, ou ajoutez un jour prévu et cochez « annulé » pour le retirer.</p>
         {m.dates.map((d, i) => (
           <div key={d.date} className="list-item">
             <span style={{ flex: 1 }}>{formatDate(d.date)}</span>
-            <label className="checkbox" style={{ margin: 0 }}><input type="checkbox" checked={!!d.verified} onChange={() => setM({ ...m, dates: m.dates.map((x, j) => (j === i ? { ...x, verified: !x.verified } : x)) })} /> vérifiée</label>
-            <label className="checkbox" style={{ margin: 0 }}><input type="checkbox" checked={!!d.cancelled} onChange={() => setM({ ...m, dates: m.dates.map((x, j) => (j === i ? { ...x, cancelled: !x.cancelled } : x)) })} /> annulée</label>
+            <label className="checkbox" style={{ margin: 0 }}><input type="checkbox" checked={!!d.cancelled} onChange={() => setM({ ...m, dates: m.dates.map((x, j) => (j === i ? { ...x, cancelled: !x.cancelled } : x)) })} /> annulé</label>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setM({ ...m, dates: m.dates.filter((_, j) => j !== i) })} aria-label="Retirer">✕</button>
           </div>
         ))}
@@ -105,6 +104,7 @@ function MarketForm({ initial, onClose }) {
           <input className="input" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={{ width: 'auto' }} />
           <button type="button" className="btn btn-sm" disabled={!newDate || m.dates.some((d) => d.date === newDate)} onClick={() => { setM({ ...m, dates: [...m.dates, { date: newDate, verified: true }] }); setNewDate(''); }}>Ajouter la date</button>
         </div>
+        {next.length > 0 && <div className="alert alert-ok" style={{ marginTop: '1rem' }}><strong>Prochains jours calculés :</strong> {next.map((d) => formatDate(d.date)).join(' · ')}</div>}
         <label className="checkbox" style={{ marginTop: '1rem' }}><input type="checkbox" checked={!!m.hidden} onChange={set('hidden')} /> Masquer ce marché du site public</label>
         <div className="row" style={{ marginTop: '1rem' }}>
           <button className="btn btn-primary">Enregistrer</button>
@@ -129,13 +129,11 @@ export default function MarketsAdmin() {
     b.set(doc(db, 'settings', 'notifications'), DEFAULT_NOTIFICATION_SETTINGS, { merge: true });
     b.set(doc(db, 'settings', 'general'), DEFAULT_GENERAL_SETTINGS, { merge: true });
     await b.commit();
-    await logAction(user, 'market.seed', `${SEED_MARKETS.length} marchés`);
     setMsg(`${SEED_MARKETS.length} marchés importés, ainsi que les réglages par défaut.`);
   };
   const remove = async (m) => {
     if (!confirm(`Supprimer définitivement « ${m.name} » ?`)) return;
     await deleteDoc(doc(db, 'markets', m.id));
-    await logAction(user, 'market.delete', m.id);
   };
 
   if (!list) return <p className="muted">Chargement…</p>;
@@ -159,7 +157,7 @@ export default function MarketsAdmin() {
                 <tr key={m.id}>
                   <td><strong>{m.name}</strong> {m.hidden && <span className="badge">masqué</span>}</td>
                   <td>{m.locality}<div className="muted small">{m.department}</div></td>
-                  <td>{n ? <>{formatDate(n.date)} <span className={`badge ${n.verified ? 'badge-ok' : 'badge-warn'}`}>{n.verified ? 'confirmée' : 'estimée'}</span></> : <span className="badge badge-danger">à compléter</span>}</td>
+                  <td>{n ? formatDate(n.date) : <span className="badge badge-danger">à compléter</span>}</td>
                   <td className="row" style={{ justifyContent: 'flex-end' }}>
                     <button className="btn btn-sm" onClick={() => setEdit(m)}>Modifier</button>
                     <button className="btn btn-sm btn-ghost" onClick={() => remove(m)} aria-label="Supprimer">🗑</button>

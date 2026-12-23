@@ -21,9 +21,6 @@ export default function MarketCard({ market }) {
               <div className="row small" style={{ marginBottom: '.45rem' }}>
                 <strong>{relativeDayLabel(next.date)}</strong>
                 <span className="muted">· {formatDate(next.date)}</span>
-                <span className={`badge ${next.verified ? 'badge-ok' : 'badge-warn'}`} title={next.verified ? 'Date vérifiée' : 'Date calculée à partir du jour habituel, à confirmer'}>
-                  {next.verified ? '✓ confirmée' : '≈ estimée'}
-                </span>
               </div>
               <Countdown target={beninInstant(next.date, market.hours || '06:00')} compact />
             </>

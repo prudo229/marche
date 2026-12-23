@@ -36,7 +36,6 @@ export default function Calendar() {
             {departments.map((d) => <option key={d}>{d}</option>)}
           </select>
         </div>
-        <p className="hint">✓ confirmée : date vérifiée · ≈ estimée : calculée d'après le jour habituel, à confirmer.</p>
       </div>
       {byDay.length === 0 && <p className="muted">Aucun marché sur cette période.</p>}
       <div className="stack">
@@ -50,7 +49,6 @@ export default function Calendar() {
               <div key={m.id} className="list-item">
                 <Link to={`/marches/${m.id}`} style={{ flex: 1, fontWeight: 600 }}>{m.name}</Link>
                 <span className="muted small">{m.locality}</span>
-                <span className={`badge ${d.verified ? 'badge-ok' : 'badge-warn'}`}>{d.verified ? '✓' : '≈'}</span>
               </div>
             ))}
           </div>

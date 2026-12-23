@@ -3,7 +3,6 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_GENERAL_SETTINGS, DEFAULT_PLANS } from '../../lib/seed';
-import { logAction } from './audit';
 
 export default function SettingsAdmin() {
   const { user } = useAuth();
@@ -21,7 +20,6 @@ export default function SettingsAdmin() {
     const clean = plans.map((p) => ({ ...p, id: p.id.trim(), price: Math.max(100, Math.round(Number(p.price))), days: Math.max(1, Math.round(Number(p.days))) }));
     await setDoc(doc(db, 'settings', 'plans'), { plans: clean });
     await setDoc(doc(db, 'settings', 'general'), { ...gen, graceHours: Math.max(0, Number(gen.graceHours) || 0) });
-    await logAction(user, 'settings.update');
     setMsg('Paramètres enregistrés.');
   };
 

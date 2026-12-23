@@ -162,7 +162,7 @@ test('peu d\'appels par passage (limite gratuite : 50)', async () => {
 });
 
 test('message personnalisé et clé stable', async () => {
-  assert.equal(alertMessage({ minutesBefore: 1440, message: 'à {lieu}, {quand} : {marche} ({inconnu})' }, { name: 'Dantokpa', locality: 'Cotonou', date: 'd', time: '06:30', verified: false }), 'À Cotonou, demain : le marché Dantokpa ({inconnu}) (Date estimée, à confirmer.)');
+  assert.equal(alertMessage({ minutesBefore: 1440, message: 'à {lieu}, {quand} : {marche} ({inconnu})' }, { name: 'Dantokpa', locality: 'Cotonou', date: 'd', time: '06:30' }), 'À Cotonou, demain : le marché Dantokpa ({inconnu})');
   assert.equal(await stableUuid('a'), await stableUuid('a'));
   assert.match(await stableUuid('a'), /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { db, SUPER_ADMIN_UID } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -7,19 +7,16 @@ import { api } from '../../lib/api';
 import { authError } from '../../lib/authErrors';
 import { formatDateTime } from '../../lib/dates';
 import PasswordInput from '../../components/PasswordInput';
-import { logAction } from './audit';
 
 export default function AdminsAdmin() {
   const { user } = useAuth();
   const [admins, setAdmins] = useState([]);
-  const [log, setLog] = useState([]);
   const [f, setF] = useState({ name: '', email: '', myPassword: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => onSnapshot(collection(db, 'admins'), (s) => setAdmins(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {}), []);
-  useEffect(() => { getDocs(query(collection(db, 'auditLog'), orderBy('at', 'desc'), limit(50))).then((s) => setLog(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => {}); }, [admins]);
 
   const create = async (e) => {
     e.preventDefault();
@@ -45,7 +42,6 @@ export default function AdminsAdmin() {
   const revoke = async (a) => {
     if (!confirm(`Retirer les droits d'administrateur à ${a.email} ? Son compte ne pourra plus accéder à l'administration.`)) return;
     await deleteDoc(doc(db, 'admins', a.id));
-    await logAction(user, 'admin.revoke', a.email);
   };
 
   return (
@@ -69,13 +65,6 @@ export default function AdminsAdmin() {
         <div className="field"><label htmlFor="mp">Votre mot de passe (confirmation)</label><PasswordInput id="mp" value={f.myPassword} onChange={set('myPassword')} /></div>
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Création…' : 'Créer le compte administrateur'}</button>
       </form>
-      <div className="card table-wrap">
-        <h3>Journal des actions</h3>
-        <table>
-          <thead><tr><th>Date</th><th>Admin</th><th>Action</th><th>Cible</th></tr></thead>
-          <tbody>{log.map((l) => <tr key={l.id}><td>{formatDateTime(l.at)}</td><td className="small">{l.email}</td><td>{l.action}</td><td className="small">{l.target}</td></tr>)}</tbody>
-        </table>
-      </div>
     </div>
   );
 }

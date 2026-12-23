@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../lib/seed';
 import { ALERT_CHOICES, ALERT_TAGS, alertMessage, defaultMessage } from '../../lib/alerts';
 import { authError } from '../../lib/authErrors';
-import { logAction } from './audit';
 
 export default function NotificationsAdmin() {
   const { user } = useAuth();
@@ -25,7 +24,6 @@ export default function NotificationsAdmin() {
     } catch (e) {
       return setMsg({ t: 'error', m: authError(e) });
     }
-    await logAction(user, 'settings.notifications');
     setMsg({ t: 'ok', m: 'Réglages enregistrés. Ils sont appliqués au prochain passage du planificateur (toutes les 5 min).' });
   };
 
@@ -45,7 +43,7 @@ export default function NotificationsAdmin() {
             </select>
           </div>
           <textarea className="input" rows="2" maxLength="300" aria-label={`Message de l'alerte n° ${i + 1}`} value={r.message ?? ''} placeholder={defaultMessage(r.minutesBefore)} onChange={(e) => upd('marketAlerts', i, 'message', e.target.value)} />
-          <p className="small muted" style={{ margin: '.3rem 0 0' }}>Aperçu : {alertMessage(r, { name: 'Marché de Lokossa', locality: 'Lokossa', date: 'Vendredi 15 janvier 2027', time: '08:00', verified: true })}</p>
+          <p className="small muted" style={{ margin: '.3rem 0 0' }}>Aperçu : {alertMessage(r, { name: 'Marché de Lokossa', locality: 'Lokossa', date: 'Vendredi 15 janvier 2027', time: '08:00' })}</p>
           </div>
         ))}
       </div>

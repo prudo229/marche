@@ -57,13 +57,12 @@ export default function MarketDetail() {
             <div className="card">
               <div className="row small" style={{ marginBottom: '.6rem' }}>
                 <strong>Prochain marché : {relativeDayLabel(next.date)}</strong>
-                <span className={`badge ${next.verified ? 'badge-ok' : 'badge-warn'}`}>{next.verified ? '✓ confirmée' : '≈ estimée'}</span>
               </div>
               <Countdown target={beninInstant(next.date, m.hours || '06:00')} />
               <p className="small muted" style={{ margin: '.6rem 0 0' }}>{formatDate(next.date)} · ouverture vers {m.hours || '06:00'}</p>
             </div>
           ) : (
-            <div className="alert alert-warn">Aucune date publiée pour l'instant. Suivez ce marché pour être prévenu dès qu'une date est confirmée.</div>
+            <div className="alert alert-warn">Aucune date publiée pour l'instant. Suivez ce marché pour être prévenu dès qu'une date est connue.</div>
           )}
           <div className="row">
             <FollowButton marketId={m.id} />
@@ -87,7 +86,6 @@ export default function MarketDetail() {
                     <strong>{formatDate(d.date)}</strong>
                     <div className="small muted">{relativeDayLabel(d.date)}</div>
                   </div>
-                  <span className={`badge ${d.verified ? 'badge-ok' : 'badge-warn'}`}>{d.verified ? 'confirmée' : 'estimée'}</span>
                 </li>
               );
             })}

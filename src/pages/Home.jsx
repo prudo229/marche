@@ -85,7 +85,7 @@ export default function Home() {
           <div>
             <div className="eyebrow">Comment ça marche</div>
             <div className="stack steps">
-              <div className="step"><strong>Une source unique et vérifiée</strong><br /><span className="muted">Chaque date est marquée « confirmée » ou « estimée ».</span></div>
+              <div className="step"><strong>Une source unique</strong><br /><span className="muted">Les prochains jours sont calculés à partir du rythme réel de chaque marché.</span></div>
               <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tapez une ville ou le nom d'un marché.</span></div>
               <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Sur votre téléphone 3 jours, 1 jour et 1 heure avant l'ouverture, ou par e-mail la veille.</span></div>
               <div className="step"><strong>Votre bloc-notes d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>

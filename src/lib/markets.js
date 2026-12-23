@@ -1,7 +1,7 @@
 // Marchés du cahier des charges, avec les jours d'animation communiqués par l'équipe le 22/12/2026.
 // Fichier copié dans functions/markets.js : le serveur s'en sert tant que la base est vide.
-// - `dates` : dates notées, considérées comme confirmées.
-// - `recurrence` : rythme habituel ; les dates calculées sont « estimées » tant qu'un admin ne les a pas confirmées.
+// - `dates` : dates notées, ajoutées au calendrier.
+// - `recurrence` : rythme habituel ; les jours suivants en sont déduits automatiquement.
 // - Les coordonnées sont celles du centre de la localité (à préciser par l'admin).
 // « Tous les 5 jours » se compte à la manière béninoise, jour du marché compris :
 // le marché suivant tombe donc 4 jours après (marché le 22 → le 26).

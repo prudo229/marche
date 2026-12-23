@@ -37,8 +37,8 @@ const withArticle = (name) => (/^(grand |petit )?marché/i.test(name) ? `le ${na
 const hour = (hhmm) => { const [h, m] = hhmm.split(':'); return `${h} h${m === '00' ? '' : ` ${m}`}`; };
 
 /** Remplit un modèle d'alerte. Une majuscule est mise en début de phrase. */
-export function alertMessage({ minutesBefore, message }, { name, locality, date, time, verified }) {
+export function alertMessage({ minutesBefore, message }, { name, locality, date, time }) {
   const values = { marche: withArticle(name), lieu: locality || '', date, heure: hour(time), quand: alertWhen(minutesBefore) };
   const text = (message?.trim() || defaultMessage(minutesBefore)).replace(/\{(\w+)\}/g, (tag, k) => values[k] ?? tag);
-  return upper(text.replace(/([.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase())) + (verified ? '' : ' (Date estimée, à confirmer.)');
+  return upper(text.replace(/([.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase()));
 }

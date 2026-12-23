@@ -39,20 +39,21 @@ export function formatShort(dateStr) {
 
 /**
  * Prochaines dates d'un marché, à partir d'aujourd'hui (inclus).
- * Renvoie [{ date, verified, source: 'confirmée' | 'estimée' }]
+ * Il suffit d'un jour où le marché s'est tenu et de son rythme : les jours suivants en sont déduits.
+ * Renvoie [{ date }]. Une date annulée est retirée, sans décaler les suivantes.
  */
 export function upcomingDates(market, { from = Date.now(), count = 4, horizonDays = 120 } = {}) {
   const today = beninDateStr(from);
   const map = new Map();
   for (const d of market.dates || []) {
-    if (d.date >= today && !d.cancelled) map.set(d.date, { date: d.date, verified: !!d.verified });
+    if (d.date >= today && !d.cancelled) map.set(d.date, { date: d.date });
   }
   const cancelled = new Set((market.dates || []).filter((d) => d.cancelled).map((d) => d.date));
   const rec = market.recurrence || { type: 'none' };
   if (rec.type === 'weekly' && rec.weekdays?.length) {
     for (let i = 0; i < horizonDays && map.size < count + 8; i++) {
       const ds = addDays(today, i);
-      if (rec.weekdays.includes(weekdayOf(ds)) && !map.has(ds) && !cancelled.has(ds)) map.set(ds, { date: ds, verified: false });
+      if (rec.weekdays.includes(weekdayOf(ds)) && !map.has(ds) && !cancelled.has(ds)) map.set(ds, { date: ds });
     }
   } else if (rec.type === 'interval' && rec.everyDays > 0 && rec.anchor) {
     const anchorMs = beninInstant(rec.anchor, '12:00');
@@ -60,13 +61,12 @@ export function upcomingDates(market, { from = Date.now(), count = 4, horizonDay
     let k = Math.ceil((todayMs - anchorMs) / (rec.everyDays * DAY));
     for (let i = 0; i < count + 8; i++, k++) {
       const ds = beninDateStr(anchorMs + k * rec.everyDays * DAY);
-      if (!map.has(ds) && !cancelled.has(ds)) map.set(ds, { date: ds, verified: false });
+      if (!map.has(ds) && !cancelled.has(ds)) map.set(ds, { date: ds });
     }
   }
   return [...map.values()]
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, count)
-    .map((d) => ({ ...d, source: d.verified ? 'confirmée' : 'estimée' }));
+    .slice(0, count);
 }
 
 export function nextDate(market, from = Date.now()) {

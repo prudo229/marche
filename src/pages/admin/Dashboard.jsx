@@ -3,11 +3,14 @@ import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { TRIAL_MS } from '../../lib/trial';
 import { formatDateTime, toMillis } from '../../lib/dates';
+import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
 
 const rows = async (q) => (await getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
 const num = (n) => n.toLocaleString('fr-FR');
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [s, setS] = useState(null);
   const [errors, setErrors] = useState([]);
   const [sync, setSync] = useState(null); // null : en cours, true : fait, false : serveur absent
@@ -37,20 +40,34 @@ export default function Dashboard() {
     });
   }, []);
 
-  useEffect(() => {
-    load();
-    fetch('/api/etat').then((r) => r.json()).then((e) => setSync(e.serveur === 'ok' && e.base === 'ok')).catch(() => setSync(false));
-  }, [load]);
+  // Affiche aussitôt les chiffres, puis retire les comptes supprimés dans Firebase et recompte.
+  const refresh = useCallback(async () => {
+    setSync(null);
+    await load();
+    try {
+      let removed = 0;
+      for (let i = 0; i < 40; i++) {
+        const r = await api('admin/comptes', {}, { user });
+        removed += r.removed;
+        if (!r.more) break;
+      }
+      if (removed) await load();
+      setSync(true);
+    } catch {
+      setSync(false);
+    }
+  }, [load, user]);
+  useEffect(() => { refresh(); }, [refresh]);
 
   if (!s) return <p className="muted">Chargement des statistiques…</p>;
   return (
     <div className="stack">
       {errors.length > 0 && <div className="alert alert-error">Certaines statistiques n'ont pas pu être lues : {errors.join(' ; ')}<br /><span className="small">Si le message parle de « permissions », publiez les règles Firestore du dépôt.</span></div>}
-      {sync === false && <div className="alert alert-warn">Le serveur MarketDay ne répond pas : les e-mails, notifications et paiements ne partent pas.</div>}
+      {sync === false && <div className="alert alert-warn">Les comptes supprimés n'ont pas pu être vérifiés : le nombre de clients peut être trop élevé. Touchez « Actualiser ».</div>}
       <div className="row"><details className="faq" style={{ flex: 1 }}>
         <summary>Comment lire ce tableau de bord ?</summary>
-        <p><strong>Clients inscrits</strong> : comptes confirmés, sans les administrateurs. <strong>Abonnés payants actifs</strong> : clients dont le paiement est encore valable. <strong>En mois gratuit</strong> : clients inscrits depuis moins de 30 jours sans paiement. <strong>Revenus</strong> : total des paiements validés par BATHOS Pay.</p>
-      </details><button className="btn btn-sm" onClick={load}>Actualiser</button></div>
+        <p><strong>Clients inscrits</strong> : comptes confirmés et toujours présents dans Firebase, sans les administrateurs. <strong>Abonnés payants actifs</strong> : clients dont le paiement est encore valable. <strong>En mois gratuit</strong> : clients inscrits depuis moins de 30 jours sans paiement. <strong>Revenus</strong> : total des paiements validés par BATHOS Pay.</p>
+      </details><button className="btn btn-sm" disabled={sync === null} onClick={refresh}>{sync === null ? 'Vérification…' : 'Actualiser'}</button></div>
       <div className="stats">{s.tiles.map(([l, v]) => <div className="card stat" key={l}><div className="v">{v}</div><div className="l">{l}</div></div>)}</div>
       <div className="card table-wrap">
         <h3>Dernières transactions</h3>

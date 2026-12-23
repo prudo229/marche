@@ -99,7 +99,7 @@ export async function runReminders(env, now = Date.now()) {
         await notify(users, {
           key: `${market.id}_${date.date}_${alert.key}`,
           title: `🧺 ${market.name}`,
-          body: alertMessage(alert, { name: market.name, locality: market.locality, date: formatDate(date.date), time, verified: date.verified }),
+          body: alertMessage(alert, { name: market.name, locality: market.locality, date: formatDate(date.date), time }),
           path: `/marches/${encodeURIComponent(market.id)}`,
           type: 'market',
           // Par e-mail : la veille, et seulement si le téléphone ne reçoit pas déjà les notifications.

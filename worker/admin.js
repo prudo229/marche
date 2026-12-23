@@ -35,7 +35,6 @@ export async function createAdmin(req, env) {
   const uid = user ? user.localId : (await identity(env, '', { email, ...account })).localId;
   if (user) await identity(env, ':update', { localId: uid, ...account });
   await createDoc(env, 'admins', uid, { email, name, grantedBy: by.uid, grantedByEmail: by.email, grantedAt: new Date() });
-  await createDoc(env, 'auditLog', crypto.randomUUID(), { uid: by.uid, email: by.email, action: 'admin.create', target: email, at: new Date() }).catch(() => {});
   try {
     const { oobLink } = await identity(env, ':sendOobCode', { requestType: 'PASSWORD_RESET', email, returnOobLink: true });
     await sendNow(env, email, inviteEmail(name, by.email, new URL(oobLink).searchParams.get('oobCode')));
@@ -49,14 +48,16 @@ export async function createAdmin(req, env) {
 // ---------- comptes supprimés dans Firebase Authentication ----------
 const HOUR = 3600000;
 const STATE = 'serverPrivate/cleanup';
-const PAGES = 3; // 300 profils contrôlés par passage
+const PAGES = 3; // environ 300 profils contrôlés par passage
 const MAX_REMOVED = 3; // limite d'appels du forfait gratuit ; la suite est traitée au passage suivant
 
 /** Parmi ces identifiants, ceux qui n'ont plus de compte de connexion. */
 async function missing(env, uids) {
   if (!uids.length) return [];
-  const { users = [] } = await identity(env, ':lookup', { localId: uids });
+  const { users = [] } = await identity(env, ':lookup', { localId: [...new Set([SUPER_ADMIN_UID, ...uids])] });
   const alive = new Set(users.map((u) => u.localId));
+  // Témoin : l'administrateur principal existe toujours. S'il manque, la réponse n'est pas fiable et rien n'est effacé.
+  if (!alive.has(SUPER_ADMIN_UID)) throw new Error('réponse de Firebase incomplète : aucun effacement');
   return uids.filter((u) => !alive.has(u));
 }
 
@@ -78,12 +79,10 @@ export async function cleanDeletedAccounts(env, now = Date.now()) {
   let pageToken = state.pageToken || '';
   let removed = 0, full = false;
   for (let i = 0; i < PAGES && !full; i++) {
-    const page = await listDocs(env, 'users', { pageToken, field: 'createdAt' }).catch((e) => { if (pageToken) return { docs: [], next: '' }; throw e; });
+    const page = await listDocs(env, 'users', { pageSize: 99, pageToken, field: 'createdAt' }).catch((e) => { if (pageToken) return { docs: [], next: '' }; throw e; });
     // Un profil tout récent peut précéder de peu son compte : on lui laisse une heure.
     const uids = page.docs.filter((d) => !(d.createdAt instanceof Date) || now - d.createdAt.getTime() > HOUR).map((d) => d.id);
     const gone = await missing(env, uids);
-    // Réponse anormale : on ne supprime rien plutôt que de vider la base par erreur.
-    if (uids.length > 10 && gone.length > uids.length / 2) throw new Error(`${gone.length} comptes sur ${uids.length} introuvables : aucun effacement, à vérifier`);
     for (const uid of gone) {
       if (removed >= MAX_REMOVED) { full = true; break; }
       if ((await missing(env, [uid])).length && uid !== SUPER_ADMIN_UID) { await erase(env, uid); removed++; }
@@ -95,8 +94,15 @@ export async function cleanDeletedAccounts(env, now = Date.now()) {
   if (removed < MAX_REMOVED) {
     const admins = (await listDocs(env, 'admins', { field: 'email' })).docs.map((d) => d.id);
     const gone = await missing(env, admins);
-    if (gone.length && !(admins.length > 10 && gone.length > admins.length / 2)) await deleteMany(env, gone.map((u) => `admins/${u}`));
+    if (gone.length) await deleteMany(env, gone.map((u) => `admins/${u}`));
   }
   if (removed || pageToken !== (state.pageToken || '')) await setDoc(env, STATE, { pageToken, at: new Date(now), removed });
-  return removed;
+  return { removed, more: full || Boolean(pageToken) };
+}
+
+/** Tableau de bord : retire les comptes supprimés avant de compter les clients. */
+export async function syncAccounts(req, env) {
+  const { uid } = await requireAdmin(req, env);
+  await limit(env, `comptes:${uid}`, 300, Date.now());
+  return cleanDeletedAccounts(env);
 }
