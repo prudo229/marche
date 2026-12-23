@@ -6,7 +6,7 @@ import Modal from '../../components/Modal';
 import { formatDateTime } from '../../lib/dates';
 import { asset } from '../../lib/asset';
 
-const STATUS = { approved: ['badge-ok', 'Payé'], pending: ['badge-warn', 'En attente'], declined: ['badge-danger', 'Refusé'], canceled: ['badge-danger', 'Annulé'], refunded: ['', 'Remboursé'] };
+const STATUS = { approved: ['badge-ok', 'Payé'], pending: ['badge-warn', 'En attente'], declined: ['badge-danger', 'Refusé'], canceled: ['badge-danger', 'Annulé'], refunded: ['', 'Remboursé'], anomalie: ['badge-danger', 'À vérifier'] };
 
 export function Receipt({ p }) {
   return (
@@ -19,7 +19,7 @@ export function Receipt({ p }) {
           <tr><th>Client</th><td>{p.customerName} — {p.email}</td></tr>
           <tr><th>Formule</th><td>{p.planName} ({p.days} jours)</td></tr>
           <tr><th>Montant</th><td><strong>{Number(p.amount).toLocaleString('fr-FR')} FCFA</strong></td></tr>
-          <tr><th>Réf. FedaPay</th><td>{p.transactionId}</td></tr>
+          <tr><th>Réf. BATHOS Pay</th><td>{p.transactionId || p.id}</td></tr>
           <tr><th>Période couverte</th><td>jusqu'au {formatDateTime(p.periodEnd)}</td></tr>
         </tbody>
       </table>

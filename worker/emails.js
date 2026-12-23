@@ -48,6 +48,14 @@ export const welcomeEmail = (firstName) => ({
   ],
   cta: { label: 'Choisir mes marchés', path: '/marches' },
 });
+export const receiptEmail = (firstName, { first, planName, amount, receipt, start, end }) => ({
+  subject: `Votre reçu MarketDay ${receipt}`,
+  title: first ? 'Votre abonnement est activé' : 'Votre abonnement est renouvelé',
+  paragraphs: [`Bonjour ${firstName || ''}`.trim() + ',', 'Nous confirmons la réception de votre paiement. Voici votre reçu :'],
+  rows: [['Formule', planName], ['Montant payé', `${String(amount).replace(/\B(?=(\d{3})+$)/g, ' ')} FCFA`], ['Début de la période', start], ['Valable jusqu’au', end], ['Reçu n°', receipt]],
+  cta: { label: 'Ouvrir mon espace', path: '/compte/paiements' },
+  after: ["Vous serez prévenu avant l'expiration. Le renouvellement n'est jamais automatique."],
+});
 export const supportEmail = (m) => ({
   subject: `Message client : ${String(m.subject || 'sans objet').slice(0, 80)}`,
   title: 'Nouveau message client',

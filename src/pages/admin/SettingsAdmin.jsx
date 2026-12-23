@@ -30,7 +30,7 @@ export default function SettingsAdmin() {
       {msg && <div className="alert alert-ok">{msg}</div>}
       <div className="card table-wrap">
         <h3>Formules d'abonnement</h3>
-        <p className="hint">Le prix est relu par le serveur au moment du paiement : modifier ici suffit. Minimum 100 FCFA (limite FedaPay).</p>
+        <p className="hint">Le prix est relu par le serveur au moment du paiement : modifier ici suffit. Vérifiez le montant minimum accepté par BATHOS Pay.</p>
         <table>
           <thead><tr><th>Identifiant</th><th>Nom</th><th>Prix (FCFA)</th><th>Durée (jours)</th><th>Mise en avant</th><th /></tr></thead>
           <tbody>

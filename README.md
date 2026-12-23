@@ -5,7 +5,7 @@ avec des rappels personnalisés, pour éviter les trajets inutiles.
 
 - **Site** : React + Vite, adapté mobile / tablette / ordinateur, installable comme application (PWA).
 - **Données et comptes** : Firebase (Authentication + Firestore), projet `marche-4e224`.
-- **Serveur** : Cloud Functions (paiement FedaPay vérifié, codes de confirmation, rappels automatiques, e-mails, notifications sur le téléphone).
+- **Serveur** : Cloudflare Workers, dossier `worker/` (paiement BATHOS Pay vérifié, codes de confirmation, rappels automatiques, e-mails, notifications sur le téléphone).
 
 ## Ce que contient le site
 
@@ -47,10 +47,10 @@ Le script se relance sans risque. Il :
 Tant que le serveur n'est pas installé, la confirmation du compte passe par un lien envoyé par Firebase
 (même délai de 2 minutes) et **aucun rappel ne part**.
 
-### 3. Paiements FedaPay
-- `firebase functions:secrets:set FEDAPAY_SECRET_KEY` puis `FEDAPAY_WEBHOOK_SECRET`.
-- Webhook à déclarer chez FedaPay : `https://europe-west1-marche-4e224.cloudfunctions.net/fedapayWebhook`
-- `FEDAPAY_ENV=live` dans `functions/.env` pour encaisser réellement, puis `firebase deploy --only functions`.
+### 3. Paiements BATHOS Pay
+- Secrets Cloudflare : `BATHOS_SECRET_KEY` et `BATHOS_WEBHOOK_SECRET`.
+- Webhook à déclarer chez BATHOS Pay : `https://marketday-benin.link229.workers.dev/api/paiement/bathos`
+- Le dossier `functions/` est l'ancienne version (Firebase, FedaPay) : il n'est plus utilisé.
 
 ### 4. Marchés
 Le site affiche le calendrier de `src/lib/markets.js` (copie identique dans `functions/markets.js`).
@@ -62,7 +62,7 @@ GitHub Pages reste publié à chaque envoi sur `main` (Settings › Pages › So
 L'adresse `marketday….web.app` se met à jour en relançant `deployer.sh`.
 
 ## Sécurité
-- Un abonnement n'est **jamais** activé par le navigateur : le serveur relit la transaction chez FedaPay,
+- Un abonnement n'est **jamais** activé par le navigateur : le serveur relit la transaction chez BATHOS Pay,
   vérifie le montant, et n'enregistre le paiement qu'une fois (idempotent).
 - Les règles Firestore empêchent un client de modifier son abonnement ou de se donner un rôle admin.
 - Nouveaux administrateurs : créés par un admin, avec ressaisie de son propre mot de passe, action journalisée.
@@ -81,7 +81,7 @@ npm run dev
 |---|---|---|
 | 1 | Politique de confidentialité | page `/confidentialite` (identité de l'éditeur à compléter dans Admin › Paramètres) |
 | 2 | Conditions générales | page `/conditions` + case à cocher obligatoire à l'inscription |
-| 3 | Clés secrètes hors du front-end | clés FedaPay et messagerie dans les secrets Cloud Functions ; la clé web Firebase est publique par nature (à restreindre aux domaines du site dans Google Cloud › Identifiants) |
+| 3 | Clés secrètes hors du front-end | clés BATHOS Pay et messagerie dans les secrets Cloudflare ; la clé web Firebase est publique par nature (à restreindre aux domaines du site dans Google Cloud › Identifiants) |
 | 4 | Forcer le HTTPS | redirection automatique dans `index.html` ; GitHub Pages : cocher « Enforce HTTPS » |
 | 5 | Bandeau de consentement cookies | inutile : aucun cookie publicitaire ni mesure d'audience, seulement le stockage indispensable au site |
 | 6 | Titres et descriptions méta | une page HTML générée par adresse (`scripts/postbuild.mjs`) + mise à jour à la navigation |

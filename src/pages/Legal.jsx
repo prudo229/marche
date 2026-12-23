@@ -29,7 +29,7 @@ export function Privacy() {
         <li><strong>Facultatif :</strong> identifiant technique fourni par votre navigateur si vous activez les notifications sur votre téléphone.</li>
         <li><strong>Service client :</strong> les messages que vous nous envoyez.</li>
         <li><strong>Utilisation du service :</strong> marchés suivis, bloc-notes d'achats, préférences de notification, signalements d'erreur.</li>
-        <li><strong>Paiements :</strong> formule, montant, date, statut et référence de transaction FedaPay. <strong>Nous ne voyons ni ne conservons jamais vos numéros de carte ou codes Mobile Money</strong> : ils sont saisis directement chez FedaPay.</li>
+        <li><strong>Paiements :</strong> formule, montant, date, statut et référence de transaction BATHOS Pay. <strong>Nous ne voyons ni ne conservons jamais vos numéros de carte ou codes Mobile Money</strong> : ils sont saisis directement chez BATHOS Pay.</li>
       </ul>
       <h2>3. Finalités et bases légales</h2>
       <ul>
@@ -39,7 +39,7 @@ export function Privacy() {
         <li>Sécurité et prévention de la fraude — intérêt légitime.</li>
       </ul>
       <h2>4. Destinataires</h2>
-      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (base de données, authentification, envoi d'e-mails), Cloudflare (hébergement), OneSignal (notifications sur le téléphone, si vous les activez), FedaPay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
+      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (base de données, authentification, envoi d'e-mails), Cloudflare (hébergement), OneSignal (notifications sur le téléphone, si vous les activez), BATHOS Pay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
       <h2>5. Durée de conservation</h2>
       <ul>
         <li>Compte : tant qu'il est actif, puis supprimé 2 ans après la dernière connexion.</li>
@@ -76,7 +76,7 @@ export function Terms() {
       </ul>
       <p>Les prix sont indiqués en francs CFA (XOF), toutes taxes comprises. L'abonnement n'est <strong>pas reconduit automatiquement</strong> : à l'expiration, vous êtes invité à renouveler. Un nouveau paiement s'ajoute à la période en cours, sans perte de jours.</p>
       <h2>7. Paiement</h2>
-      <p>Le paiement est traité par FedaPay (Mobile Money, carte bancaire). L'abonnement est activé automatiquement dès que FedaPay confirme la transaction. En cas de paiement débité sans activation, contactez-nous avec la référence de transaction : nous rétablirons l'accès après vérification.</p>
+      <p>Le paiement est traité par BATHOS Pay (Mobile Money, carte bancaire). L'abonnement est activé automatiquement dès que BATHOS Pay confirme la transaction. En cas de paiement débité sans activation, contactez-nous avec la référence de transaction : nous rétablirons l'accès après vérification.</p>
       <h2>8. Rétractation et remboursement</h2>
       <p>Le service étant accessible immédiatement après paiement, vous acceptez qu'il commence à être exécuté dès l'activation. Un remboursement peut être accordé en cas de double paiement ou de dysfonctionnement imputable à MarketDay.</p>
       <h2>9. Notifications</h2>

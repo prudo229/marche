@@ -114,7 +114,7 @@ export default function SubscribersAdmin() {
           <h4 style={{ marginTop: '1rem' }}>Historique des paiements</h4>
           {sel.paid.list.length === 0 ? <p className="muted small">Aucun paiement.</p> : (
             <table className="small">
-              <thead><tr><th>Date</th><th>Formule</th><th>Montant</th><th>Réf. FedaPay</th></tr></thead>
+              <thead><tr><th>Date</th><th>Formule</th><th>Montant</th><th>Réf. BATHOS Pay</th></tr></thead>
               <tbody>{sel.paid.list.map((p) => <tr key={p.id}><td>{formatDateTime(p.approvedAt || p.createdAt)}</td><td>{p.planName}</td><td>{Number(p.amount).toLocaleString('fr-FR')} FCFA</td><td>{p.transactionId}</td></tr>)}</tbody>
             </table>
           )}

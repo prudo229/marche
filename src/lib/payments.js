@@ -1,26 +1,17 @@
-import { httpsCallable } from 'firebase/functions';
-import { functions } from '../firebase';
+import { auth } from '../firebase';
+import { api } from './api';
 
-// Le paiement est créé et vérifié côté serveur (Cloud Functions + FedaPay).
+// Le paiement est créé et vérifié par le serveur MarketDay, auprès de BATHOS Pay.
 // Le navigateur ne peut jamais activer un abonnement lui-même.
 export async function startCheckout(planId) {
-  const call = httpsCallable(functions, 'createCheckout');
-  const returnUrl = `${location.origin}${import.meta.env.BASE_URL}paiement/retour`;
-  const { data } = await call({ planId, returnUrl });
-  if (!data?.url) throw new Error('Lien de paiement indisponible');
-  window.location.href = data.url;
+  const { url } = await api('paiement/creer', { planId }, { user: auth.currentUser });
+  window.location.href = url;
 }
-
-export async function verifyPayment(transactionId) {
-  const call = httpsCallable(functions, 'verifyPayment');
-  const { data } = await call({ transactionId });
-  return data;
-}
+export const verifyPayment = (ref) => api('paiement/verifier', { ref }, { user: auth.currentUser });
 
 export function paymentErrorMessage(e) {
   const code = e?.code || '';
-  if (code.includes('not-found') || code.includes('unavailable') || code.includes('internal'))
-    return "Le paiement en ligne n'est pas encore disponible. Réessayez un peu plus tard.";
+  if (code === 'api/not-found' || code === 'api/unavailable' || code === 'api/internal') return "Le paiement en ligne n'est pas encore disponible. Réessayez un peu plus tard.";
   if (code.includes('unauthenticated')) return 'Connectez-vous pour payer.';
   return e?.message || 'Le paiement a échoué.';
 }

@@ -1,7 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
-import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 // Configuration web Firebase (ces valeurs sont publiques par nature :
@@ -26,13 +25,11 @@ if (RECAPTCHA_SITE_KEY) {
 export const auth = getAuth(app);
 auth.languageCode = 'fr';
 export const db = getFirestore(app);
-export const functions = getFunctions(app, 'europe-west1');
 
 // Tests locaux avec les émulateurs Firebase (jamais actif sur le site publié).
 if (import.meta.env.VITE_EMULATORS) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  connectFunctionsEmulator(functions, '127.0.0.1', 5001);
 }
 
 // Administrateur principal, créé au lancement du projet dans Firebase.

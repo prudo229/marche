@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import { db, functions } from '../../firebase';
+import { db } from '../../firebase';
 import { TRIAL_MS } from '../../lib/trial';
 import { formatDateTime, toMillis } from '../../lib/dates';
 
@@ -40,18 +39,17 @@ export default function Dashboard() {
 
   useEffect(() => {
     load();
-    // Retire d'abord les profils dont le compte a été supprimé dans Firebase, puis recompte.
-    httpsCallable(functions, 'syncAccounts')().then(({ data }) => { setSync(true); if (data.removed) load(); }).catch(() => setSync(false));
+    fetch('/api/etat').then((r) => r.json()).then((e) => setSync(e.serveur === 'ok' && e.base === 'ok')).catch(() => setSync(false));
   }, [load]);
 
   if (!s) return <p className="muted">Chargement des statistiques…</p>;
   return (
     <div className="stack">
       {errors.length > 0 && <div className="alert alert-error">Certaines statistiques n'ont pas pu être lues : {errors.join(' ; ')}<br /><span className="small">Si le message parle de « permissions », publiez les règles Firestore du dépôt.</span></div>}
-      {sync === false && <div className="alert alert-warn">Le serveur MarketDay ne répond pas : les comptes supprimés dans Firebase restent comptés ici, et les e-mails, notifications et paiements ne partent pas. La mise en service est décrite dans le README.</div>}
+      {sync === false && <div className="alert alert-warn">Le serveur MarketDay ne répond pas : les e-mails, notifications et paiements ne partent pas.</div>}
       <div className="row"><details className="faq" style={{ flex: 1 }}>
         <summary>Comment lire ce tableau de bord ?</summary>
-        <p><strong>Clients inscrits</strong> : comptes confirmés, sans les administrateurs. <strong>Abonnés payants actifs</strong> : clients dont le paiement est encore valable. <strong>En mois gratuit</strong> : clients inscrits depuis moins de 30 jours sans paiement. <strong>Revenus</strong> : total des paiements validés par FedaPay.</p>
+        <p><strong>Clients inscrits</strong> : comptes confirmés, sans les administrateurs. <strong>Abonnés payants actifs</strong> : clients dont le paiement est encore valable. <strong>En mois gratuit</strong> : clients inscrits depuis moins de 30 jours sans paiement. <strong>Revenus</strong> : total des paiements validés par BATHOS Pay.</p>
       </details><button className="btn btn-sm" onClick={load}>Actualiser</button></div>
       <div className="stats">{s.tiles.map(([l, v]) => <div className="card stat" key={l}><div className="v">{v}</div><div className="l">{l}</div></div>)}</div>
       <div className="card table-wrap">

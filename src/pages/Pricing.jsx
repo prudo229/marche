@@ -51,7 +51,7 @@ export function PlanGrid() {
           </div>
         ))}
       </div>
-      <p className="hint center" style={{ marginTop: '1rem' }}>Paiement sécurisé par FedaPay (Mobile Money, carte). L'abonnement s'active dès confirmation du prestataire.</p>
+      <p className="hint center" style={{ marginTop: '1rem' }}>Paiement sécurisé par BATHOS Pay (Mobile Money, carte). L'abonnement s'active dès confirmation du prestataire.</p>
     </>
   );
 }

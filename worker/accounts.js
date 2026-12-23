@@ -13,7 +13,7 @@ const HOUR = 3600000;
 
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+export const sameText = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 function randomCode() {
   const max = 4294000000; // multiple de 1 000 000 : tous les codes ont la même probabilité
   for (;;) { const [n] = crypto.getRandomValues(new Uint32Array(1)); if (n < max) return String(n % 1000000).padStart(6, '0'); }
@@ -32,14 +32,14 @@ async function identity(env, action, body) {
 const findUser = async (env, email) => (await identity(env, ':lookup', { email: [email] })).users?.[0] || null;
 
 /** Au plus `max` demandes par heure et par clé. */
-async function limit(env, key, max, now) {
+export async function limit(env, key, max, now) {
   const slot = Math.floor(now / HOUR);
   const n = await increment(env, `rateLimits/${await sha(`${key}|${slot}`)}`, 'n', 1, { until: new Date((slot + 1) * HOUR) });
   if (n > max) throw new ApiError(429, 'resource-exhausted', 'Trop de demandes. Réessayez dans une heure.');
 }
 const ipOf = (req) => req.headers.get('CF-Connecting-IP') || 'inconnue';
 
-async function read(req) {
+export async function readJson(req) {
   if (Number(req.headers.get('Content-Length') || 0) > 5000) throw invalid('Demande trop longue.');
   const d = await req.json().catch(() => null);
   if (!d || typeof d !== 'object') throw invalid('Demande illisible.');
@@ -65,7 +65,7 @@ async function existing(env, email) {
 
 export async function requestCode(req, env) {
   if (!mailReady(env)) throw unavailable("L'envoi des codes n'est pas encore en service.");
-  const f = readPerson(await read(req));
+  const f = readPerson(await readJson(req));
   const now = Date.now();
   await limit(env, `ip:${ipOf(req)}`, 30, now);
   await limit(env, `code:${f.email}`, 5, now);
@@ -82,7 +82,7 @@ export async function requestCode(req, env) {
 }
 
 export async function confirmCode(req, env) {
-  const d = await read(req);
+  const d = await readJson(req);
   const f = readPerson(d);
   const password = String(d.password || '');
   if (password.length < 8 || password.length > 200 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) throw invalid('Mot de passe : 8 caractères minimum, avec une lettre et un chiffre.');
@@ -94,7 +94,7 @@ export async function confirmCode(req, env) {
   if (!(p?.expiresAt?.getTime() >= now)) throw expired;
   // Compté avant la comparaison : des essais simultanés ne donnent pas plus de 5 chances.
   if ((await increment(env, path, 'tries', 1)) > MAX_TRIES) throw expired;
-  if (!same(await sha(p.salt + String(d.code || '').replace(/\D/g, '')), p.hash)) throw new ApiError(403, 'wrong-code', 'Code incorrect. Vérifiez les 6 chiffres reçus par e-mail.');
+  if (!sameText(await sha(p.salt + String(d.code || '').replace(/\D/g, '')), p.hash)) throw new ApiError(403, 'wrong-code', 'Code incorrect. Vérifiez les 6 chiffres reçus par e-mail.');
 
   const user = await existing(env, f.email);
   const account = { password, displayName: `${f.firstName} ${f.lastName}`, emailVerified: true };
@@ -115,7 +115,7 @@ export async function confirmCode(req, env) {
 
 export async function requestReset(req, env) {
   if (!mailReady(env)) throw unavailable("L'envoi des e-mails n'est pas encore en service.");
-  const email = String((await read(req)).email || '').trim().toLowerCase();
+  const email = String((await readJson(req)).email || '').trim().toLowerCase();
   if (!isEmail(email)) throw invalid('Adresse e-mail invalide.');
   const now = Date.now();
   await limit(env, `reset-ip:${ipOf(req)}`, 20, now);

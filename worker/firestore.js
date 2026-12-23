@@ -50,7 +50,7 @@ export const decodeFields = (f) => Object.fromEntries(Object.entries(f || {}).ma
 
 // ---------- opérations ----------
 const root = (env) => `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
-const toDoc = (d) => ({ id: decodeURIComponent(d.name.split('/').pop()), ...decodeFields(d.fields) });
+const toDoc = (d) => Object.defineProperty({ id: decodeURIComponent(d.name.split('/').pop()), ...decodeFields(d.fields) }, 'updateTime', { value: d.updateTime }); // non énumérable : version du document, pour commit()
 
 async function call(env, path, { method = 'GET', body, accept = [] } = {}) {
   const res = await fetch(`https://firestore.googleapis.com/v1/${root(env)}${path}`, {
@@ -113,4 +113,22 @@ export async function increment(env, path, field, by, extra = {}) {
     updateTransforms: [{ fieldPath: field, increment: encode(by) }],
   }] } });
   return decode(data.writeResults[0].transformResults[0]);
+}
+
+/**
+ * Modifie les champs indiqués de plusieurs documents, tous ensemble ou aucun.
+ * `updateTime` : le document doit être resté tel qu'il a été lu. Renvoie false si l'un d'eux a changé entre-temps.
+ */
+export async function commit(env, writes) {
+  const { status, data } = await call(env, ':commit', { method: 'POST', accept: [400, 409], body: { writes: writes.map(({ path, fields, updateTime }) => ({
+    update: { name: `${root(env)}/${path}`, fields: encodeFields(fields) },
+    updateMask: { fieldPaths: Object.keys(fields) },
+    currentDocument: updateTime ? { updateTime } : { exists: true },
+  })) } });
+  if (status === 200) return true;
+  if (status === 409 || data?.error?.status === 'FAILED_PRECONDITION') return false;
+  throw new Error(`Firestore commit ${status}`);
+}
+export async function updateDoc(env, path, fields) {
+  if (!(await commit(env, [{ path, fields }]))) throw new Error('Firestore : document absent');
 }
