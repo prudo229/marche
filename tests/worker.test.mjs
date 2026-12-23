@@ -77,3 +77,19 @@ test('état du serveur et erreurs sans détail technique', async () => {
   assert.equal((await get('/api/moi'))[0], 401);
   assert.equal(await (await worker.fetch(new Request('https://x/faq'), env)).text(), 'site');
 });
+
+test("notification d'essai : seulement au compte connecté", async () => {
+  const e2 = { ...env, ONESIGNAL_APP_ID: 'app', ONESIGNAL_API_KEY: 'k', SITE_URL: 'https://x' };
+  const send = (t) => worker.fetch(new Request('https://x/api/notification-essai', { method: 'POST', headers: t ? { Authorization: `Bearer ${t}` } : {} }), e2);
+  const t = await signJwt(claims(), google.pem, 'k1');
+  let body, answer = { id: 'n1' }, status = 200;
+  firestore = (_u, init) => { body = JSON.parse(init.body); return Response.json(answer, { status }); };
+  assert.equal((await send()).status, 401);
+  assert.equal(body, undefined);
+  assert.equal((await send(t)).status, 200);
+  assert.deepEqual(body.include_aliases, { external_id: ['u1'] });
+  answer = { id: '', errors: ['All included players are not subscribed'] };
+  assert.equal((await send(t)).status, 409);
+  status = 403;
+  assert.equal((await send(t)).status, 500);
+});

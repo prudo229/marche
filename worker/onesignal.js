@@ -10,8 +10,10 @@ export async function stableUuid(key) {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-/** Envoie un même message à une liste d'utilisateurs (identifiants Firebase), 20 000 au plus par appel. */
+/** Envoie un même message à une liste d'utilisateurs (identifiants Firebase), 20 000 au plus par appel.
+ * Renvoie vrai si au moins un téléphone est concerné. */
 export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 6 * 3600 }) {
+  let reached = false;
   for (let i = 0; i < uids.length; i += 20000) {
     const res = await fetch('https://api.onesignal.com/notifications?c=push', {
       method: 'POST',
@@ -29,5 +31,7 @@ export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 
     });
     // 200 sans identifiant : aucun de ces utilisateurs n'a activé les notifications. Ce n'est pas une panne.
     if (!res.ok) throw new Error(`OneSignal ${res.status}`);
+    if ((await res.json().catch(() => ({}))).id) reached = true;
   }
+  return reached;
 }

@@ -71,3 +71,11 @@ export async function disablePush() {
   await (await load()).User.PushSubscription.optOut();
   localStorage.removeItem(FLAG);
 }
+
+/** Demande au serveur d'envoyer une notification d'essai à ce compte. */
+export async function testPush(user) {
+  const OneSignal = await load();
+  await OneSignal.login(user.uid);
+  const res = await fetch('/api/notification-essai', { method: 'POST', headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "L'essai n'a pas pu partir. Réessayez dans un instant.");
+}
