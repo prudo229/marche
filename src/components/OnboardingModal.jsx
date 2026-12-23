@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import Modal from './Modal';
-import PushSwitch from './PushSwitch';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 
@@ -41,7 +40,6 @@ export default function OnboardingModal() {
             </p>
           )}
         </div>
-        <PushSwitch />
         <div className="row">
           <Link to="/marches" className="btn btn-primary" onClick={done}>Choisir mes marchés</Link>
           <button className="btn" onClick={done}>Plus tard</button>

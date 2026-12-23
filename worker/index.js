@@ -3,7 +3,7 @@ import { requireUser } from './auth.js';
 import { getDoc } from './firestore.js';
 import { ApiError, json } from './http.js';
 import { flushMail, mailReady } from './mail.js';
-import { pushReady, sendPush } from './onesignal.js';
+import { pushReady } from './onesignal.js';
 import { runReminders } from './reminders.js';
 
 // Serveur MarketDay sur Cloudflare. Le site lui-même est servi directement depuis dist.
@@ -44,18 +44,6 @@ const routes = {
   'POST /api/inscription/code': async (req, env) => json(await requestCode(req, env)),
   'POST /api/inscription/confirmer': async (req, env) => json(await confirmCode(req, env)),
   'POST /api/mot-de-passe': async (req, env) => json(await requestReset(req, env)),
-
-  // Essai : une notification envoyée uniquement au compte connecté, une par minute au plus (même clé = ignorée par OneSignal).
-  'POST /api/notification-essai': async (req, env) => {
-    const { uid } = await requireUser(req, env);
-    if (!pushReady(env)) throw new ApiError(503, 'unavailable', "Le service de notification n'est pas encore en service.");
-    const reached = await sendPush(env, {
-      key: `essai:${uid}:${Math.floor(Date.now() / 60000)}`, uids: [uid], path: '/', ttl: 600,
-      title: 'MarketDay', body: 'Essai réussi : vos rappels de marché arriveront ici.',
-    });
-    if (!reached) throw new ApiError(409, 'no-device', "Ce téléphone n'est pas encore enregistré. Attendez quelques secondes, puis réessayez.");
-    return json({ envoye: true });
-  },
 };
 
 export default {

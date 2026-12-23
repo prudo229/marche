@@ -44,7 +44,13 @@ function load() {
   })().catch((e) => { ready = undefined; throw e; });
   return ready;
 }
-const enabledHere = () => pushPermission() === 'granted' && !!localStorage.getItem(FLAG);
+
+// Message « Autoriser les notifications » : reproposé 2 jours après « Plus tard », 30 jours après une désactivation volontaire.
+const ASK = 'jdm-push-ask';
+export const canAsk = () => Number(localStorage.getItem(ASK) || 0) < Date.now();
+export const askLater = (days = 2) => localStorage.setItem(ASK, String(Date.now() + days * 86400000));
+
+export const enabledHere = () => pushPermission() === 'granted' && !!localStorage.getItem(FLAG);
 
 /** Le serveur n'envoie pas en plus un e-mail à ceux qui reçoivent déjà les notifications. */
 async function tellServer(uid, phone) {
@@ -64,6 +70,7 @@ export async function enablePush(uid) {
   await OneSignal.login(uid);
   await OneSignal.User.PushSubscription.optIn();
   localStorage.setItem(FLAG, '1');
+  window.dispatchEvent(new Event('push-change'));
   await tellServer(uid, true);
 }
 
@@ -89,13 +96,6 @@ export async function detachPush(uid) {
 export async function disablePush(uid) {
   await (await load()).User.PushSubscription.optOut();
   localStorage.removeItem(FLAG);
+  askLater(30);
   await tellServer(uid, false);
-}
-
-/** Demande au serveur d'envoyer une notification d'essai à ce compte. */
-export async function testPush(user) {
-  const OneSignal = await load();
-  await OneSignal.login(user.uid);
-  const res = await fetch('/api/notification-essai', { method: 'POST', headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "L'essai n'a pas pu partir. Réessayez dans un instant.");
 }

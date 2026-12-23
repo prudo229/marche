@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import WelcomeIntro from './components/WelcomeIntro';
 import OnboardingModal from './components/OnboardingModal';
+import PushPrompt from './components/PushPrompt';
 import RequireAuth from './components/RequireAuth';
 import Home from './pages/Home';
 import Markets from './pages/Markets';
@@ -94,6 +95,7 @@ export default function App() {
         )}
       </main>
       <OnboardingModal />
+      <PushPrompt />
       <NotepadFab />
       <Footer />
     </>
