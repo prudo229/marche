@@ -14,6 +14,10 @@ export default function AdminsAdmin() {
   const [f, setF] = useState({ name: '', email: '', myPassword: '' });
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Le navigateur remplit tout seul les champs avec les identifiants de l'admin connecté.
+  // Ils restent donc verrouillés jusqu'à ce qu'on les touche.
+  const [touched, setTouched] = useState({});
+  const manual = (k) => ({ readOnly: !touched[k], onFocus: () => setTouched((t) => ({ ...t, [k]: true })) });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => onSnapshot(collection(db, 'admins'), (s) => setAdmins(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {}), []);
@@ -32,6 +36,7 @@ export default function AdminsAdmin() {
         ? { t: 'ok', m: `Compte administrateur créé. Un e-mail vient de partir à ${email} pour choisir son mot de passe (valable 1 heure).` }
         : { t: 'warn', m: `Compte administrateur créé, mais l'e-mail n'est pas parti. ${email} doit utiliser « Mot de passe oublié » sur la page de connexion.` });
       setF({ name: '', email: '', myPassword: '' });
+      setTouched({});
     } catch (e2) {
       setMsg({ t: 'error', m: ['auth/invalid-credential', 'auth/wrong-password'].includes(e2.code) ? 'Votre propre mot de passe (dernier champ) est incorrect.' : authError(e2) });
     } finally {
@@ -57,12 +62,12 @@ export default function AdminsAdmin() {
           </div>
         ))}
       </div>
-      <form className="card" onSubmit={create}>
+      <form className="card" onSubmit={create} autoComplete="off">
         <h3>Créer un compte administrateur</h3>
         <p className="hint">La personne reçoit un e-mail pour choisir elle-même son mot de passe. Utilisez une adresse qui n'a pas déjà un compte client.</p>
-        <div className="field"><label htmlFor="an">Nom complet</label><input id="an" className="input" required minLength={3} maxLength={80} value={f.name} onChange={set('name')} /></div>
-        <div className="field"><label htmlFor="ae">E-mail</label><input id="ae" className="input" type="email" required value={f.email} onChange={set('email')} /></div>
-        <div className="field"><label htmlFor="mp">Votre mot de passe (confirmation)</label><PasswordInput id="mp" value={f.myPassword} onChange={set('myPassword')} /></div>
+        <div className="field"><label htmlFor="an">Nom complet</label><input id="an" name="nouvel-admin-nom" autoComplete="off" {...manual('name')} className="input" required minLength={3} maxLength={80} value={f.name} onChange={set('name')} /></div>
+        <div className="field"><label htmlFor="ae">E-mail</label><input id="ae" name="nouvel-admin-adresse" autoComplete="off" {...manual('email')} className="input" type="email" required value={f.email} onChange={set('email')} /></div>
+        <div className="field"><label htmlFor="mp">Votre mot de passe (confirmation)</label><PasswordInput id="mp" name="confirmation-admin" autoComplete="new-password" {...manual('myPassword')} value={f.myPassword} onChange={set('myPassword')} /></div>
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Création…' : 'Créer le compte administrateur'}</button>
       </form>
     </div>

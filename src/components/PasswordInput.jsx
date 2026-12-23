@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
 // Champ mot de passe avec bouton « œil » pour afficher / masquer la saisie.
-export default function PasswordInput({ id, value, onChange, autoComplete = 'current-password', required = true, minLength }) {
+export default function PasswordInput({ id, value, onChange, autoComplete = 'current-password', required = true, minLength, ...rest }) {
   const [show, setShow] = useState(false);
   return (
     <div className="pw-wrap">
       <input
+        {...rest}
         id={id}
         className="input"
         type={show ? 'text' : 'password'}
