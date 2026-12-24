@@ -43,7 +43,7 @@ export async function sendNow(env, to, content, now = Date.now()) {
 
 /**
  * Met des e-mails en attente ; ils partent au passage suivant (5 minutes au plus).
- * rank : 0 avant 1, avant 2, avant 3. Le même identifiant n'est jamais mis deux fois en attente.
+ * rank : ordre d'envoi, 0 avant 1, avant 2a, avant 2b… Le même identifiant n'est jamais mis deux fois en attente.
  */
 export async function queueMail(env, rank, items, ttl = DAY, now = Date.now()) {
   if (!mailReady(env)) return;

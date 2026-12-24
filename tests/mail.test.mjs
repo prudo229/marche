@@ -190,7 +190,7 @@ test('quota : les rappels s\'arrêtent avant les codes', async () => {
   await assert.rejects(sendNow(env, 'a@x.co', { title: 'code' }, now), /Quota/);
 });
 
-test('rappels par e-mail : la veille seulement, et ceux sans notifications d\'abord', async () => {
+test('rappels par e-mail : les trois, comme sur le téléphone, et ceux sans notifications d\'abord', async () => {
   const at = (d, t) => beninInstant(d, t);
   docs['markets/lok'] = { name: 'Marché de Lokossa', locality: 'Lokossa', hours: '08:00', recurrence: { type: 'none' }, dates: [{ date: '2027-01-15', verified: true }] };
   const u = (o) => ({ createdAt: new Date(at('2027-01-01', '12:00')), followedMarkets: ['lok'], firstName: 'Awa', ...o });
@@ -201,9 +201,11 @@ test('rappels par e-mail : la veille seulement, et ceux sans notifications d\'ab
   docs['serverPrivate/reminders'] = { doneUntil: new Date(at('2027-01-12', '07:00')), errors: [] };
   let max = 0;
   for (let t = at('2027-01-12', '07:05'); t <= at('2027-01-15', '09:00'); t += 300000) { calls = 0; await runReminders(env, t); max = Math.max(max, calls); await flushMail(env, t); }
-  assert.deepEqual(inbox.map((m) => m.to), ['pionniermodeste@gmail.com', 'a@x.co', 'tel@x.co']);
-  assert.equal(inbox[0].replyTo, '<c@x.co>');
-  assert.match(inbox[1].text, /Rappel : le marché de Lokossa aura lieu demain à 08 h\./);
-  assert.match(inbox[1].text, /https:\/\/s\/marches\/lok/);
+  assert.deepEqual(inbox.map((m) => m.to), ['a@x.co', 'tel@x.co', 'pionniermodeste@gmail.com', 'a@x.co', 'tel@x.co', 'a@x.co', 'tel@x.co']);
+  assert.equal(inbox[2].replyTo, '<c@x.co>');
+  assert.match(inbox[0].text, /dans trois jours/);
+  assert.match(inbox[3].text, /Rappel : le marché de Lokossa aura lieu demain à 08 h\./);
+  assert.match(inbox[5].text, /commence dans une heure/);
+  assert.match(inbox[3].text, /https:\/\/s\/marches\/lok/);
   assert.ok(max < 40, `appels par passage : ${max}`);
 });

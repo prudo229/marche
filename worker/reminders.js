@@ -24,8 +24,8 @@ const DEFAULT_EXPIRY_REMINDERS = [
   { key: '1j', minutesBefore: 1440, enabled: true },
   { key: '2h', minutesBefore: 120, enabled: true },
 ];
-/** Gmail limite les envois : un seul e-mail par marché, celui le plus proche de la veille (jamais « dans une heure », lu trop tard). */
-const emailAlert = (alerts) => alerts.filter((a) => a.minutesBefore >= 720).sort((a, b) => Math.abs(a.minutesBefore - 1440) - Math.abs(b.minutesBefore - 1440))[0]?.key;
+/** Ordre d'envoi des e-mails de marché : le plus pressé d'abord, puis ceux qui n'ont pas les notifications sur leur téléphone. */
+const mailRank = (minutes) => (u) => `${minutes < 720 ? 2 : minutes <= 1440 ? 3 : 4}${u.notificationPrefs?.phone ? 'b' : 'a'}`;
 const ms = (d) => (d instanceof Date ? d.getTime() : 0);
 const trialEnd = (u) => ms(u.createdAt) + TRIAL_MS;
 const isActive = (u, now) => ms(u.subscription?.accessUntil) > now || (ms(u.createdAt) > 0 && trialEnd(u) > now);
@@ -77,11 +77,9 @@ export async function runReminders(env, now = Date.now()) {
     const phone = users.filter((u) => wants(u, 'push'));
     if (bell.length) await createMany(env, bell.map((u) => ({ path: `users/${u.id}/notifications/${key}`, fields: { title, body, type, path, read: false, createdAt: new Date(now) } })));
     if (phone.length && pushReady(env)) await sendPush(env, { key, uids: phone.map((u) => u.id), title, body, path, ttl });
-    const byMail = mail ? users.filter((u) => u.email && wants(u, 'email') && mail.to(u)) : [];
-    // En cas d'affluence, ceux qui n'ont pas les notifications sur leur téléphone passent en premier.
-    const rank = (u) => mail.rank + (mail.rank === 2 && u.notificationPrefs?.phone ? 1 : 0);
-    for (const r of new Set(byMail.map(rank))) {
-      await queueMail(env, r, byMail.filter((u) => rank(u) === r).map((u) => ({ id: `${key}_${u.id}`, to: u.email, content: { title, paragraphs: [`Bonjour ${u.firstName || ''}`.trim() + ',', body], cta: { label: mail.label, path }, after: ['Pour ne plus recevoir ces e-mails : Mon espace › Notifications.'] } })), mail.ttl, now);
+    const byMail = users.filter((u) => u.email && wants(u, 'email'));
+    for (const r of new Set(byMail.map(mail.rank))) {
+      await queueMail(env, r, byMail.filter((u) => mail.rank(u) === r).map((u) => ({ id: `${key}_${u.id}`, to: u.email, content: { title, paragraphs: [`Bonjour ${u.firstName || ''}`.trim() + ',', body], cta: { label: mail.label, path }, after: ['Pour ne plus recevoir ces e-mails : Mon espace › Notifications.'] } })), mail.ttl, now);
     }
     done.add(key);
     sent += users.length;
@@ -105,8 +103,8 @@ export async function runReminders(env, now = Date.now()) {
           path: `/marches/${encodeURIComponent(market.id)}`,
           type: 'market',
           ttl: Math.min(6 * 3600, alert.minutesBefore * 60), // jamais « dans une heure » après l'ouverture
-          // Par e-mail : la veille, à tous ceux qui l'ont gardé, car un téléphone peut bloquer une notification.
-          mail: alert.key === emailAlert(alerts) && { rank: 2, ttl: alert.minutesBefore * 45000, label: 'Voir le marché', to: () => true },
+          // Chaque rappel part aussi par e-mail ; passé les trois quarts du délai, il n'est plus envoyé.
+          mail: { rank: mailRank(alert.minutesBefore), ttl: alert.minutesBefore * 45000, label: 'Voir le marché' },
         });
       });
     }
@@ -127,7 +125,7 @@ export async function runReminders(env, now = Date.now()) {
         const slot = Math.ceil((at - shift) / SLOT);
         slots.set(slot, [...(slots.get(slot) || []), u]);
       }
-      for (const [slot, list] of slots) await notify(list, { ...message, key: `${label}_${slot}`, type: 'expiry', path: '/compte/abonnement', mail: !/2h$/.test(label) && { rank: 1, ttl: 12 * 3600000, label: 'Voir mon abonnement', to: () => true } });
+      for (const [slot, list] of slots) await notify(list, { ...message, key: `${label}_${slot}`, type: 'expiry', path: '/compte/abonnement', mail: { rank: () => 1, ttl: (/2h$/.test(label) ? 1.5 : 12) * 3600000, label: 'Voir mon abonnement' } });
     });
 
   for (const r of (settings.expiryReminders || DEFAULT_EXPIRY_REMINDERS).filter((x) => x.enabled)) {

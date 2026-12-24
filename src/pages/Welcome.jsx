@@ -11,7 +11,7 @@ const PROBLEMS = [
 ];
 const SOLUTIONS = [
   ['Un calendrier unique', 'Les prochains jours de chaque marché, avec un compte à rebours.'],
-  ['Une alerte avant l\'ouverture', 'Suivez vos marchés : vous êtes prévenu automatiquement sur votre téléphone, ou par e-mail la veille.'],
+  ['Une alerte avant l\'ouverture', 'Suivez vos marchés : vous êtes prévenu automatiquement sur votre téléphone et par e-mail.'],
   ['Une recherche par ville', 'Trouvez un marché, sa localité et sa position sur la carte.'],
   ['Un bloc-notes d\'achats', 'Produits, quantités et budget, toujours avec vous sur place.'],
 ];
