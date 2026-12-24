@@ -1,11 +1,13 @@
 // Titres et descriptions de chaque page (utilisés par le navigateur ET par le
 // script de build qui génère une page HTML par adresse pour les moteurs de recherche).
+import { LIST_INTRO, marketText } from './publicMarket.js';
+
 export const APP = 'MarketDay';
 export const DEFAULT_DESC = 'Tu ne connais pas le jour du marché de ta localité ? Calendrier des marchés du Bénin et alertes sur ton téléphone 3 jours, 1 jour et 1 heure avant chaque marché.';
 
 export const PAGES = {
-  '/': { title: `${APP} — Les jours de marché du Bénin`, description: DEFAULT_DESC },
-  '/marches': { title: `Marchés du Bénin par département | ${APP}`, description: 'Trouvez un marché par ville, département ou produit (légumes, céréales, igname…) et consultez ses prochaines dates.', noindex: true },
+  '/': { title: `Jours de marché au Bénin : calendrier et rappels | ${APP}`, description: DEFAULT_DESC },
+  '/marches': { title: `Quel jour est le marché ? Les marchés du Bénin | ${APP}`, description: `${LIST_INTRO} Dantokpa, Ouando, Lokossa, Comè, Glazoué, Savè, Parakou…` },
   '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin.', noindex: true },
   '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Active les rappels de marché par e-mail et sur ton téléphone, avec ton bloc-notes d'achats, à partir de 200 FCFA par mois.", noindex: true },
   '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les jours de marché : toutes les réponses.', noindex: true },
@@ -23,9 +25,6 @@ export const PAGES = {
 };
 
 export function marketMeta(m) {
-  return {
-    title: `${m.name} (${m.locality}) — jours de marché | ${APP}`,
-    noindex: true,
-    description: `Prochaines dates du ${m.name} à ${m.locality} (${m.department}) : compte à rebours, localisation et rappels. ${m.description || ''}`.slice(0, 300),
-  };
+  const t = marketText(m);
+  return { title: `${t.title} | ${APP}`, description: `${t.intro} ${t.about} Reçois une alerte avant le prochain jour de marché.`.replace(/\s+/g, ' ').slice(0, 300) };
 }

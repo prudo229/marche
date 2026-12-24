@@ -17,9 +17,9 @@ export default function Footer() {
         </div>
         <div className="small footer-links">
           <strong>Navigation</strong>
+          <Link to="/marches">Marchés par localité</Link>
           {user && (
             <>
-              <Link to="/marches">Marchés par localité</Link>
               <Link to="/calendrier">Calendrier</Link>
               <Link to="/tarifs">Abonnement</Link>
               <Link to="/faq">Questions fréquentes</Link>

@@ -380,6 +380,11 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
 .np-status { margin: .8rem 0 0; }
 
 /* Présentation avant inscription */
+.market-links { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.market-links .card { display: flex; gap: .9rem; align-items: center; padding: .7rem; height: 100%; text-decoration: none; color: inherit; }
+.market-links .card:hover strong { text-decoration: underline; }
+.market-links img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; flex: none; }
+.market-links .card > span > * { display: block; }
 .origin { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; border-left: 6px solid var(--primary); }
 .origin > span { font-size: 2rem; line-height: 1; }
 .origin h3 { margin: 0 0 .3rem; }

@@ -4,25 +4,18 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { PAGES, marketMeta } from '../src/lib/pageMeta.js';
+import { fillPage, siteSchema, sitemapXml } from '../src/lib/pageHtml.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 
 const DIST = 'dist';
 const SITE = (process.env.SITE_URL || 'https://marketday-benin.link229.workers.dev').replace(/\/$/, '');
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function render(path, { title, description, noindex }) {
-  const url = SITE + (path === '/' ? '/' : path);
-  return template
-    .replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(description)}`)
-    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
-    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`)
-    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
-    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/(<meta name="robots" content=")[^"]*/, `$1${noindex ? 'noindex' : 'index, follow'}`)
+const render = (path, meta) =>
+  fillPage(template, { ...meta, url: SITE + path, ...(path === '/' ? { schema: siteSchema(SITE), body: homeHtml } : {}) })
     .replace(/https:\/\/marketday-benin\.link229\.workers\.dev\//g, SITE + '/');
-}
+// Contenu de l'accueil, lisible avant le démarrage de l'application (Google, aperçus de liens).
+const homeHtml = `<div style="max-width:760px;margin:0 auto;padding:1.5rem;font-family:sans-serif;line-height:1.6"><h1>Le bon marché, le bon jour.</h1><p>Étudiant, acheteur ou commerçant, tu sais quel jour se tient le marché de ta localité, et tu es prévenu avant l'ouverture.</p><p><a href="/marches">Voir les marchés du Bénin</a> · <a href="/inscription">Créer mon compte gratuit</a></p></div>`;
 
 function write(path, html) {
   const file = path === '/' ? join(DIST, 'index.html') : join(DIST, `${path}.html`);
@@ -42,14 +35,7 @@ writeFileSync(join(DIST, '404.html'), render('/404', { title: 'Page introuvable 
 
 const today = new Date().toISOString().slice(0, 10);
 const indexable = Object.entries(pages).filter(([, m]) => !m.noindex).map(([p]) => p);
-writeFileSync(
-  join(DIST, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    indexable
-      .map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><changefreq>${p.startsWith('/marches') || p === '/calendrier' ? 'daily' : 'monthly'}</changefreq><priority>${p === '/' ? '1.0' : p.startsWith('/marches') ? '0.8' : '0.5'}</priority></url>`)
-      .join('\n') +
-    `\n</urlset>\n`
-);
+writeFileSync(join(DIST, 'sitemap.xml'), sitemapXml(SITE, indexable, today)); // secours : le serveur en fournit une à jour
 writeFileSync(
   join(DIST, 'robots.txt'),
   `User-agent: *\nAllow: /\nDisallow: ${new URL(SITE).pathname.replace(/\/$/, '')}/compte\nDisallow: ${new URL(SITE).pathname.replace(/\/$/, '')}/admin\nDisallow: ${new URL(SITE).pathname.replace(/\/$/, '')}/paiement\n\nSitemap: ${SITE}/sitemap.xml\n`

@@ -5,10 +5,13 @@ import MarketMap from '../components/LazyMap';
 import { LoadingCards } from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { searchMarkets } from '../lib/search';
+import { PAGES } from '../lib/pageMeta';
+import { usePageMeta } from '../lib/usePageMeta';
 
 
 export default function Markets() {
   const { markets, loadingMarkets, fallback } = useData();
+  usePageMeta(PAGES['/marches']);
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
   const [view, setView] = useState('liste');

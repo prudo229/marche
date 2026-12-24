@@ -9,13 +9,17 @@ const KEY = 'md-calendrier';
 function readSaved() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d?.markets) && d.markets.length ? d : null; } catch { return null; }
 }
+/** Calendrier joint à la page par le serveur (pages publiques) : le plus récent, sans attendre la base. */
+function readSent() {
+  try { const l = JSON.parse(document.getElementById('md-marches').textContent); return l.length ? l : null; } catch { return null; }
+}
 const save = (patch) => { try { localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...patch })); } catch { /* stockage plein ou bloqué */ } };
 /** Prix de la formule d'un mois la moins chère, jamais une moyenne. */
 const cheapest = (plans) => { const p = plans.filter((x) => x.days <= 31).map((x) => x.price); return p.length ? Math.min(...p) : 200; };
 
 export function DataProvider({ children }) {
   const [saved] = useState(readSaved);
-  const [markets, setMarkets] = useState(saved?.markets || null);
+  const [markets, setMarkets] = useState(() => readSent() || saved?.markets || null);
   const [fallback, setFallback] = useState(false);
   const [plans, setPlans] = useState(saved?.plans || DEFAULT_PLANS);
   const [general, setGeneral] = useState({});
@@ -24,7 +28,7 @@ export function DataProvider({ children }) {
     let alive = true;
     const stops = [];
     const unreachable = () => {
-      if (saved || !alive) return; // hors connexion : on garde le dernier calendrier reçu
+      if (saved || readSent() || !alive) return; // hors connexion : on garde le dernier calendrier reçu
       setMarkets(SEED_MARKETS);
       setFallback(true);
     };
@@ -35,7 +39,7 @@ export function DataProvider({ children }) {
           const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => !m.hidden);
           // Tant que l'admin n'a pas importé les marchés, on affiche ceux du cahier des charges.
           if (!list.length) {
-            if (snap.metadata.fromCache && saved) return;
+            if (snap.metadata.fromCache && (saved || readSent())) return;
             setMarkets(SEED_MARKETS);
             return setFallback(true);
           }

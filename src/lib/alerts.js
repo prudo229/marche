@@ -33,7 +33,7 @@ export function alertWhen(min) {
   return `dans ${min} minutes`;
 }
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const withArticle = (name) => (/^(grand |petit )?marché/i.test(name) ? `le ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `le marché ${name}`);
+export const withArticle = (name) => (/^(grand |petit )?marché/i.test(name) ? `le ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `le marché ${name}`);
 const hour = (hhmm) => { const [h, m] = hhmm.split(':'); return `${h} h${m === '00' ? '' : ` ${m}`}`; };
 
 /** Remplit un modèle d'alerte. Une majuscule est mise en début de phrase. */

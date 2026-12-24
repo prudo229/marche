@@ -19,6 +19,7 @@ export default function Header() {
         <Logo />
         <span className="spacer" />
         <nav className={`nav ${open ? 'open' : ''}`} onClick={close}>
+          {!user && <NavLink to="/marches">Marchés</NavLink>}
           {user && (
             <>
               <NavLink to="/" end className={({ isActive }) => `only-menu ${isActive ? 'active' : ''}`}>Accueil</NavLink>

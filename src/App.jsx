@@ -29,6 +29,7 @@ const Account = lazy(loadAccount);
 const Admin = lazy(loadAdmin);
 const Notepad = lazy(loadNotepad);
 const MarketDetail = lazy(loadMarket);
+const PublicMarkets = lazy(() => import('./pages/PublicMarkets'));
 const Install = lazy(() => import('./pages/Install'));
 const NewPassword = lazy(() => import('./pages/NewPassword'));
 const PaymentReturn = lazy(() => import('./pages/PaymentReturn'));
@@ -61,7 +62,7 @@ export default function App() {
     last.current = pathname;
     if (nav !== 'POP' && !same) window.scrollTo(0, 0);
   }, [pathname, nav]);
-  usePageMeta(pathname.startsWith('/marches/') ? null : undefined);
+  usePageMeta(pathname.startsWith('/marches') ? null : undefined);
   // Garde l'e-mail du profil aligné après un changement d'adresse confirmé.
   useEffect(() => {
     if (user && profile && user.email && profile.email !== user.email) updateUser(user.uid, { email: user.email }).catch(() => {});
@@ -88,7 +89,13 @@ export default function App() {
         {loading ? (
           <Loading cards={3} />
         ) : !user && !PUBLIC.includes(pathname) ? (
-          pathname === '/' ? <Welcome /> : <Navigate to="/" replace state={{ from: pathname }} />
+          pathname === '/' ? <Welcome /> : /^\/marches(\/|$)/.test(pathname) ? (
+            <ErrorBoundary page={pathname}>
+              <Suspense fallback={<Loading />}>
+                <Routes>{['/marches', '/marches/:id'].map((p) => <Route key={p} path={p} element={<PublicMarkets />} />)}</Routes>
+              </Suspense>
+            </ErrorBoundary>
+          ) : <Navigate to="/" replace state={{ from: pathname }} />
         ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/nouveau-mot-de-passe'].includes(pathname) ? (
           <VerifyEmail key={user.uid} user={user} />
         ) : (

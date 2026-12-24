@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import MarketCarousel3D from '../components/MarketCarousel3D';
 import InstallButton from '../components/InstallButton';
+import MarketLinks from '../components/MarketLinks';
 import { useData } from '../context/DataContext';
 import { asset } from '../lib/asset';
 
@@ -36,7 +37,7 @@ export default function Welcome() {
               <Link to="/connexion" state={state} className="btn btn-lg">J'ai déjà un compte</Link>
             </div>
           </div>
-          <MarketCarousel3D markets={preview} to="/inscription" />
+          <MarketCarousel3D markets={preview} />
         </div>
       </section>
 
@@ -65,6 +66,13 @@ export default function Welcome() {
             </ul>
           </div>
           <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', width: '100%' }} loading="lazy" />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <h2>Les marchés que nous suivons</h2>
+          <MarketLinks markets={preview} />
         </div>
       </section>
 

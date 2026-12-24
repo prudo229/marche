@@ -7,6 +7,7 @@ import { flushMail, mailReady } from './mail.js';
 import { bathosWebhook, checkPayment, createPayment, paymentsReady, recheckPayments } from './payments.js';
 import { pushReady } from './onesignal.js';
 import { runReminders } from './reminders.js';
+import { publicPage } from './seo.js';
 
 // Serveur MarketDay sur Cloudflare. Le site lui-même est servi directement depuis dist.
 let etat = { until: 0 }; // réponse gardée une minute : cette adresse publique ne doit pas épuiser le quota de la base
@@ -71,7 +72,9 @@ export default {
 
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!pathname.startsWith('/api/')) {
+      return publicPage(request, env).catch((e) => { console.error(pathname, e.message); return env.ASSETS.fetch(request); });
+    }
     try {
       const handler = routes[`${request.method} ${pathname}`];
       if (!handler) throw new ApiError(404, 'not-found', 'Adresse inconnue.');

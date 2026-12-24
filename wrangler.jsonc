@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     // 404.html contient l'application : elle affiche la bonne page ou « Ce marché est fermé… ».
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/marches", "/marches/*", "/sitemap.xml"]
   },
   "triggers": { "crons": ["*/5 * * * *"] }, // rappels automatiques
   "vars": {
