@@ -43,15 +43,15 @@ export const inviteEmail = (name, by, oobCode) => ({
 });
 export const welcomeEmail = (firstName) => ({
   subject: 'Bienvenue sur MarketDay',
-  title: `Bienvenue ${firstName}, votre compte est confirmé`,
+  title: `Bienvenue ${firstName}, ton compte est confirmé`,
   paragraphs: [
-    'MarketDay réunit les jours de marché du Bénin en un seul endroit, pour vous éviter les déplacements inutiles.',
-    'Votre premier mois est offert : toutes les fonctionnalités sont ouvertes pendant 30 jours, sans engagement.',
+    "Tes vivres sont finis, ou tu viens de t'installer dans une zone, et tu ne connais pas le jour du marché ? MarketDay est là pour toi.",
+    'Ton premier mois est offert : toutes les fonctionnalités sont ouvertes pendant 30 jours, sans engagement.',
   ],
   list: [
-    "Suivez vos marchés avec l'étoile ★ pour être prévenu avant leur ouverture.",
-    'Activez les notifications sur votre téléphone dans Mon espace › Notifications.',
-    'Préparez vos achats dans votre bloc-notes.',
+    "Suis tes marchés avec l'étoile ★ pour être prévenu avant leur ouverture.",
+    'Active les notifications sur ton téléphone dans Mon espace › Notifications.',
+    'Prépare tes achats dans ton bloc-notes.',
   ],
   cta: { label: 'Choisir mes marchés', path: '/marches' },
 });

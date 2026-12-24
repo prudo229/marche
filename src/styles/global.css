@@ -380,6 +380,10 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
 .np-status { margin: .8rem 0 0; }
 
 /* Présentation avant inscription */
+.origin { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; border-left: 6px solid var(--primary); }
+.origin > span { font-size: 2rem; line-height: 1; }
+.origin h3 { margin: 0 0 .3rem; }
+.origin p { margin: 0; max-width: 70ch; }
 .solution-list { list-style: none; padding: 0; margin: 1.2rem 0 0; }
 .solution-list li { display: flex; flex-direction: column; padding: .9rem 0; border-top: 1px solid var(--border); }
 .solution-list li:last-child { border-bottom: 1px solid var(--border); }
@@ -415,3 +419,5 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
   .footer { padding-bottom: 5.5rem; }
 }
 .cal-item:last-child { border-bottom: 0; }
+
+h1, h2, h3 { text-wrap: balance; }

@@ -1,13 +1,13 @@
 // Titres et descriptions de chaque page (utilisés par le navigateur ET par le
 // script de build qui génère une page HTML par adresse pour les moteurs de recherche).
 export const APP = 'MarketDay';
-export const DEFAULT_DESC = 'Les jours de marché du Bénin en un seul endroit : calendrier, comptes à rebours et alertes sur votre téléphone 3 jours, 1 jour et 1 heure avant chaque marché.';
+export const DEFAULT_DESC = 'Tu ne connais pas le jour du marché de ta localité ? Calendrier des marchés du Bénin et alertes sur ton téléphone 3 jours, 1 jour et 1 heure avant chaque marché.';
 
 export const PAGES = {
   '/': { title: `${APP} — Les jours de marché du Bénin`, description: DEFAULT_DESC },
   '/marches': { title: `Marchés du Bénin par département | ${APP}`, description: 'Trouvez un marché par ville, département ou produit (légumes, céréales, igname…) et consultez ses prochaines dates.', noindex: true },
   '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin.', noindex: true },
-  '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Activez les rappels de marché par e-mail et sur votre téléphone, avec votre bloc-notes d'achats, à partir de 200 FCFA par mois.", noindex: true },
+  '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Active les rappels de marché par e-mail et sur ton téléphone, avec ton bloc-notes d'achats, à partir de 200 FCFA par mois.", noindex: true },
   '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les jours de marché : toutes les réponses.', noindex: true },
   '/installer': { title: `Installer l'application | ${APP}`, description: "Installez MarketDay sur votre téléphone Android ou iPhone, ou sur votre ordinateur, en quelques secondes." },
   '/confidentialite': { title: `Politique de confidentialité | ${APP}`, description: 'Quelles données MarketDay collecte, pourquoi, combien de temps et comment exercer vos droits.' },
@@ -20,7 +20,7 @@ export const PAGES = {
   '/compte': { title: `Mon espace | ${APP}`, description: '', noindex: true },
   '/admin': { title: `Administration | ${APP}`, description: '', noindex: true },
   '/paiement': { title: `Paiement | ${APP}`, description: '', noindex: true },
-  '/inscription': { title: `Créer un compte gratuit | ${APP}`, description: 'Créez votre compte MarketDay gratuitement et suivez vos marchés préférés.' },
+  '/inscription': { title: `Créer un compte gratuit | ${APP}`, description: 'Crée ton compte MarketDay gratuitement et suis tes marchés préférés.' },
 };
 
 export function marketMeta(m) {

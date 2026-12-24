@@ -12,7 +12,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="muted small" style={{ marginTop: '.8rem' }}>
-            Les jours de marché du Bénin réunis en un seul endroit, avec des alertes sur votre téléphone avant chaque marché.
+            Les jours de marché du Bénin réunis en un seul endroit, avec des alertes sur ton téléphone avant chaque marché.
           </p>
         </div>
         <div className="small footer-links">
@@ -34,7 +34,7 @@ export default function Footer() {
           <strong>Nous contacter</strong>
           <p><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
           <strong>Une date incorrecte ?</strong>
-          <p className="muted">Signalez-la depuis la fiche du marché : l'équipe vérifie chaque retour avant de mettre à jour le calendrier.</p>
+          <p className="muted">Signale-la depuis la fiche du marché : l'équipe vérifie chaque retour avant de mettre à jour le calendrier.</p>
           <InstallButton />
           <p className="muted" style={{ marginTop: '1rem' }}>© {new Date().getFullYear()} MarketDay, par {TEAM}</p>
         </div>

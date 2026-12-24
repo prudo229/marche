@@ -49,18 +49,18 @@ export default function PushPrompt() {
   const blocked = pushSupported() && pushPermission() === 'denied';
 
   return (
-    <Modal title="🔔 Activez vos rappels" onClose={close} keepOpen>
+    <Modal title="🔔 Active tes rappels" onClose={close} keepOpen>
       {iosToInstall ? (
-        <p>Sur iPhone, les notifications fonctionnent une fois MarketDay ajouté à l'écran d'accueil. Ouvrez ensuite l'application depuis son icône.</p>
+        <p>Sur iPhone, les notifications fonctionnent une fois MarketDay ajouté à l'écran d'accueil. Ouvre ensuite l'application depuis son icône.</p>
       ) : blocked ? (
-        <p>Les notifications sont bloquées pour MarketDay. Touchez l'icône à gauche de l'adresse du site, puis « Autorisations » › « Notifications » › « Autoriser », et rechargez la page.</p>
+        <p>Les notifications sont bloquées pour MarketDay. Touche l'icône à gauche de l'adresse du site, puis « Autorisations » › « Notifications » › « Autoriser », et recharge la page.</p>
       ) : (
-        <p>Autorisez MarketDay à vous envoyer une notification 3 jours, 1 jour et 1 heure avant vos marchés, même quand l'application est fermée.</p>
+        <p>Autorise MarketDay à t'envoyer une notification 3 jours, 1 jour et 1 heure avant tes marchés, même quand l'application est fermée.</p>
       )}
       {err && !blocked && <div className="alert alert-error" role="alert">{err}</div>}
       <div className="modal-actions">
         {iosToInstall ? <Link to="/installer" className="btn btn-primary" onClick={close}>Voir comment faire</Link>
-          : !blocked && <button className="btn btn-primary" disabled={busy} onClick={allow}>{busy ? 'Touchez « Autoriser »…' : 'Autoriser les notifications'}</button>}
+          : !blocked && <button className="btn btn-primary" disabled={busy} onClick={allow}>{busy ? 'Touche « Autoriser »…' : 'Autoriser les notifications'}</button>}
         <button className="btn" disabled={busy} onClick={close}>Plus tard</button>
       </div>
     </Modal>

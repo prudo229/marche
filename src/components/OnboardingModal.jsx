@@ -19,17 +19,17 @@ export default function OnboardingModal() {
   return (
     <Modal title={`Bienvenue, ${profile.firstName || ''} 👋`} onClose={done}>
       <div className="stack">
-        <p>Votre compte est prêt. Voici ce que vous pouvez faire :</p>
+        <p>Ton compte est prêt. Tu ne rateras plus le jour du marché ! Voici ce que tu peux faire :</p>
         <ul>
-          <li><strong>Consulter</strong> les jours de marché et leurs comptes à rebours.</li>
-          <li><strong>Suivre</strong> vos marchés (★) pour recevoir une alerte 3 jours, 1 jour et 1 heure avant.</li>
-          <li><strong>Noter</strong> vos achats dans votre bloc-notes.</li>
-          <li><strong>Recevoir</strong> les alertes sur votre téléphone et par e-mail (modifiable dans Mon espace › Notifications).</li>
+          <li><strong>Consulter</strong> les jours de marché de ta localité et leurs comptes à rebours.</li>
+          <li><strong>Suivre</strong> tes marchés (★) pour recevoir une alerte 3 jours, 1 jour et 1 heure avant.</li>
+          <li><strong>Noter</strong> tes achats dans ton bloc-notes.</li>
+          <li><strong>Recevoir</strong> les alertes sur ton téléphone et par e-mail (modifiable dans Mon espace › Notifications).</li>
         </ul>
         <div className="card" style={{ background: 'var(--surface-2)' }}>
           <strong>📱 Installer l'application</strong>
           <p className="small muted" style={{ margin: '.3rem 0 .6rem' }}>
-            Ajoutez MarketDay à l'écran d'accueil de votre téléphone pour l'ouvrir comme une application, même avec une connexion faible.
+            Ajoute MarketDay à l'écran d'accueil de ton téléphone pour l'ouvrir comme une application, même avec une connexion faible.
           </p>
           {installEvt ? (
             <button className="btn btn-accent btn-sm" onClick={() => installEvt.prompt()}>Installer</button>

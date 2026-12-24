@@ -106,7 +106,7 @@ export async function confirmCode(req, env) {
     deleteMany(env, [path]),
     queueMail(env, 1, [{ id: `bienvenue_${uid}`, to: f.email, content: welcomeEmail(f.firstName) }]),
     createMany(env, [{ path: `users/${uid}/notifications/bienvenue`, fields: {
-      title: `Bienvenue sur MarketDay, ${f.firstName} !`, body: 'Votre premier mois est offert. Suivez vos marchés (★) pour être prévenu avant leur ouverture.',
+      title: `Bienvenue sur MarketDay, ${f.firstName} !`, body: 'Ton premier mois est offert. Suis tes marchés (★) pour être prévenu avant leur ouverture.',
       type: 'welcome', path: '/marches', read: false, createdAt: new Date(),
     } }]),
   ]);

@@ -32,10 +32,10 @@ export default function Home() {
         <div className="blob" style={{ width: 300, height: 300, background: 'var(--primary)', bottom: -100, left: -80 }} />
         <div className="container hero-grid">
           <div>
-            <div className="eyebrow">Bénin · commerçants, acheteurs, habitants</div>
+            <div className="eyebrow">Bénin · étudiants, acheteurs, commerçants</div>
             <h1 className="title-3d">Le bon marché,<br /><span className="hl">le bon jour.</span></h1>
             <p className="lead">
-              Consultez les jours de marché, suivez vos marchés préférés et recevez une alerte sur votre téléphone 3 jours, 1 jour et 1 heure avant l'ouverture.
+              Trouve le jour du marché de ta localité, suis tes marchés préférés et reçois une alerte sur ton téléphone 3 jours, 1 jour et 1 heure avant l'ouverture.
             </p>
             <form className="searchbar" onSubmit={(e) => { e.preventDefault(); navigate(`/marches?q=${encodeURIComponent(q)}`); }} role="search">
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ville ou nom du marché" aria-label="Rechercher un marché" />
@@ -58,7 +58,7 @@ export default function Home() {
         <section className="container" style={{ marginTop: '-1rem', position: 'relative', zIndex: 2 }}>
           <Link to="/bloc-notes" className="card notepad-promo">
             <span className="notepad-icon" aria-hidden="true">📝</span>
-            <span><strong>Mon bloc-notes du marché</strong><br /><span className="muted small">Notez ce que vous voulez acheter (quantité, prix prévu) pour ne rien oublier sur place.</span></span>
+            <span><strong>Mon bloc-notes du marché</strong><br /><span className="muted small">Note ce que tu veux acheter (quantité, prix prévu) pour ne rien oublier sur place.</span></span>
             <span className="btn btn-primary btn-sm">Ouvrir</span>
           </Link>
         </section>
@@ -85,9 +85,9 @@ export default function Home() {
             <div className="eyebrow">Comment ça marche</div>
             <div className="stack steps">
               <div className="step"><strong>Une source unique</strong><br /><span className="muted">Les prochains jours sont calculés à partir du rythme réel de chaque marché.</span></div>
-              <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tapez une ville ou le nom d'un marché.</span></div>
-              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Sur votre téléphone et par e-mail, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
-              <div className="step"><strong>Votre bloc-notes d'achats</strong><br /><span className="muted">Préparez vos courses avant de partir.</span></div>
+              <div className="step"><strong>Recherche par localité ou par besoin</strong><br /><span className="muted">Tape une ville ou le nom d'un marché.</span></div>
+              <div className="step"><strong>Des rappels au bon moment</strong><br /><span className="muted">Sur ton téléphone et par e-mail, 3 jours, 1 jour et 1 heure avant l'ouverture.</span></div>
+              <div className="step"><strong>Ton bloc-notes d'achats</strong><br /><span className="muted">Prépare tes courses avant de partir.</span></div>
             </div>
           </div>
           <img src={asset('images/marche-1.webp')} alt="Commerçante au marché, paniers de tomates et de piments" style={{ borderRadius: 28, boxShadow: 'var(--shadow)', transform: 'perspective(900px) rotateY(-6deg)' }} loading="lazy" decoding="async" />

@@ -6,7 +6,7 @@ import { paymentErrorMessage, startCheckout } from '../lib/payments';
 import { formatDateTime } from '../lib/dates';
 
 export const FEATURES_FREE = ['Consultation de tous les marchés', 'Calendrier et comptes à rebours', 'Recherche par ville ou par produit', 'Carte des marchés'];
-export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels sur votre téléphone et par e-mail', 'Bloc-notes d’achats personnel', 'Reçus et historique des paiements'];
+export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque marché suivi', 'Rappels sur ton téléphone et par e-mail', 'Bloc-notes d’achats personnel', 'Reçus et historique des paiements'];
 
 export function PlanGrid() {
   const { plans } = useData();
@@ -30,10 +30,10 @@ export function PlanGrid() {
   return (
     <>
       {subscription.trialActive && !subscription.paidActive && (
-        <div className="alert alert-ok">🎁 Vous profitez du mois gratuit jusqu'au <strong>{formatDateTime(subscription.trialEndsMs)}</strong>. Un abonnement pris maintenant démarre à la fin de l'essai.</div>
+        <div className="alert alert-ok">🎁 Tu profites du mois gratuit jusqu'au <strong>{formatDateTime(subscription.trialEndsMs)}</strong>. Un abonnement pris maintenant démarre à la fin de l'essai.</div>
       )}
       {subscription.paidActive && (
-        <div className="alert alert-ok">Votre abonnement est actif jusqu'au <strong>{formatDateTime(subscription.expiresAt)}</strong>. Un nouveau paiement prolonge cette date.</div>
+        <div className="alert alert-ok">Ton abonnement est actif jusqu'au <strong>{formatDateTime(subscription.expiresAt)}</strong>. Un nouveau paiement prolonge cette date.</div>
       )}
       {err && <div className="alert alert-error">{err}</div>}
       <div className="grid grid-3" style={{ alignItems: 'stretch' }}>
@@ -62,7 +62,7 @@ export default function Pricing() {
     <div className="container" style={{ paddingBottom: '4rem' }}>
       <div className="page-head center">
         <div className="eyebrow">Tarifs</div>
-        <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>Ne ratez plus aucun marché</h1>
+        <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)' }}>Ne rate plus aucun marché</h1>
         <p className="muted">La consultation reste gratuite. L'abonnement ajoute les rappels et le bloc-notes d'achats.</p>
       </div>
       <PlanGrid />
