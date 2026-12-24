@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// BASE_PATH : « /marche/ » pour GitHub Pages, « / » pour Firebase Hosting ou en local.
+// BASE_PATH : dossier où le site est publié, « / » par défaut.
 export default defineConfig({
   plugins: [react()],
   base: process.env.BASE_PATH || '/',

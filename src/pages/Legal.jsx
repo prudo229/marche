@@ -11,7 +11,7 @@ function Editor() {
       <li><strong>Éditeur :</strong> {general?.editorName || "Let's Work"}</li>
       <li><strong>Adresse :</strong> {general?.editorAddress || 'Bénin (adresse à compléter)'}</li>
       <li><strong>Contact :</strong> <a href={`mailto:${general?.supportEmail || SUPPORT_EMAIL}`}>{general?.supportEmail || SUPPORT_EMAIL}</a>{general?.editorPhone ? ` · ${general.editorPhone}` : ''}</li>
-      <li><strong>Hébergement :</strong> Google Firebase (Google LLC) et GitHub Pages (GitHub Inc.).</li>
+      <li><strong>Hébergement :</strong> Cloudflare (Cloudflare, Inc.) pour le site et Google Firebase (Google LLC) pour la base de données.</li>
     </ul>
   );
 }

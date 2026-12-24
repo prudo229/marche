@@ -58,7 +58,7 @@ Pour modifier les marchés depuis l'administration : **Admin › Marchés › «
 
 **Adresse officielle : https://marketday-benin.link229.workers.dev** (Cloudflare). Chaque envoi sur `main` y est publié automatiquement. Serveur et rappels : dossier `worker/`, tests : `npm test`.
 
-GitHub Pages reste publié à chaque envoi sur `main` (Settings › Pages › Source : **GitHub Actions**).
+Les anciennes copies (GitHub Pages et Vercel) ont été retirées le 24/12/2026. Ce dépôt reste la source du site : ne pas le supprimer.
 L'adresse `marketday….web.app` se met à jour en relançant `deployer.sh`.
 
 ## Sécurité
@@ -82,7 +82,7 @@ npm run dev
 | 1 | Politique de confidentialité | page `/confidentialite` (identité de l'éditeur à compléter dans Admin › Paramètres) |
 | 2 | Conditions générales | page `/conditions` + case à cocher obligatoire à l'inscription |
 | 3 | Clés secrètes hors du front-end | clés BATHOS Pay et messagerie dans les secrets Cloudflare ; la clé web Firebase est publique par nature (à restreindre aux domaines du site dans Google Cloud › Identifiants) |
-| 4 | Forcer le HTTPS | redirection automatique dans `index.html` ; GitHub Pages : cocher « Enforce HTTPS » |
+| 4 | Forcer le HTTPS | redirection automatique dans `index.html` |
 | 5 | Bandeau de consentement cookies | inutile : aucun cookie publicitaire ni mesure d'audience, seulement le stockage indispensable au site |
 | 6 | Titres et descriptions méta | une page HTML générée par adresse (`scripts/postbuild.mjs`) + mise à jour à la navigation |
 | 7 | Image d'aperçu réseaux sociaux | `public/og-image.jpg` (1200×630) + balises Open Graph / Twitter |
