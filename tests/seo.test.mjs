@@ -34,6 +34,10 @@ test('page d’un marché : titre, contenu et données lisibles par Google', asy
   const { status, text } = await get('/marches/legumes');
   assert.equal(status, 200);
   assert.match(text, /<title>Jour de marché à Lokossa : Marché des légumes \| MarketDay<\/title>/);
+  assert.match(text, />\s*<title>/);
+  assert.match(text, />\s*<script type="application\/ld\+json">/);
+  assert.match(text, /><script type="application\/json" id="md-marches">|>\s*<script type="application\/json" id="md-marches">/);
+  assert.match(text, /<!doctype html>/i);
   assert.match(text, /<h1>Jour de marché à Lokossa : Marché des légumes<\/h1><p>Le marché des légumes, à Lokossa, se tient tous les 5 jours, jour du marché compris, et ouvre vers 6 h\.<\/p>/);
   assert.match(text, /Prix \$&amp; &lt;b&gt;bas/);
   assert.match(text, /rel="canonical" href="https:\/\/s\/marches\/legumes"/);

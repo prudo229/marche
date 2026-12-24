@@ -4,7 +4,7 @@ import { esc } from './publicMarket.js';
 export function fillPage(template, { url, title, description, noindex, body = '', data, schema }) {
   const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
   // Remplacements par fonction : un « $ » dans un texte ne doit rien déclencher.
-  const put = (html, re, value) => html.replace(re, (_, before = '') => before + value);
+  const put = (html, re, value) => html.replace(re, (_, before) => (typeof before === 'string' ? before : '') + value); // sans groupe, « before » est une position
   let h = put(template, /<title>.*?<\/title>/, `<title>${esc(title)}</title>`);
   h = put(h, /(<meta name="description" content=")[^"]*/, esc(description));
   h = put(h, /(<meta property="og:title" content=")[^"]*/, esc(title));
