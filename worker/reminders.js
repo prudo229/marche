@@ -2,10 +2,8 @@ import { alertMessage, DEFAULT_MARKET_ALERTS } from '../src/lib/alerts.js';
 import { beninInstant, formatDate, upcomingDates } from '../src/lib/dates.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 import { TRIAL_MS } from '../src/lib/trial.js';
-import { SUPPORT_EMAIL } from '../src/lib/contact.js';
-import { supportEmail } from './emails.js';
 import { createMany, deleteMany, getDoc, query, setDoc } from './firestore.js';
-import { mailReady, queueMail } from './mail.js';
+import { queueMail } from './mail.js';
 import { pushReady, sendPush } from './onesignal.js';
 
 // Rappels automatiques, lancés toutes les 5 minutes par Cloudflare.
@@ -150,19 +148,7 @@ export async function runReminders(env, now = Date.now()) {
     body: 'Les rappels et le bloc-notes sont suspendus. Renouvelez pour les réactiver immédiatement.',
   });
 
-  // 3) Messages écrits au service client : transmis par e-mail à l'équipe.
-  if (mailReady(env)) {
-    await attempt('service client', async () => {
-      const list = await query(env, 'messages', { where: [['createdAt', 'GREATER_THAN', new Date(from)], ['createdAt', 'LESS_THAN_OR_EQUAL', new Date(to)]], limit: 20 });
-      const fresh = list.filter((m) => !done.has(`msg_${m.id}`));
-      if (!fresh.length) return;
-      const to_ = (await getDoc(env, 'settings/general'))?.supportEmail || SUPPORT_EMAIL;
-      await queueMail(env, 0, fresh.map((m) => ({ id: `msg_${m.id}`, to: to_, replyTo: m.email, content: supportEmail(m) })), 3 * DAY, now);
-      fresh.forEach((m) => done.add(`msg_${m.id}`));
-    });
-  }
-
-  // 4) Une fois par heure : ménage des codes et compteurs périmés.
+  // 3) Une fois par heure : ménage des codes et compteurs périmés.
   if (to % 3600000 === 0) {
     for (const [col, field] of [['rateLimits', 'until'], ['pendingSignups', 'expiresAt']]) {
       const old = await query(env, col, { where: [[field, 'LESS_THAN_OR_EQUAL', new Date(now)]], limit: 200 }).catch(() => []);

@@ -63,10 +63,3 @@ export const receiptEmail = (firstName, { first, planName, amount, receipt, star
   cta: { label: 'Ouvrir mon espace', path: '/compte/paiements' },
   after: ["Vous serez prévenu avant l'expiration. Le renouvellement n'est jamais automatique."],
 });
-export const supportEmail = (m) => ({
-  subject: `Message client : ${String(m.subject || 'sans objet').slice(0, 80)}`,
-  title: 'Nouveau message client',
-  paragraphs: [m.message],
-  rows: [['Nom', m.name || ''], ['E-mail', m.email || ''], ['Type', m.kind || '']],
-  cta: { label: 'Ouvrir la messagerie', path: '/admin/messages' },
-});

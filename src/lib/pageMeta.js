@@ -13,7 +13,6 @@ export const PAGES = {
   '/confidentialite': { title: `Politique de confidentialité | ${APP}`, description: 'Quelles données MarketDay collecte, pourquoi, combien de temps et comment exercer vos droits.' },
   '/conditions': { title: `Conditions générales | ${APP}`, description: "Conditions générales d'utilisation et de vente de MarketDay : service, abonnement, paiement, résiliation." },
   '/bloc-notes': { title: `Mon bloc-notes du marché | ${APP}`, description: "Notez ce que vous voulez acheter au marché, avec quantités et budget.", noindex: true },
-  '/contact': { title: `Aide et suggestions | ${APP}`, description: "Une question, un problème ou une idée ? Écrivez à l'équipe de MarketDay." },
   '/connexion': { title: `Connexion | ${APP}`, description: 'Connectez-vous à votre espace MarketDay.', noindex: true },
   '/mot-de-passe-oublie': { title: `Mot de passe oublié | ${APP}`, description: 'Recevez un lien pour réinitialiser votre mot de passe MarketDay.', noindex: true },
   '/nouveau-mot-de-passe': { title: `Nouveau mot de passe | ${APP}`, description: 'Choisissez un nouveau mot de passe MarketDay.', noindex: true },

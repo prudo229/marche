@@ -34,7 +34,7 @@ const pages = { ...PAGES };
 for (const m of SEED_MARKETS) pages[`/marches/${m.id}`] = marketMeta(m);
 // Pages privées : générées pour éviter un statut 404, mais non indexées.
 delete pages['/paiement'];
-const PRIVATE = { compte: ['marches', 'liste', 'abonnement', 'paiements', 'notifications', 'profil', 'securite'], admin: ['tableau-de-bord', 'marches', 'abonnes', 'paiements', 'messages', 'signalements', 'notifications', 'parametres', 'administrateurs'], paiement: ['retour'] };
+const PRIVATE = { compte: ['marches', 'liste', 'abonnement', 'paiements', 'notifications', 'profil', 'securite'], admin: ['tableau-de-bord', 'marches', 'abonnes', 'paiements', 'signalements', 'notifications', 'parametres', 'administrateurs'], paiement: ['retour'] };
 for (const [dir, tabs] of Object.entries(PRIVATE)) for (const t of tabs) pages[`/${dir}/${t}`] = PAGES[`/${dir}`];
 
 for (const [path, meta] of Object.entries(pages)) write(path, render(path, meta));

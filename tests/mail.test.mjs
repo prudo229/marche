@@ -197,15 +197,13 @@ test('rappels par e-mail : les trois, comme sur le téléphone, et ceux sans not
   docs['users/a'] = u({ email: 'a@x.co', notificationPrefs: { email: true } });
   docs['users/tel'] = u({ email: 'tel@x.co', notificationPrefs: { email: true, phone: true } });
   docs['users/non'] = u({ email: 'non@x.co', notificationPrefs: { email: false } });
-  docs['messages/m1'] = { createdAt: new Date(at('2027-01-13', '10:02')), subject: 'Bonjour', message: 'Une question', email: 'c@x.co', name: 'C' };
   docs['serverPrivate/reminders'] = { doneUntil: new Date(at('2027-01-12', '07:00')), errors: [] };
   let max = 0;
   for (let t = at('2027-01-12', '07:05'); t <= at('2027-01-15', '09:00'); t += 300000) { calls = 0; await runReminders(env, t); max = Math.max(max, calls); await flushMail(env, t); }
-  assert.deepEqual(inbox.map((m) => m.to), ['a@x.co', 'tel@x.co', 'pionniermodeste@gmail.com', 'a@x.co', 'tel@x.co', 'a@x.co', 'tel@x.co']);
-  assert.equal(inbox[2].replyTo, '<c@x.co>');
+  assert.deepEqual(inbox.map((m) => m.to), ['a@x.co', 'tel@x.co', 'a@x.co', 'tel@x.co', 'a@x.co', 'tel@x.co']);
   assert.match(inbox[0].text, /dans trois jours/);
-  assert.match(inbox[3].text, /Rappel : le marché de Lokossa aura lieu demain à 08 h\./);
-  assert.match(inbox[5].text, /commence dans une heure/);
-  assert.match(inbox[3].text, /https:\/\/s\/marches\/lok/);
+  assert.match(inbox[2].text, /Rappel : le marché de Lokossa aura lieu demain à 08 h\./);
+  assert.match(inbox[4].text, /commence dans une heure/);
+  assert.match(inbox[2].text, /https:\/\/s\/marches\/lok/);
   assert.ok(max < 40, `appels par passage : ${max}`);
 });

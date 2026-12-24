@@ -29,7 +29,6 @@ export default function Header() {
               <NavLink to="/faq">FAQ</NavLink>
             </>
           )}
-          {!isAdmin && <NavLink to="/contact">Aide</NavLink>}
           {user && !isAdmin && <NavLink to="/compte">Mon espace</NavLink>}
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {user ? (

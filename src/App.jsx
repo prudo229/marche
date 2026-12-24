@@ -29,7 +29,6 @@ const Account = lazy(loadAccount);
 const Admin = lazy(loadAdmin);
 const Notepad = lazy(loadNotepad);
 const MarketDetail = lazy(loadMarket);
-const Contact = lazy(() => import('./pages/Contact'));
 const Install = lazy(() => import('./pages/Install'));
 const NewPassword = lazy(() => import('./pages/NewPassword'));
 const PaymentReturn = lazy(() => import('./pages/PaymentReturn'));
@@ -43,7 +42,7 @@ import { refreshPush } from './lib/push';
 
 
 // Pages accessibles sans compte : tout le reste demande d'abord de créer un compte ou de se connecter.
-const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe', '/confidentialite', '/conditions', '/installer', '/contact'];
+const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe', '/confidentialite', '/conditions', '/installer'];
 
 export default function App() {
   const { pathname: rawPath, state } = useLocation();
@@ -90,7 +89,7 @@ export default function App() {
           <Loading cards={3} />
         ) : !user && !PUBLIC.includes(pathname) ? (
           pathname === '/' ? <Welcome /> : <Navigate to="/" replace state={{ from: pathname }} />
-        ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/contact', '/nouveau-mot-de-passe'].includes(pathname) ? (
+        ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/nouveau-mot-de-passe'].includes(pathname) ? (
           <VerifyEmail key={user.uid} user={user} />
         ) : (
         <ErrorBoundary page={pathname}>
@@ -102,7 +101,7 @@ export default function App() {
             <Route path="/calendrier" element={<Calendar />} />
             <Route path="/tarifs" element={<Pricing />} />
             <Route path="/faq" element={<Faq />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/contact" element={<Navigate to="/" replace />} />
             <Route path="/installer" element={<Install />} />
             <Route path="/confidentialite" element={<Privacy />} />
             <Route path="/conditions" element={<Terms />} />

@@ -3,7 +3,6 @@ import Dashboard from './admin/Dashboard';
 import MarketsAdmin from './admin/MarketsAdmin';
 import SubscribersAdmin from './admin/SubscribersAdmin';
 import PaymentsAdmin from './admin/PaymentsAdmin';
-import MessagesAdmin from './admin/MessagesAdmin';
 import ReportsAdmin from './admin/ReportsAdmin';
 import NotificationsAdmin from './admin/NotificationsAdmin';
 import SettingsAdmin from './admin/SettingsAdmin';
@@ -14,7 +13,6 @@ const TABS = [
   ['marches', 'Marchés', MarketsAdmin],
   ['abonnes', 'Abonnés', SubscribersAdmin],
   ['paiements', 'Paiements', PaymentsAdmin],
-  ['messages', 'Messages clients', MessagesAdmin],
   ['signalements', 'Signalements', ReportsAdmin],
   ['notifications', 'Notifications', NotificationsAdmin],
   ['parametres', 'Paramètres', SettingsAdmin],

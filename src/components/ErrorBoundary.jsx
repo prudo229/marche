@@ -11,7 +11,7 @@ export default class ErrorBoundary extends Component {
     return (
       <div className="container section center">
         <h2>Cette page n'a pas pu s'afficher</h2>
-        <p className="muted">Rechargez-la. Si le problème continue, écrivez-nous depuis la page Aide.</p>
+        <p className="muted">Rechargez-la. Si le problème continue, écrivez-nous à l'adresse indiquée en bas du site.</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>Recharger</button>
       </div>
     );
