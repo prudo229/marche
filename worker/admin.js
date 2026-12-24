@@ -49,7 +49,7 @@ export async function createAdmin(req, env) {
 const HOUR = 3600000;
 const STATE = 'serverPrivate/cleanup';
 const PAGES = 3; // environ 300 profils contrôlés par passage
-const MAX_REMOVED = 3; // limite d'appels du forfait gratuit ; la suite est traitée au passage suivant
+const MAX_REMOVED = 3; // jusqu'à onze appels par compte effacé (voir budget.js) ; la suite est traitée au passage suivant
 
 /** Parmi ces identifiants, ceux qui n'ont plus de compte de connexion. */
 async function missing(env, uids) {
@@ -74,7 +74,7 @@ async function erase(env, uid) {
 }
 
 /** Une fois par heure (minute 35, à l'écart des rappels envoyés aux heures rondes). */
-export async function cleanDeletedAccounts(env, now = Date.now()) {
+export async function cleanDeletedAccounts(env, { max = MAX_REMOVED, now = Date.now() } = {}) {
   const state = (await getDoc(env, STATE)) || {};
   let pageToken = state.pageToken || '';
   let removed = 0, full = false;
@@ -84,14 +84,14 @@ export async function cleanDeletedAccounts(env, now = Date.now()) {
     const uids = page.docs.filter((d) => !(d.createdAt instanceof Date) || now - d.createdAt.getTime() > HOUR).map((d) => d.id);
     const gone = await missing(env, uids);
     for (const uid of gone) {
-      if (removed >= MAX_REMOVED) { full = true; break; }
+      if (removed >= max) { full = true; break; }
       if ((await missing(env, [uid])).length && uid !== SUPER_ADMIN_UID) { await erase(env, uid); removed++; }
     }
     if (full) break; // même page au prochain passage
     pageToken = page.next;
     if (!pageToken) break;
   }
-  if (removed < MAX_REMOVED) {
+  if (removed < max) {
     const admins = (await listDocs(env, 'admins', { field: 'email' })).docs.map((d) => d.id);
     const gone = await missing(env, admins);
     if (gone.length) await deleteMany(env, gone.map((u) => `admins/${u}`));

@@ -1,3 +1,5 @@
+import { ask } from './budget.js';
+
 // Envoi des notifications sur le téléphone par OneSignal.
 export const pushReady = (env) => Boolean(env.ONESIGNAL_APP_ID && env.ONESIGNAL_API_KEY);
 
@@ -14,7 +16,7 @@ export async function stableUuid(key) {
 export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 6 * 3600 }) {
   for (let i = 0; i < uids.length; i += 20000) {
     const id = await stableUuid(`${key}#${i}`);
-    const res = await fetch('https://api.onesignal.com/notifications?c=push', {
+    const res = await ask(env, 'https://api.onesignal.com/notifications?c=push', {
       method: 'POST',
       headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -41,6 +43,6 @@ export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 
 
 /** Efface un utilisateur et tous ses appareils chez OneSignal. */
 export async function deleteUser(env, uid) {
-  const res = await fetch(`https://api.onesignal.com/apps/${env.ONESIGNAL_APP_ID}/users/by/external_id/${encodeURIComponent(uid)}`, { method: 'DELETE', headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}` } });
+  const res = await ask(env, `https://api.onesignal.com/apps/${env.ONESIGNAL_APP_ID}/users/by/external_id/${encodeURIComponent(uid)}`, { method: 'DELETE', headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}` } });
   if (!res.ok && res.status !== 404) throw new Error(`OneSignal suppression ${res.status}`); // 404 : jamais inscrit aux notifications
 }

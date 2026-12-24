@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL } from '../src/lib/contact.js';
+import { countCall } from './budget.js';
 import { emailHtml, emailText } from './emails.js';
 import { createMany, deleteMany, getDoc, increment, query, setDoc } from './firestore.js';
 import { isEmail, smtpSend } from './smtp.js';
@@ -23,6 +24,7 @@ async function deliver(env, now, list, onDone) {
     to, name: 'MarketDay', replyTo: replyTo || SUPPORT_EMAIL, subject: content.subject || content.title,
     html: emailHtml(env.SITE_URL, content), text: emailText(env.SITE_URL, content),
   }));
+  countCall(env);
   try {
     await smtpSend({ user: env.GMAIL_USER, password: env.GMAIL_APP_PASSWORD }, messages, onDone);
   } catch (e) {
@@ -42,26 +44,30 @@ export async function sendNow(env, to, content, now = Date.now()) {
 }
 
 /**
- * Met des e-mails en attente ; ils partent au passage suivant (5 minutes au plus).
+ * E-mails à mettre en attente, sous forme de documents pour createMany().
  * rank : ordre d'envoi, 0 avant 1, avant 2a, avant 2b… Le même identifiant n'est jamais mis deux fois en attente.
  */
-export async function queueMail(env, rank, items, ttl = DAY, now = Date.now()) {
-  if (!mailReady(env)) return;
-  const docs = items.filter((x) => isEmail(x.to)).map(({ id, to, replyTo, content }) => ({
+export function mailDocs(env, rank, items, ttl = DAY, now = Date.now()) {
+  if (!mailReady(env)) return [];
+  return items.filter((x) => isEmail(x.to)).map(({ id, to, replyTo, content }) => ({
     path: `mailQueue/${rank}_${id}`, fields: { to, replyTo, content: JSON.stringify(content), expiresAt: new Date(now + ttl) },
   }));
+}
+/** Met des e-mails en attente ; ils partent au passage suivant (5 minutes au plus). */
+export async function queueMail(env, rank, items, ttl, now) {
+  const docs = mailDocs(env, rank, items, ttl, now);
   if (docs.length) await createMany(env, docs);
 }
 
 /** Envoie les e-mails en attente, dans la limite du quota. */
 export async function flushMail(env, now = Date.now()) {
   if (!mailReady(env)) return 0;
-  const room = QUEUE_CAP - (await used(env, now));
-  if (room <= 0) return 0;
-  const queue = await query(env, 'mailQueue', { limit: Math.min(PER_RUN, room) });
+  const queue = await query(env, 'mailQueue', { limit: PER_RUN });
   if (!queue.length) return 0;
   const over = queue.filter((m) => m.expiresAt.getTime() <= now).map((m) => m.id);
-  const list = queue.filter((m) => m.expiresAt.getTime() > now).map((m) => ({ ...m, content: JSON.parse(m.content) }));
+  const valid = queue.filter((m) => m.expiresAt.getTime() > now);
+  const room = valid.length ? Math.max(0, QUEUE_CAP - (await used(env, now))) : 0;
+  const list = valid.slice(0, room).map((m) => ({ ...m, content: JSON.parse(m.content) }));
   let sent = 0;
   try {
     if (list.length) await deliver(env, now, list, (i, s) => { over.push(list[i].id); if (s === 'sent') sent++; });

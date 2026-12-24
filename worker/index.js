@@ -1,6 +1,6 @@
 import { confirmCode, requestCode, requestReset } from './accounts.js';
 import { cleanDeletedAccounts, createAdmin, syncAccounts } from './admin.js';
-import { requireUser } from './auth.js';
+import { callsMade, withBudget } from './budget.js';
 import { getDoc } from './firestore.js';
 import { ApiError, json } from './http.js';
 import { flushMail, mailReady } from './mail.js';
@@ -38,12 +38,6 @@ const routes = {
   // Réglages publics utiles au site.
   'GET /api/config': async (_req, env) => json({ oneSignalAppId: env.ONESIGNAL_APP_ID || null }),
 
-  // Permet au site de vérifier que la connexion Firebase est bien reconnue par le serveur.
-  'GET /api/moi': async (req, env) => {
-    const { uid, emailVerified } = await requireUser(req, env);
-    return json({ uid, emailVerified });
-  },
-
   'POST /api/inscription/code': async (req, env) => json(await requestCode(req, env)),
   'POST /api/inscription/confirmer': async (req, env) => json(await confirmCode(req, env)),
   'POST /api/admin/creer': async (req, env) => json(await createAdmin(req, env)),
@@ -58,14 +52,16 @@ export default {
   // Toutes les 5 minutes (voir wrangler.jsonc).
   async scheduled(event, env) {
     if (!env.FIREBASE_SERVICE_ACCOUNT) return console.log('Rappels : clé Firebase à configurer');
-    const { sent, errors } = await runReminders(env);
+    const run = withBudget(env);
+    const { sent, errors } = await runReminders(run);
     if (sent || errors.length) console.log(`Rappels : ${sent} destinataire(s), ${errors.length} erreur(s)`);
-    await recheckPayments(env).catch((e) => console.error('Paiements :', e.message));
+    await recheckPayments(run).catch((e) => console.error('Paiements :', e.message));
     // Après l'enregistrement des rappels : un envoi d'e-mails lent ou en panne ne les bloque jamais.
-    const mails = await flushMail(env).catch((e) => console.error('E-mails :', e.message));
+    // S'il ne reste pas assez d'appels, les e-mails partent au passage suivant.
+    const mails = callsMade(run) <= 42 ? await flushMail(run).catch((e) => console.error('E-mails :', e.message)) : 0;
     if (mails) console.log(`E-mails : ${mails} envoyé(s)`);
-    if (new Date(event.scheduledTime).getUTCMinutes() === 35) {
-      const r = await cleanDeletedAccounts(env).catch((e) => console.error('Comptes supprimés :', e.message));
+    if (new Date(event.scheduledTime).getUTCMinutes() === 35 && callsMade(run) <= 24) {
+      const r = await cleanDeletedAccounts(run, { max: 1 }).catch((e) => console.error('Comptes supprimés :', e.message));
       if (r?.removed) console.log(`Comptes supprimés : ${r.removed} effacé(s)`);
     }
   },

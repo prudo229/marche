@@ -9,6 +9,7 @@ import { decode, decodeFields, encode, encodeFields, resetToken } from '../worke
 import { flushMail, queueMail, sendNow } from '../worker/mail.js';
 import { runReminders } from '../worker/reminders.js';
 import { encodeHeader, isEmail, setConnector } from '../worker/smtp.js';
+import { matches } from './recherche.mjs';
 
 const P = 'marche-4e224';
 const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
@@ -50,7 +51,6 @@ after(() => server.close());
 // ---------- fausse base et faux comptes ----------
 let docs, accounts, calls;
 const real = globalThis.fetch;
-const cmp = { GREATER_THAN: (a, b) => a > b, LESS_THAN_OR_EQUAL: (a, b) => a <= b, ARRAY_CONTAINS: (a, b) => a?.includes(b) };
 beforeEach(() => {
   resetToken(); docs = {}; accounts = {}; inbox = []; badPassword = false; refuse = null; calls = 0;
   globalThis.fetch = async (url, init = {}) => {
@@ -71,8 +71,7 @@ beforeEach(() => {
     const out = (p) => ({ name: `x/${p}`, fields: encodeFields(docs[p]) });
     if (path === ':runQuery') {
       const q = body.structuredQuery, col = q.from[0].collectionId;
-      const where = (q.where?.compositeFilter.filters || []).map(({ fieldFilter: f }) => [f.field.fieldPath, f.op, decode(f.value)]);
-      return Response.json(Object.keys(docs).sort().filter((p) => p.split('/').length === 2 && p.startsWith(`${col}/`)).filter((p) => where.every(([k, op, v]) => { const x = k.split('.').reduce((o, i) => o?.[i], docs[p]); return x !== undefined && cmp[op](x, v); })).slice(0, q.limit).map((p) => ({ document: out(p) })));
+      return Response.json(Object.keys(docs).sort().filter((p) => p.split('/').length === 2 && p.startsWith(`${col}/`) && matches(q.where, docs[p])).slice(0, q.limit).map((p) => ({ document: out(p) })));
     }
     if (path === ':commit') {
       const [w] = body.writes, p = short(w.update.name), [t] = w.updateTransforms;

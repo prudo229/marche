@@ -3,6 +3,7 @@ import { fillPage, marketSchema, sitemapXml } from '../src/lib/pageHtml.js';
 import { listHtml, marketHtml, marketText } from '../src/lib/publicMarket.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 import { query } from './firestore.js';
+import { SECURITY } from './http.js';
 
 // Pages publiques des marchés, remplies avec le calendrier de la base : Google lit le vrai contenu,
 // et un marché ajouté par l'administrateur a sa page sans nouvelle mise en ligne.
@@ -29,7 +30,7 @@ export async function publicPage(request, env) {
   if (!['GET', 'HEAD'].includes(request.method) || (!list && !id)) return env.ASSETS.fetch(request);
 
   const markets = await loadMarkets(env);
-  const send = (body, type) => new Response(request.method === 'HEAD' ? null : body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=0, must-revalidate', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' } });
+  const send = (body, type) => new Response(request.method === 'HEAD' ? null : body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=0, must-revalidate', ...SECURITY } });
   if (pathname === '/sitemap.xml') {
     const fixed = Object.entries(PAGES).filter(([, p]) => !p.noindex).map(([p]) => p);
     return send(sitemapXml(site, [...fixed, ...markets.map((m) => `/marches/${encodeURIComponent(m.id)}`)]), 'application/xml; charset=utf-8');

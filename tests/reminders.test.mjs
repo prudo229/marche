@@ -6,6 +6,7 @@ import { beninInstant } from '../src/lib/dates.js';
 import { decodeFields, encodeFields, resetToken } from '../worker/firestore.js';
 import { stableUuid } from '../worker/onesignal.js';
 import { runReminders } from '../worker/reminders.js';
+import { matches } from './recherche.mjs';
 
 const P = 'marche-4e224';
 const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
@@ -16,7 +17,6 @@ const DAY = 86400000;
 // Petite base Firestore simulée.
 let docs, pushes, onesignal, subrequests;
 const real = globalThis.fetch;
-const cmp = { GREATER_THAN: (a, b) => a > b, LESS_THAN_OR_EQUAL: (a, b) => a <= b, ARRAY_CONTAINS: (a, b) => a?.includes(b) };
 beforeEach(() => {
   resetToken(); docs = {}; pushes = []; subrequests = 0;
   onesignal = () => Response.json({ id: 'x' });
@@ -31,8 +31,7 @@ beforeEach(() => {
     if (path === ':runQuery') {
       const q = body.structuredQuery;
       const col = q.from[0].collectionId;
-      const where = (q.where?.compositeFilter.filters || []).map(({ fieldFilter: f }) => [f.field.fieldPath, f.op, decodeFields({ v: f.value }).v]);
-      return Response.json(Object.keys(docs).filter((p) => p.split('/').length === 2 && p.startsWith(col + '/')).filter((p) => where.every(([k, op, v]) => { const x = k.split('.').reduce((o, i) => o?.[i], docs[p]); return x !== undefined && cmp[op](x, v); })).map((p) => ({ document: out(p) })));
+      return Response.json(Object.keys(docs).filter((p) => p.split('/').length === 2 && p.startsWith(col + '/') && matches(q.where, docs[p])).map((p) => ({ document: out(p) })));
     }
     if (path === ':batchWrite') {
       return Response.json({ status: body.writes.map((w) => { const p = w.update.name.split('/documents/')[1]; if (docs[p]) return { code: 6 }; docs[p] = decodeFields(w.update.fields); return {}; }) });

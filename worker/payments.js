@@ -3,6 +3,7 @@ import { beninDateStr, formatDate } from '../src/lib/dates.js';
 import { TRIAL_MS } from '../src/lib/trial.js';
 import { limit, readJson, sameText } from './accounts.js';
 import { requireUser } from './auth.js';
+import { ask, callsMade } from './budget.js';
 import { receiptEmail } from './emails.js';
 import { commit, createDoc, createMany, getDoc, query, updateDoc } from './firestore.js';
 import { ApiError } from './http.js';
@@ -20,7 +21,7 @@ const ms = (d) => (d instanceof Date ? d.getTime() : 0);
 const unavailable = () => new ApiError(503, 'unavailable', "Le paiement en ligne n'est pas encore disponible. Réessayez un peu plus tard.");
 
 async function bathos(env, path, { method = 'GET', body, key } = {}) {
-  const res = await fetch(API + path, {
+  const res = await ask(env, API + path, {
     method, redirect: 'manual', signal: AbortSignal.timeout(20000),
     headers: { Authorization: `Bearer ${env.BATHOS_SECRET_KEY}`, 'Content-Type': 'application/json', Accept: 'application/json', ...(key ? { 'X-Idempotency-Key': key } : {}) },
     body: body && JSON.stringify(body),
@@ -158,6 +159,7 @@ export async function bathosWebhook(req, env) {
 export async function recheckPayments(env, now = Date.now()) {
   if (!paymentsReady(env)) return;
   for (const p of await query(env, 'payments', { where: [['nextCheckAt', 'LESS_THAN_OR_EQUAL', new Date(now)]], limit: PER_RUN })) {
+    if (callsMade(env) > 32) return; // une vérification demande jusqu'à neuf appels : la suite au prochain passage
     try { await settle(env, p.id, now); } catch (e) {
       console.error('Vérification', p.id, e.message);
       await updateDoc(env, `payments/${p.id}`, { nextCheckAt: new Date(now + 15 * 60000) }).catch(() => {});

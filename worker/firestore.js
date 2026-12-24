@@ -1,3 +1,4 @@
+import { ask } from './budget.js';
 import { signJwt } from './jwt.js';
 
 // Accès serveur à Firestore par son API REST, avec la clé de service Firebase.
@@ -20,7 +21,7 @@ export async function accessToken(env, now = Date.now()) {
   const iat = Math.floor(now / 1000);
   const aud = 'https://oauth2.googleapis.com/token';
   const assertion = await signJwt({ iss: sa.client_email, scope: SCOPES, aud, iat, exp: iat + 3600 }, sa.private_key, sa.private_key_id);
-  const res = await fetch(aud, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
+  const res = await ask(env, aud, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
   if (!res.ok) throw new Error(`Connexion Google refusée (${res.status})`);
   const d = await res.json();
   token = { value: d.access_token, until: now + (d.expires_in - 300) * 1000 };
@@ -53,7 +54,7 @@ const root = (env) => `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/d
 const toDoc = (d) => Object.defineProperty({ id: decodeURIComponent(d.name.split('/').pop()), ...decodeFields(d.fields) }, 'updateTime', { value: d.updateTime }); // non énumérable : version du document, pour commit()
 
 async function call(env, path, { method = 'GET', body, accept = [] } = {}) {
-  const res = await fetch(`https://firestore.googleapis.com/v1/${root(env)}${path}`, {
+  const res = await ask(env, `https://firestore.googleapis.com/v1/${root(env)}${path}`, {
     method,
     headers: { Authorization: `Bearer ${await accessToken(env)}`, 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
@@ -75,12 +76,16 @@ export async function createDoc(env, collection, id, fields) {
   return status !== 409;
 }
 
-/** Recherche : where = [[champ, opérateur, valeur], …] ; opérateurs Firestore (EQUAL, ARRAY_CONTAINS, GREATER_THAN…). */
-export async function query(env, collection, { where = [], limit, select } = {}) {
-  const filters = where.map(([fieldPath, op, value]) => ({ fieldFilter: { field: { fieldPath }, op, value: encode(value) } }));
+/**
+ * Recherche : where = [[champ, opérateur, valeur], …], toutes vraies ; opérateurs Firestore (EQUAL, ARRAY_CONTAINS_ANY, GREATER_THAN…).
+ * any = [where, where…] : l'une ou l'autre de ces listes de conditions.
+ */
+export async function query(env, collection, { where, any, limit, select } = {}) {
+  const all = (list) => ({ compositeFilter: { op: 'AND', filters: list.map(([fieldPath, op, value]) => ({ fieldFilter: { field: { fieldPath }, op, value: encode(value) } })) } });
+  const filter = any?.length > 1 ? { compositeFilter: { op: 'OR', filters: any.map(all) } } : any?.length ? all(any[0]) : where?.length ? all(where) : undefined;
   const { data } = await call(env, ':runQuery', {
     method: 'POST',
-    body: { structuredQuery: { from: [{ collectionId: collection }], select: select && { fields: select.map((fieldPath) => ({ fieldPath })) }, where: filters.length ? { compositeFilter: { op: 'AND', filters } } : undefined, limit } },
+    body: { structuredQuery: { from: [{ collectionId: collection }], select: select && { fields: select.map((fieldPath) => ({ fieldPath })) }, where: filter, limit } },
   });
   return data.filter((r) => r.document).map((r) => toDoc(r.document));
 }

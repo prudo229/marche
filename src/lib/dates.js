@@ -64,6 +64,9 @@ export function upcomingDates(market, { from = Date.now(), count = 4, horizonDay
     .slice(0, count);
 }
 
+/** Marché ouvert tous les jours : aucun rappel n'est envoyé, il y en aurait plusieurs par jour. */
+export const isDaily = ({ recurrence: r }) => (r?.type === 'interval' && r.everyDays === 1) || (r?.type === 'weekly' && r.weekdays?.length === 7);
+
 export function nextDate(market, from = Date.now()) {
   return upcomingDates(market, { from, count: 1 })[0] || null;
 }

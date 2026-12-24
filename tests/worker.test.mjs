@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, test } from 'node:test';
 import { generateKeyPairSync } from 'node:crypto';
 import worker from '../worker/index.js';
 import { requireUser, resetKeyCache } from '../worker/auth.js';
+import { SECURITY } from '../worker/http.js';
 import { createDoc, decodeFields, encodeFields, getDoc, query, resetToken } from '../worker/firestore.js';
 import { signJwt } from '../worker/jwt.js';
 
@@ -15,7 +17,7 @@ const P = 'marche-4e224';
 const env = { FIREBASE_PROJECT_ID: P, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ project_id: P, client_email: 'a@b', private_key: service.pem, private_key_id: 'x' }), ASSETS: { fetch: () => new Response('site') } };
 const s = () => Math.floor(Date.now() / 1000);
 const claims = (o) => ({ aud: P, iss: `https://securetoken.google.com/${P}`, sub: 'u1', email: 'a@b.c', email_verified: true, iat: s() - 5, auth_time: s() - 5, exp: s() + 3600, ...o });
-const req = (t) => new Request('https://x/api/moi', { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+const req = (t) => new Request('https://x/', { headers: t ? { Authorization: `Bearer ${t}` } : {} });
 
 const real = globalThis.fetch;
 let calls, firestore;
@@ -74,6 +76,10 @@ test('état du serveur et erreurs sans détail technique', async () => {
   assert.deepEqual(await get('/api/etat', { ...env, FIREBASE_SERVICE_ACCOUNT: '' }), [200, { serveur: 'ok', base: 'à configurer', rappels: 'à configurer', notifications: 'à configurer', emails: 'à configurer', paiements: 'à configurer' }]);
   assert.deepEqual(await get('/api/etat'), [200, { serveur: 'ok', base: 'ok', rappels: 'en attente du premier passage', notifications: 'à configurer', emails: 'à configurer', paiements: 'à configurer' }]);
   assert.equal((await get('/api/inconnu'))[0], 404);
-  assert.equal((await get('/api/moi'))[0], 401);
+  assert.equal((await worker.fetch(new Request('https://x/api/paiement/verifier', { method: 'POST', body: '{}' }), env)).status, 401);
   assert.equal(await (await worker.fetch(new Request('https://x/faq'), env)).text(), 'site');
+});
+test('mêmes protections sur les réponses du serveur et sur les fichiers du site', () => {
+  const file = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  for (const [name, value] of Object.entries(SECURITY)) assert.ok(file.includes(`\n  ${name}: ${value}\n`), name);
 });

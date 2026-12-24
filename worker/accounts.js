@@ -1,4 +1,5 @@
 import { DEFAULT_PREFS } from '../src/lib/contact.js';
+import { ask } from './budget.js';
 import { codeEmail, resetEmail, welcomeEmail } from './emails.js';
 import { accessToken, createDoc, createMany, deleteMany, getDoc, increment, setDoc } from './firestore.js';
 import { ApiError } from './http.js';
@@ -22,7 +23,7 @@ const invalid = (m) => new ApiError(400, 'invalid-argument', m);
 const unavailable = (m) => new ApiError(503, 'unavailable', m);
 
 export async function identity(env, action, body) {
-  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts${action}`, {
+  const res = await ask(env, `https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts${action}`, {
     method: 'POST', headers: { Authorization: `Bearer ${await accessToken(env)}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
