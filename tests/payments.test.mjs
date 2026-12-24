@@ -131,6 +131,7 @@ test('deux vérifications au même instant : une seule période ajoutée', async
 });
 test('mois gratuit et jours déjà payés conservés', async () => {
   docs['users/u1'].createdAt = new Date(Date.now() - 10 * DAY);
+  docs['settings/plans'] = { plans: [{ id: 'mensuel', name: 'Mensuel', price: 200, days: 30 }, { id: 'trimestriel', name: 'Trimestriel', price: 550, days: 90 }] };
   let ref = await buy(); tx.status = 'completed'; await settle(env, ref);
   assert.equal(days(sub().expiresAt), 50);
   ref = await buy('trimestriel'); tx.status = 'completed'; await settle(env, ref);

@@ -1,9 +1,8 @@
-import { withArticle } from './alerts.js';
+import { tidy, withArticle } from './alerts.js';
 import { WEEKDAYS } from './dates.js';
 
 // Textes des pages publiques des marchés, écrits une seule fois : utilisés par le site et par le serveur (pour Google).
 // La date exacte n'y figure pas : elle se consulte avec un compte gratuit.
-const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function rhythm({ recurrence: r = {} }) {
@@ -14,15 +13,15 @@ export function rhythm({ recurrence: r = {} }) {
 }
 
 export function marketText(m) {
-  const name = clean(m.name), place = clean(m.locality), when = rhythm(m);
+  const name = tidy(m.name), place = tidy(m.locality), when = rhythm(m);
   const hour = /^(\d{1,2}):(\d{2})/.exec(m.hours || '');
   const at = place && !name.includes(place) ? ` de ${place}`.replace(/ de ([AEIOUÉÈH])/, " d'$1") : '';
   return {
-    name, place, department: clean(m.department), when,
+    name, place, department: tidy(m.department), when,
     title: `Jour de marché à ${place}\u00a0: ${name}`, // espace insécable : « : » ne commence jamais une ligne
     intro: `${upper(withArticle(name))}${at ? `, à ${place},` : ''} ${when ? `se tient ${when}` : "n'a pas encore de jour fixe publié"}${hour ? `${when.includes(',') ? ',' : ''} et ouvre vers ${Number(hour[1])} h${hour[2] === '00' ? '' : ` ${hour[2]}`}` : ''}.`,
-    about: clean(m.description),
-    goods: (m.tags || []).map(clean).filter(Boolean),
+    about: tidy(m.description),
+    goods: (m.tags || []).map(tidy).filter(Boolean),
   };
 }
 

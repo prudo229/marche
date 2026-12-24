@@ -1,4 +1,4 @@
-import { alertMessage, DEFAULT_MARKET_ALERTS } from '../src/lib/alerts.js';
+import { alertMessage, DEFAULT_MARKET_ALERTS, tidy } from '../src/lib/alerts.js';
 import { beninInstant, formatDate, isDaily, upcomingDates } from '../src/lib/dates.js';
 import { SEED_MARKETS } from '../src/lib/seed.js';
 import { TRIAL_MS } from '../src/lib/trial.js';
@@ -91,7 +91,7 @@ export async function runReminders(env, now = Date.now()) {
           return u.followedMarkets.includes(market.id) && !u.disabled && isActive(u, now) && p.marketReminders !== false && (!Array.isArray(p.alerts) || p.alerts.includes(alert.key));
         }),
         key: `${market.id}_${date.date}_${alert.key}`,
-        title: `🧺 ${market.name}`,
+        title: `🧺 ${tidy(market.name)}`,
         body: alertMessage(alert, { name: market.name, locality: market.locality, date: formatDate(date.date), time }),
         path: `/marches/${encodeURIComponent(market.id)}`,
         type: 'market',

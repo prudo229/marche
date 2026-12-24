@@ -1,10 +1,9 @@
 import { DEFAULT_MARKET_ALERTS } from './alerts.js';
 export { SEED_MARKETS } from './markets.js';
 
+// Formule de départ. Celles qui comptent sont dans la base : Admin › Paramètres.
 export const DEFAULT_PLANS = [
   { id: 'mensuel', name: 'Mensuel', price: 200, days: 30, highlight: true },
-  { id: 'trimestriel', name: 'Trimestriel', price: 550, days: 90 },
-  { id: 'annuel', name: 'Annuel', price: 2000, days: 365 },
 ];
 
 export const DEFAULT_NOTIFICATION_SETTINGS = {

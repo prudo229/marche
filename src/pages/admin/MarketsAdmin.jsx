@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { SEED_MARKETS, DEFAULT_PLANS, DEFAULT_NOTIFICATION_SETTINGS, DEFAULT_GENERAL_SETTINGS } from '../../lib/seed';
 import { formatDate, nextDate, upcomingDates, WEEKDAYS } from '../../lib/dates';
 import { normalize } from '../../lib/search';
+import { tidy } from '../../lib/alerts';
 import { authError } from '../../lib/authErrors';
 import Modal from '../../components/Modal';
 import { asset } from '../../lib/asset';
@@ -34,6 +35,10 @@ function MarketForm({ initial, onClose }) {
     const data = {
       ...rest,
       id,
+      name: tidy(m.name),
+      locality: tidy(m.locality),
+      department: tidy(m.department),
+      description: m.description.trim(),
       tags: tagsText.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
       lat: m.lat === '' ? null : Number(m.lat),
       lng: m.lng === '' ? null : Number(m.lng),

@@ -9,7 +9,7 @@ export const PAGES = {
   '/': { title: `Jours de marché au Bénin : calendrier et rappels | ${APP}`, description: DEFAULT_DESC },
   '/marches': { title: `Quel jour est le marché ? Les marchés du Bénin | ${APP}`, description: `${LIST_INTRO} Dantokpa, Ouando, Lokossa, Comè, Glazoué, Savè, Parakou…` },
   '/calendrier': { title: `Calendrier des jours de marché | ${APP}`, description: 'Tous les jours de marché des 7, 14 ou 30 prochains jours au Bénin.', noindex: true },
-  '/tarifs': { title: `Abonnement à partir de 200 FCFA / mois | ${APP}`, description: "Active les rappels de marché par e-mail et sur ton téléphone, avec ton bloc-notes d'achats, à partir de 200 FCFA par mois.", noindex: true },
+  '/tarifs': { title: `Abonnement et tarifs | ${APP}`, description: "Active les rappels de marché par e-mail et sur ton téléphone, avec ton bloc-notes d'achats.", noindex: true },
   '/faq': { title: `Questions fréquentes | ${APP}`, description: 'Comment fonctionnent les rappels, le paiement, les jours de marché : toutes les réponses.', noindex: true },
   '/installer': { title: `Installer l'application | ${APP}`, description: "Installez MarketDay sur votre téléphone Android ou iPhone, ou sur votre ordinateur, en quelques secondes." },
   '/confidentialite': { title: `Politique de confidentialité | ${APP}`, description: 'Quelles données MarketDay collecte, pourquoi, combien de temps et comment exercer vos droits.' },

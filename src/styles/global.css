@@ -303,6 +303,7 @@ th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color:
 .list-item { display: flex; align-items: center; gap: .75rem; padding: .7rem .2rem; border-bottom: 1px solid var(--border); }
 .list-item.done span { text-decoration: line-through; color: var(--muted); }
 .paywall { text-align: center; padding: 2rem 1.25rem; border: 2px dashed var(--primary); border-radius: 20px; background: var(--primary-soft); }
+.plan-only { max-width: 420px; margin-inline: auto; } /* une seule formule proposée */
 .page-head { padding: 2.5rem 0 1rem; }
 .auth-box { width: min(460px, 100% - 2rem); margin: 3rem auto; }
 .btn-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; cursor: pointer; text-align: left; }

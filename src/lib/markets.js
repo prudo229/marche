@@ -49,7 +49,7 @@ export const SEED_MARKETS = [
   },
   {
     id: 'lokossa-grand',
-    name: 'Grand marché de Lokossa',
+    name: "Marché Nestor d'Almeida",
     locality: 'Lokossa',
     department: 'Mono',
     description: 'Le grand marché de Lokossa : produits vivriers, tissus et articles divers.',
@@ -62,7 +62,7 @@ export const SEED_MARKETS = [
   },
   {
     id: 'lokossa-legumes',
-    name: 'Marché des légumes de Lokossa',
+    name: 'Marché des légumes',
     locality: 'Lokossa',
     department: 'Mono',
     description: 'Petit marché de Lokossa spécialisé dans les légumes frais, distinct du grand marché.',
@@ -104,10 +104,10 @@ export const SEED_MARKETS = [
   },
   {
     id: 'save-odja-kpanoun',
-    name: 'Marché de Savè Odja-Kpanoun',
+    name: 'Marché Odja-Kpanoun',
     locality: 'Savè',
     department: 'Collines',
-    description: 'Marché de Savè : produits vivriers et bétail.',
+    description: 'Marché de Savè : produits vivriers, plastiques et assiettes...',
     tags: ['vivriers', 'céréales', 'bétail', 'tubercules'],
     photo: 'images/marche-2.webp',
     lat: 8.0342, lng: 2.4866, approximate: true,

@@ -6,7 +6,7 @@ import { LoadingCards } from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { beninInstant, nextDate } from '../lib/dates';
-import { FAQ } from '../lib/faq';
+import { FAQ_COUNT, faq } from '../lib/faq';
 import { asset } from '../lib/asset';
 
 export default function Home() {
@@ -105,10 +105,10 @@ export default function Home() {
         <div className="container" style={{ maxWidth: 820 }}>
           <div className="eyebrow">FAQ</div>
           <h2>Questions fréquentes</h2>
-          {FAQ.slice(0, 5).map(([q, a]) => (
+          {faq(minPrice).slice(0, 5).map(([q, a]) => (
             <details className="faq" key={q}><summary>{q}</summary><p>{a}</p></details>
           ))}
-          <p style={{ marginTop: '1.5rem' }}><Link to="/faq">Voir les {FAQ.length} questions →</Link></p>
+          <p style={{ marginTop: '1.5rem' }}><Link to="/faq">Voir les {FAQ_COUNT} questions →</Link></p>
         </div>
       </section>
     </>

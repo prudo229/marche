@@ -162,6 +162,14 @@ test('peu d\'appels par passage (limite gratuite : 50)', async () => {
   assert.ok(subrequests <= 50);
 });
 
+test('le message dit toujours dans quelle ville, sans la répéter', () => {
+  const say = (name, locality, message) => alertMessage({ minutesBefore: 1440, message }, { name, locality, date: 'd', time: '06:00' });
+  assert.equal(say('Marché des légumes ', 'Lokossa'), 'Rappel : le marché des légumes (Lokossa) aura lieu demain à 06 h.');
+  assert.equal(say("Marché  Nestor d'Almeida", 'Lokossa'), "Rappel : le marché Nestor d'Almeida (Lokossa) aura lieu demain à 06 h.");
+  assert.equal(say('Marché de Comè', 'Comè'), 'Rappel : le marché de Comè aura lieu demain à 06 h.');
+  assert.equal(say('Marché de Malanhoui – Paou Glo-Djigbé', 'Glo-Djigbé (Abomey-Calavi)'), 'Rappel : le marché de Malanhoui – Paou Glo-Djigbé aura lieu demain à 06 h.');
+  assert.equal(say('Marché des légumes', 'Lokossa', 'Demain à {lieu} : {marche}'), 'Demain à Lokossa : le marché des légumes');
+});
 test('message personnalisé et clé stable', async () => {
   assert.equal(alertMessage({ minutesBefore: 1440, message: 'à {lieu}, {quand} : {marche} ({inconnu})' }, { name: 'Dantokpa', locality: 'Cotonou', date: 'd', time: '06:30' }), 'À Cotonou, demain : le marché Dantokpa ({inconnu})');
   assert.equal(await stableUuid('a'), await stableUuid('a'));

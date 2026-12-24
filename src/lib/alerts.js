@@ -34,12 +34,20 @@ export function alertWhen(min) {
   return `dans ${min} minutes`;
 }
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Texte saisi à la main : espaces en trop retirés. */
+export const tidy = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 export const withArticle = (name) => (/^(grand |petit )?marché/i.test(name) ? `le ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `le marché ${name}`);
 const hour = (hhmm) => { const [h, m] = hhmm.split(':'); return `${h} h${m === '00' ? '' : ` ${m}`}`; };
 
-/** Remplit un modèle d'alerte. Une majuscule est mise en début de phrase. */
+/**
+ * Remplit un modèle d'alerte. Une majuscule est mise en début de phrase.
+ * La ville est ajoutée après le nom si ni l'un ni l'autre ne la dit : « le marché des légumes (Lokossa) ».
+ */
 export function alertMessage({ minutesBefore, message }, { name, locality, date, time }) {
-  const values = { marche: withArticle(name), lieu: locality || '', date, heure: hour(time), quand: alertWhen(minutesBefore) };
-  const text = (message?.trim() || defaultMessage(minutesBefore)).replace(/\{(\w+)\}/g, (tag, k) => values[k] ?? tag);
+  const model = message?.trim() || defaultMessage(minutesBefore);
+  const place = tidy(locality), town = place.split(' (')[0];
+  const said = model.includes('{lieu}') || tidy(name).toLowerCase().includes(town.toLowerCase());
+  const values = { marche: withArticle(tidy(name)) + (town && !said ? ` (${town})` : ''), lieu: place, date, heure: hour(time), quand: alertWhen(minutesBefore) };
+  const text = model.replace(/\{(\w+)\}/g, (tag, k) => values[k] ?? tag);
   return upper(text.replace(/([.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase()));
 }

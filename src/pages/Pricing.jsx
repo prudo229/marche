@@ -36,10 +36,10 @@ export function PlanGrid() {
         <div className="alert alert-ok">Ton abonnement est actif jusqu'au <strong>{formatDateTime(subscription.expiresAt)}</strong>. Un nouveau paiement prolonge cette date.</div>
       )}
       {err && <div className="alert alert-error">{err}</div>}
-      <div className="grid grid-3" style={{ alignItems: 'stretch' }}>
+      <div className={plans.length > 1 ? 'grid grid-3' : 'plan-only'} style={{ alignItems: 'stretch' }}>
         {plans.map((p) => (
           <div key={p.id} className={`card plan ${p.highlight ? 'highlight' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-            {p.highlight && <span className="badge badge-ok" style={{ alignSelf: 'flex-start' }}>Recommandé</span>}
+            {p.highlight && plans.length > 1 && <span className="badge badge-ok" style={{ alignSelf: 'flex-start' }}>Recommandé</span>}
             <h3 style={{ margin: 0 }}>{p.name}</h3>
             <div><span className="price">{p.price.toLocaleString('fr-FR')}</span> <span className="muted">FCFA / {p.days} jours</span></div>
             <ul className="small" style={{ paddingLeft: '1.1rem', margin: '.2rem 0 1rem', flex: 1 }}>
