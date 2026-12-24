@@ -137,6 +137,11 @@ textarea { min-height: 90px; resize: vertical; }
 .notif { padding: .7rem .8rem; border-radius: 10px; }
 .notif.unread { background: var(--primary-soft); }
 .notif + .notif { margin-top: .25rem; }
+.notif { position: relative; padding-right: 2.9rem; overflow-wrap: anywhere; }
+.notif-x { position: absolute; top: .2rem; right: .2rem; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: .95rem; cursor: pointer; }
+.notif-x:hover, .notif-x:focus-visible { background: var(--border); color: var(--danger); }
+.notif-end { position: sticky; bottom: -.5rem; margin: .4rem -.5rem -.5rem; padding: .5rem; background: var(--surface); border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: center; }
+.notif-end span { flex-basis: 100%; text-align: center; }
 
 /* ===== Hero & 3D ===== */
 .hero { position: relative; overflow: hidden; padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(3rem, 8vw, 6rem); }
