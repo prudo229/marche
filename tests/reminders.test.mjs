@@ -50,7 +50,7 @@ const done = (t) => { docs['serverPrivate/reminders'] = { doneUntil: new Date(t)
 test('les trois rappels du cahier des charges, à la bonne heure', async () => {
   docs['markets/lok'] = market(); docs['users/a'] = user();
   for (const [d, h, txt] of [
-    ['2027-01-12', '08:00', 'Bonjour ! Le marché de Lokossa aura lieu dans trois jours, le Vendredi 15 janvier 2027 à 08 h. Préparez-vous !'],
+    ['2027-01-12', '08:00', 'Bonjour ! Le marché de Lokossa aura lieu dans trois jours, le vendredi 15 janvier 2027 à 08 h. Préparez-vous !'],
     ['2027-01-14', '08:00', 'Rappel : le marché de Lokossa aura lieu demain à 08 h.'],
     ['2027-01-15', '07:00', 'Attention ! Le marché de Lokossa commence dans une heure.'],
   ]) {

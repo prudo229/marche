@@ -47,7 +47,7 @@ export function alertMessage({ minutesBefore, message }, { name, locality, date,
   const model = message?.trim() || defaultMessage(minutesBefore);
   const place = tidy(locality), town = place.split(' (')[0];
   const said = model.includes('{lieu}') || tidy(name).toLowerCase().includes(town.toLowerCase());
-  const values = { marche: withArticle(tidy(name)) + (town && !said ? ` (${town})` : ''), lieu: place, date, heure: hour(time), quand: alertWhen(minutesBefore) };
+  const values = { marche: withArticle(tidy(name)) + (town && !said ? ` (${town})` : ''), lieu: place, date: date.charAt(0).toLowerCase() + date.slice(1), heure: hour(time), quand: alertWhen(minutesBefore) };
   const text = model.replace(/\{(\w+)\}/g, (tag, k) => values[k] ?? tag);
   return upper(text.replace(/([.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase()));
 }
