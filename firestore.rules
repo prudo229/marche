@@ -87,23 +87,12 @@ service cloud.firestore {
         allow delete: if isOwner(uid);
         allow create: if false;
       }
-
-      // Téléphones abonnés aux notifications (adresse fournie par le navigateur).
-      match /pushSubs/{sid} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid)
-          && request.resource.data.keys().hasOnly(['endpoint', 'p256dh', 'auth', 'createdAt'])
-          && request.resource.data.endpoint is string && request.resource.data.endpoint.size() <= 1000
-          && request.resource.data.endpoint.matches('https://.*')
-          && request.resource.data.p256dh is string && request.resource.data.p256dh.size() <= 200
-          && request.resource.data.auth is string && request.resource.data.auth.size() <= 100;
-      }
     }
 
-    // ---------- Administrateurs (création strictement contrôlée) ----------
+    // ---------- Administrateurs : créés uniquement par le serveur, après confirmation du mot de passe ----------
     match /admins/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create, update: if isAdmin();
+      allow create, update: if false;
       allow delete: if isAdmin() && uid != '1FB9HiQH4CaWFyIwyyYJQShr4fd2';
     }
 
@@ -115,37 +104,19 @@ service cloud.firestore {
 
     // ---------- Signalements d'erreurs ----------
     match /reports/{rid} {
-      allow create: if request.resource.data.message is string
-        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['marketId', 'marketName', 'message', 'uid', 'createdAt', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
         && request.resource.data.status == 'nouveau'
-        && (request.resource.data.uid == null || isOwner(request.resource.data.uid));
+        && request.resource.data.marketId is string && request.resource.data.marketId.size() <= 100
+        && request.resource.data.marketName is string && request.resource.data.marketName.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000;
       allow read, update, delete: if isAdmin();
     }
 
-    // ---------- Service client et boîte à suggestions ----------
-    match /messages/{mid} {
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'kind', 'subject', 'message', 'status', 'createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name is string && request.resource.data.name.size() <= 130
-        && request.resource.data.kind in ['question', 'suggestion', 'probleme', 'paiement']
-        && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
-        && request.resource.data.message is string
-        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
-        && request.resource.data.status == 'nouveau'
-        && request.resource.data.createdAt == request.time;
-      allow read, delete: if isAdmin();
-      allow update: if isAdmin() && onlyChanges(['status']);
-    }
-
-    // ---------- Journal des actions admin ----------
-    match /auditLog/{id} {
-      allow create: if isAdmin() && request.resource.data.uid == request.auth.uid;
-      allow read: if isAdmin();
-    }
-
-    // Tout le reste (codes d'inscription, clés de notification, rappels envoyés…) est réservé au serveur :
+    // Tout le reste (codes d'inscription, e-mails en attente, état des rappels…) est réservé au serveur :
     // aucune règle ne l'ouvre, donc tout accès depuis un navigateur est refusé.
   }
 }
