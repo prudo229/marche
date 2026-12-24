@@ -64,6 +64,8 @@ test('les trois rappels du cahier des charges, à la bonne heure', async () => {
     assert.ok(pushes[0].contents.fr.startsWith(txt), pushes[0].contents.fr);
     assert.deepEqual(pushes[0].include_aliases.external_id, ['a']);
     assert.equal(pushes[0].url, 'https://s/marches/lok');
+    assert.equal(pushes[0].priority, 10);
+    assert.equal(pushes[0].ttl, h === '07:00' ? 3600 : 21600);
   }
 });
 

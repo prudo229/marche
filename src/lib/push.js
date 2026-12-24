@@ -89,6 +89,18 @@ export async function enablePush(uid, onAllowed = () => {}) {
   onAllowed();
   await attach(uid);
   window.dispatchEvent(new Event('push-change'));
+  confirmHere();
+}
+
+/** Une vraie notification dès l'activation : le client voit tout de suite si son téléphone les affiche. */
+async function confirmHere() {
+  try {
+    const sw = await navigator.serviceWorker.ready;
+    await sw.showNotification('🔔 Notifications activées', {
+      body: 'Vos rappels de marché arriveront ici, même application fermée.',
+      icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: 'activation', data: { path: '/compte/notifications' },
+    });
+  } catch { /* simple confirmation */ }
 }
 
 /** Après connexion : rattache ce téléphone au compte connecté, et termine une activation interrompue. */

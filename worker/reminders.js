@@ -70,16 +70,18 @@ export async function runReminders(env, now = Date.now()) {
 
   // Messages déjà partis lors d'un passage incomplet : inutile de les refaire.
   const done = new Set(state?.done || []);
-  const notify = async (users, { key, title, body, path, type, mail }) => {
+  const notify = async (users, { key, title, body, path, type, mail, ttl }) => {
     if (done.has(key)) return;
     const wants = (u, k) => allowed[k] !== false && u.notificationPrefs?.[k] !== false;
     const bell = users.filter((u) => wants(u, 'inapp'));
     const phone = users.filter((u) => wants(u, 'push'));
     if (bell.length) await createMany(env, bell.map((u) => ({ path: `users/${u.id}/notifications/${key}`, fields: { title, body, type, path, read: false, createdAt: new Date(now) } })));
-    if (phone.length && pushReady(env)) await sendPush(env, { key, uids: phone.map((u) => u.id), title, body, path });
+    if (phone.length && pushReady(env)) await sendPush(env, { key, uids: phone.map((u) => u.id), title, body, path, ttl });
     const byMail = mail ? users.filter((u) => u.email && wants(u, 'email') && mail.to(u)) : [];
-    if (byMail.length) {
-      await queueMail(env, mail.rank, byMail.map((u) => ({ id: `${key}_${u.id}`, to: u.email, content: { title, paragraphs: [`Bonjour ${u.firstName || ''}`.trim() + ',', body], cta: { label: mail.label, path }, after: ['Pour ne plus recevoir ces e-mails : Mon espace › Notifications.'] } })), mail.ttl, now);
+    // En cas d'affluence, ceux qui n'ont pas les notifications sur leur téléphone passent en premier.
+    const rank = (u) => mail.rank + (mail.rank === 2 && u.notificationPrefs?.phone ? 1 : 0);
+    for (const r of new Set(byMail.map(rank))) {
+      await queueMail(env, r, byMail.filter((u) => rank(u) === r).map((u) => ({ id: `${key}_${u.id}`, to: u.email, content: { title, paragraphs: [`Bonjour ${u.firstName || ''}`.trim() + ',', body], cta: { label: mail.label, path }, after: ['Pour ne plus recevoir ces e-mails : Mon espace › Notifications.'] } })), mail.ttl, now);
     }
     done.add(key);
     sent += users.length;
@@ -102,8 +104,9 @@ export async function runReminders(env, now = Date.now()) {
           body: alertMessage(alert, { name: market.name, locality: market.locality, date: formatDate(date.date), time }),
           path: `/marches/${encodeURIComponent(market.id)}`,
           type: 'market',
-          // Par e-mail : la veille, et seulement si le téléphone ne reçoit pas déjà les notifications.
-          mail: alert.key === emailAlert(alerts) && { rank: 2, ttl: alert.minutesBefore * 45000, label: 'Voir le marché', to: (u) => !u.notificationPrefs?.phone },
+          ttl: Math.min(6 * 3600, alert.minutesBefore * 60), // jamais « dans une heure » après l'ouverture
+          // Par e-mail : la veille, à tous ceux qui l'ont gardé, car un téléphone peut bloquer une notification.
+          mail: alert.key === emailAlert(alerts) && { rank: 2, ttl: alert.minutesBefore * 45000, label: 'Voir le marché', to: () => true },
         });
       });
     }

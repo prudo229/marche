@@ -60,7 +60,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(d.title || 'MarketDay', {
     body: d.body || '',
     icon: base + 'icons/icon-192.png',
-    badge: base + 'icons/icon-192.png',
+    badge: base + 'icons/badge-96.png',
     tag: d.tag,
     vibrate: [200, 100, 200],
     data: { path: String(d.path || '/') },

@@ -49,7 +49,7 @@ export default function NotificationPrefs() {
           <span style={{ fontSize: '2rem' }} aria-hidden="true">📧</span>
           <div style={{ flex: 1 }}>
             <strong>Alertes par e-mail</strong>
-            <div className="small muted">{p.email ? `Activées sur ${user.email} : la veille du marché, si les notifications ne sont pas actives sur votre téléphone, et avant la fin de votre abonnement.` : 'Désactivées : activez-les pour être prévenu par e-mail.'}</div>
+            <div className="small muted">{p.email ? `Activées sur ${user.email} : la veille du marché, et avant la fin de votre abonnement.` : 'Désactivées : activez-les pour être prévenu par e-mail.'}</div>
           </div>
           <label className="switch">
             <input type="checkbox" checked={!!p.email} onChange={() => { const n = { ...p, email: !p.email, marketReminders: true }; setP(n); save(n); }} aria-label="Recevoir les alertes par e-mail" />

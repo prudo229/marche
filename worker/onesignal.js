@@ -13,6 +13,7 @@ export async function stableUuid(key) {
 /** Envoie un même message à une liste d'utilisateurs (identifiants Firebase), 20 000 au plus par appel. */
 export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 6 * 3600 }) {
   for (let i = 0; i < uids.length; i += 20000) {
+    const id = await stableUuid(`${key}#${i}`);
     const res = await fetch('https://api.onesignal.com/notifications?c=push', {
       method: 'POST',
       headers: { Authorization: `Key ${env.ONESIGNAL_API_KEY}`, 'Content-Type': 'application/json' },
@@ -24,11 +25,17 @@ export async function sendPush(env, { key, uids, title, body, path = '/', ttl = 
         contents: { en: body, fr: body },
         url: env.SITE_URL + path,
         ttl,
-        idempotency_key: await stableUuid(`${key}#${i}`),
+        priority: 10, // sans cela, un téléphone en veille garde le message pour plus tard
+        web_push_topic: id.replaceAll('-', ''), // deux marchés à la même heure : deux notifications, pas une seule
+        chrome_web_icon: `${env.SITE_URL}/icons/icon-192.png`,
+        chrome_web_badge: `${env.SITE_URL}/icons/badge-96.png`,
+        idempotency_key: id,
       }),
     });
-    // 200 sans identifiant : aucun de ces utilisateurs n'a activé les notifications. Ce n'est pas une panne.
     if (!res.ok) throw new Error(`OneSignal ${res.status}`);
+    // 200 sans identifiant : aucun de ces utilisateurs n'a activé les notifications. Ce n'est pas une panne.
+    const sent = await res.json().catch(() => ({}));
+    console.log(`Notification ${key} : ${sent.id ? 'transmise' : 'aucun appareil inscrit'}`);
   }
 }
 
