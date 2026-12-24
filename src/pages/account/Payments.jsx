@@ -30,10 +30,12 @@ export default function Payments() {
   const { user } = useAuth();
   const [items, setItems] = useState(null);
   const [receipt, setReceipt] = useState(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const q = query(collection(db, 'payments'), where('uid', '==', user.uid), orderBy('createdAt', 'desc'));
-    return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => setItems([]));
+    return onSnapshot(q, (s) => setItems(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => setFailed(true));
   }, [user]);
+  if (failed) return <div className="alert alert-error" role="alert">Vos paiements n'ont pas pu être lus. Vérifiez votre connexion, puis rechargez la page.</div>;
   if (!items) return <p className="muted">Chargement…</p>;
   if (!items.length) return <p className="muted">Aucun paiement pour le moment.</p>;
   return (

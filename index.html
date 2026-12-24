@@ -37,6 +37,18 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
     <script>
+      // Stockage bloqué par le navigateur : le site s'affiche quand même, sans rien retenir une fois fermé.
+      ['localStorage', 'sessionStorage'].forEach(function (k) {
+        try { window[k].getItem(k); } catch (e) {
+          var m = {};
+          Object.defineProperty(window, k, { value: {
+            getItem: function (i) { return i in m ? m[i] : null; }, setItem: function (i, v) { m[i] = String(v); },
+            removeItem: function (i) { delete m[i]; }, clear: function () { m = {}; },
+          } });
+        }
+      });
+    </script>
+    <script>
       // Pendant la mise en ligne d'une nouvelle version, un fichier peut manquer quelques secondes :
       // la page se recharge alors toute seule (4 essais) au lieu de rester blanche.
       (function () {
@@ -83,12 +95,7 @@
       @keyframes coque { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
     </style>
     <script>
-      // Anciennes adresses (Vercel, GitHub Pages, Firebase) : sans serveur, donc sans notifications ni paiements.
-      // Elles renvoient vers le site officiel, sur la même page.
-      if (/(\.vercel\.app|\.github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname)) {
-        location.replace('https://marketday-benin.link229.workers.dev' + location.pathname.replace(/^\/marche(?=\/|$)/, '').replace(/^$/, '/') + location.search + location.hash);
-      }
-      // Point 4 de la checklist : force le HTTPS (hors développement local).
+      // Force le HTTPS (hors développement local).
       if (location.protocol === 'http:' && !/^(localhost|127\.|192\.168\.)/.test(location.hostname)) {
         location.replace('https://' + location.host + location.pathname + location.search + location.hash);
       }

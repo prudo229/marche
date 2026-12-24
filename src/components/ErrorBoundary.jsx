@@ -10,7 +10,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="container section center">
-        <h2>Cette page n'a pas pu s'afficher</h2>
+        <h1 className="h2">Cette page n'a pas pu s'afficher</h1>
         <p className="muted">Rechargez-la. Si le problème continue, écrivez-nous à l'adresse indiquée en bas du site.</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>Recharger</button>
       </div>

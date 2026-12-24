@@ -24,7 +24,7 @@ export default function Notepad({ embedded = false }) {
     <div className="notepad-head">
       <span className="notepad-icon" aria-hidden="true">📝</span>
       <div>
-        <h1 className={embedded ? 'h3' : ''} style={{ margin: 0 }}>Mon bloc-notes du marché</h1>
+        {embedded ? <h2 className="h3" style={{ margin: 0 }}>Mon bloc-notes du marché</h2> : <h1 style={{ margin: 0 }}>Mon bloc-notes du marché</h1>}
         <p className="muted small" style={{ margin: 0 }}>Notez ce que vous voulez acheter pour ne rien oublier une fois sur place.</p>
       </div>
     </div>

@@ -11,7 +11,7 @@ import { asset } from '../lib/asset';
 
 export default function Home() {
   const { markets, preview, minPrice, loadingMarkets } = useData();
-  const { user } = useAuth();
+  const { isAdmin } = useAuth();
   const [q, setQ] = useState('');
   const navigate = useNavigate();
   const upcoming = useMemo(
@@ -42,11 +42,7 @@ export default function Home() {
               <button className="btn btn-primary search-icon-btn" type="submit" aria-label="Rechercher" title="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></button>
             </form>
             <div className="row" style={{ marginTop: '1.4rem' }}>
-              {user ? (
-                <Link to="/compte" className="btn btn-primary btn-lg">Mon espace</Link>
-              ) : (
-                <Link to="/inscription" className="btn btn-primary btn-lg">Créer mon compte gratuit</Link>
-              )}
+              {isAdmin ? <Link to="/admin" className="btn btn-primary btn-lg">Administration</Link> : <Link to="/compte" className="btn btn-primary btn-lg">Mon espace</Link>}
               <Link to="/calendrier" className="btn btn-lg">Voir le calendrier</Link>
             </div>
           </div>
@@ -54,7 +50,7 @@ export default function Home() {
         </div>
       </section>
 
-      {user && (
+      {!isAdmin && (
         <section className="container" style={{ marginTop: '-1rem', position: 'relative', zIndex: 2 }}>
           <Link to="/bloc-notes" className="card notepad-promo">
             <span className="notepad-icon" aria-hidden="true">📝</span>
@@ -101,7 +97,7 @@ export default function Home() {
           <p className="muted" style={{ maxWidth: '52ch', margin: '0 auto 1.5rem' }}>
             La consultation est gratuite. L'abonnement active les rappels personnalisés (e-mail et téléphone) et le bloc-notes d'achats.
           </p>
-          <Link to={user ? '/tarifs' : '/inscription'} className="btn btn-primary btn-lg">{user ? 'Choisir une formule' : 'Commencer'}</Link>
+          {isAdmin ? <Link to="/admin/parametres" className="btn btn-primary btn-lg">Modifier les formules</Link> : <Link to="/tarifs" className="btn btn-primary btn-lg">Choisir une formule</Link>}
         </div>
       </section>
 

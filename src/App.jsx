@@ -46,10 +46,10 @@ import { refreshPush } from './lib/push';
 const PUBLIC = ['/connexion', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe', '/confidentialite', '/conditions', '/installer'];
 
 export default function App() {
-  const { pathname: rawPath, state } = useLocation();
+  const { pathname: rawPath, search, state } = useLocation();
   const pathname = rawPath.replace(/(.)\/$/, '$1'); // l'hébergeur ajoute parfois une barre finale
   const { user, profile, profileMissing, loading, isAdmin } = useAuth();
-  const home = state?.from || '/';
+  const home = state?.from || '/'; // page demandée avant la connexion
   const { general } = useData();
 
   // Nouvelle page : on remonte en haut. Pas en changeant d'onglet dans Mon espace ou l'administration,
@@ -81,7 +81,7 @@ export default function App() {
 
   return (
     <>
-      <WelcomeIntro />
+      {pathname === '/' && <WelcomeIntro />}
       {general?.maintenanceMessage && <div className="alert alert-warn" style={{ borderRadius: 0, margin: 0, textAlign: 'center' }}>{general.maintenanceMessage}</div>}
       <Header />
       <TrialBanner />
@@ -95,14 +95,14 @@ export default function App() {
                 <Routes>{['/marches', '/marches/:id'].map((p) => <Route key={p} path={p} element={<PublicMarkets />} />)}</Routes>
               </Suspense>
             </ErrorBoundary>
-          ) : <Navigate to="/" replace state={{ from: pathname }} />
+          ) : <Navigate to="/" replace state={{ from: pathname + search }} />
         ) : user && !isAdmin && profileMissing && !['/confidentialite', '/conditions', '/nouveau-mot-de-passe'].includes(pathname) ? (
           <VerifyEmail key={user.uid} user={user} />
         ) : (
         <ErrorBoundary page={pathname}>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={state?.from ? <Navigate to={home} replace /> : <Home />} />
             <Route path="/marches" element={<Markets />} />
             <Route path="/marches/:id" element={<MarketDetail />} />
             <Route path="/calendrier" element={<Calendar />} />

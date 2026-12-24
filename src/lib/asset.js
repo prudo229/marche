@@ -7,5 +7,5 @@ export function asset(path = '') {
 }
 /** Petite version (480 px) des photos du site, pour les cartes et le carrousel : deux fois plus légère. */
 export const smallPhoto = (path) => asset(path).replace(/(images\/marche-\d)\.webp$/, '$1-480.webp');
-// Adresse réelle du site (GitHub Pages ou marketday….web.app), sans barre finale.
+// Adresse réelle du site, sans barre finale.
 export const SITE_URL = (location.origin + BASE).replace(/\/$/, '');

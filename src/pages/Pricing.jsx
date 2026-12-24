@@ -10,7 +10,7 @@ export const FEATURES_PAID = ['Alertes 3 jours, 1 jour et 1 heure avant chaque m
 
 export function PlanGrid() {
   const { plans } = useData();
-  const { user, subscription } = useAuth();
+  const { user, isAdmin, subscription } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -39,15 +39,17 @@ export function PlanGrid() {
       <div className="grid grid-3" style={{ alignItems: 'stretch' }}>
         {plans.map((p) => (
           <div key={p.id} className={`card plan ${p.highlight ? 'highlight' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-            {p.highlight && <span className="badge badge-ok" style={{ alignSelf: 'flex-start' }}>Le plus choisi</span>}
+            {p.highlight && <span className="badge badge-ok" style={{ alignSelf: 'flex-start' }}>Recommandé</span>}
             <h3 style={{ margin: 0 }}>{p.name}</h3>
             <div><span className="price">{p.price.toLocaleString('fr-FR')}</span> <span className="muted">FCFA / {p.days} jours</span></div>
             <ul className="small" style={{ paddingLeft: '1.1rem', margin: '.2rem 0 1rem', flex: 1 }}>
               {FEATURES_PAID.map((f) => <li key={f}>{f}</li>)}
             </ul>
-            <button className={`btn ${p.highlight ? 'btn-primary' : ''}`} disabled={!!busy} onClick={() => pay(p.id)}>
-              {busy === p.id ? 'Redirection…' : 'Payer'}
-            </button>
+            {!isAdmin && (
+              <button className={`btn ${p.highlight ? 'btn-primary' : ''}`} disabled={!!busy} onClick={() => pay(p.id)}>
+                {busy === p.id ? 'Redirection…' : 'Payer'}
+              </button>
+            )}
           </div>
         ))}
       </div>

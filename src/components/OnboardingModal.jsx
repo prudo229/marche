@@ -1,21 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from './Modal';
+import { canPrompt, isStandalone, onInstallChange, platform, promptInstall } from '../lib/install';
 import { updateUser } from '../lib/store';
 import { useAuth } from '../context/AuthContext';
 
 // Présentation de l'application et de son installation à la première connexion.
 export default function OnboardingModal() {
   const { user, profile } = useAuth();
-  const [installEvt, setInstallEvt] = useState(null);
-  useEffect(() => {
-    const h = (e) => { e.preventDefault(); setInstallEvt(e); };
-    window.addEventListener('beforeinstallprompt', h);
-    return () => window.removeEventListener('beforeinstallprompt', h);
-  }, []);
+  const [, force] = useState(0);
+  useEffect(() => onInstallChange(() => force((n) => n + 1)), []);
   if (!user || !profile || profile.onboarded) return null;
   const done = () => updateUser(user.uid, { onboarded: true }).catch(() => {});
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   return (
     <Modal title={`Bienvenue, ${profile.firstName || ''} 👋`} onClose={done}>
       <div className="stack">
@@ -26,19 +22,19 @@ export default function OnboardingModal() {
           <li><strong>Noter</strong> tes achats dans ton bloc-notes.</li>
           <li><strong>Recevoir</strong> les alertes sur ton téléphone et par e-mail (modifiable dans Mon espace › Notifications).</li>
         </ul>
-        <div className="card" style={{ background: 'var(--surface-2)' }}>
+        {!isStandalone() && <div className="card" style={{ background: 'var(--surface-2)' }}>
           <strong>📱 Installer l'application</strong>
           <p className="small muted" style={{ margin: '.3rem 0 .6rem' }}>
             Ajoute MarketDay à l'écran d'accueil de ton téléphone pour l'ouvrir comme une application, même avec une connexion faible.
           </p>
-          {installEvt ? (
-            <button className="btn btn-accent btn-sm" onClick={() => installEvt.prompt()}>Installer</button>
+          {canPrompt() ? (
+            <button className="btn btn-accent btn-sm" onClick={promptInstall}>Installer</button>
           ) : (
             <p className="small" style={{ margin: 0 }}>
-              {isIOS ? 'Sur iPhone : bouton Partager, puis « Sur l’écran d’accueil ».' : 'Dans le menu du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}
+              {platform() === 'ios' ? 'Sur iPhone : bouton Partager, puis « Sur l’écran d’accueil ».' : 'Dans le menu du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}
             </p>
           )}
-        </div>
+        </div>}
         <div className="row">
           <Link to="/marches" className="btn btn-primary" onClick={done}>Choisir mes marchés</Link>
           <button className="btn" onClick={done}>Plus tard</button>

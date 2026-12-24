@@ -64,7 +64,7 @@ export default function VerifyEmail({ user }) {
   return (
     <div className="container section">
       <div className="auth-box card center">
-        <h2>{user.emailVerified ? 'Ouverture de votre compte…' : 'Confirmez votre e-mail'}</h2>
+        <h1 className="h2">{user.emailVerified ? 'Ouverture de votre compte…' : 'Confirmez votre e-mail'}</h1>
         {msg && <div className={`alert alert-${msg.t}`}>{msg.m}</div>}
         {!user.emailVerified && !expired && (
           <>

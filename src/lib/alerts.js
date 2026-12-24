@@ -6,6 +6,7 @@ export const ALERT_CHOICES = [
   [1440, '1 jour avant'],
   [720, '12 heures avant'],
   [180, '3 heures avant'],
+  [120, '2 heures avant'],
   [60, '1 heure avant'],
   [30, '30 minutes avant'],
 ];

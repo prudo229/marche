@@ -36,7 +36,7 @@ export default function PublicMarkets() {
       <Offer from="/marches" title="Tu veux connaître les prochaines dates ?" />
     </div>
   );
-  if (!m) return <div className="container section center"><h2>Marché introuvable</h2><p className="muted">Il a peut-être été retiré du calendrier.</p><Link className="btn btn-primary" to="/marches">Voir tous les marchés</Link></div>;
+  if (!m) return <div className="container section center"><h1 className="h2">Marché introuvable</h1><p className="muted">Il a peut-être été retiré du calendrier.</p><Link className="btn btn-primary" to="/marches">Voir tous les marchés</Link></div>;
   const t = marketText(m);
   return (
     <div className="container" style={{ paddingBottom: '4rem' }}>

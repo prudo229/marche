@@ -52,23 +52,10 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(freshFirst(e));
 });
 
-// ---------- Notifications sur le téléphone, même application fermée ----------
-self.addEventListener('push', (e) => {
-  let d = {};
-  try { d = e.data.json(); } catch { /* message vide */ }
-  const base = self.registration.scope;
-  e.waitUntil(self.registration.showNotification(d.title || 'MarketDay', {
-    body: d.body || '',
-    icon: base + 'icons/icon-192.png',
-    badge: base + 'icons/badge-96.png',
-    tag: d.tag,
-    vibrate: [200, 100, 200],
-    data: { path: String(d.path || '/') },
-  }));
-});
+// Clic sur la confirmation « Notifications activées ». Les rappels, eux, sont reçus et ouverts par OneSignal (push/onesignal).
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = self.registration.scope.replace(/\/$/, '') + e.notification.data.path;
+  const url = self.registration.scope.replace(/\/$/, '') + (e.notification.data?.path || '/');
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then((list) => {
     const w = list.find((c) => c.url.startsWith(self.registration.scope));
     return w ? w.focus().then((c) => c.navigate(url)) : self.clients.openWindow(url);

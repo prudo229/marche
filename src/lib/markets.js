@@ -1,5 +1,5 @@
 // Marchés du cahier des charges, avec les jours d'animation communiqués par l'équipe le 22/12/2026.
-// Fichier copié dans functions/markets.js : le serveur s'en sert tant que la base est vide.
+// Le site et le serveur s'en servent tant que la base est vide ou injoignable.
 // - `dates` : dates notées, ajoutées au calendrier.
 // - `recurrence` : rythme habituel ; les jours suivants en sont déduits automatiquement.
 // - Les coordonnées sont celles du centre de la localité (à préciser par l'admin).

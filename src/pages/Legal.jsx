@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { SUPPORT_EMAIL } from '../lib/contact';
 import { useData } from '../context/DataContext';
 
-const UPDATED = '22 décembre 2026';
+const UPDATED = '24 décembre 2026';
 
 function Editor() {
   const { general } = useData();
@@ -27,8 +27,9 @@ export function Privacy() {
       <ul>
         <li><strong>Compte :</strong> prénom, nom, adresse e-mail, mot de passe (chiffré par Firebase, jamais visible par nous).</li>
         <li><strong>Facultatif :</strong> identifiant technique fourni par votre navigateur si vous activez les notifications sur votre téléphone.</li>
-        <li><strong>Service client :</strong> les messages que vous nous envoyez.</li>
-        <li><strong>Utilisation du service :</strong> marchés suivis, bloc-notes d'achats, préférences de notification, signalements d'erreur.</li>
+        <li><strong>Assistance :</strong> les e-mails que vous nous écrivez.</li>
+        <li><strong>Utilisation du service :</strong> marchés suivis, bloc-notes d'achats, préférences de notification, rappels reçus, signalements d'erreur.</li>
+        <li><strong>Technique :</strong> l'hébergeur garde quelques jours un journal des demandes reçues par le serveur, pour la sécurité et les pannes.</li>
         <li><strong>Paiements :</strong> formule, montant, date, statut et référence de transaction BATHOS Pay. <strong>Nous ne voyons ni ne conservons jamais vos numéros de carte ou codes Mobile Money</strong> : ils sont saisis directement chez BATHOS Pay.</li>
       </ul>
       <h2>3. Finalités et bases légales</h2>
@@ -39,14 +40,14 @@ export function Privacy() {
         <li>Sécurité et prévention de la fraude — intérêt légitime.</li>
       </ul>
       <h2>4. Destinataires</h2>
-      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (base de données, authentification, envoi d'e-mails), Cloudflare (hébergement), OneSignal (notifications sur le téléphone, si vous les activez), BATHOS Pay (paiement), le service d'envoi d'e-mails et le service de notification de votre navigateur. Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
+      <p>Vos données ne sont jamais vendues. Elles sont accessibles uniquement aux administrateurs de MarketDay et à nos sous-traitants techniques : Google Firebase (base de données, authentification), Gmail (envoi des e-mails), Cloudflare (hébergement), OneSignal et le service de notification de votre navigateur (notifications sur le téléphone, si vous les activez), BATHOS Pay (paiement). Certains de ces prestataires peuvent héberger des données hors du Bénin, avec des garanties de sécurité adaptées.</p>
       <h2>5. Durée de conservation</h2>
       <ul>
-        <li>Compte : tant qu'il est actif, puis supprimé 2 ans après la dernière connexion.</li>
+        <li>Compte : tant que vous le gardez. Vous pouvez demander sa suppression à tout moment : vos marchés suivis, votre bloc-notes et vos notifications sont alors effacés.</li>
         <li>Paiements et reçus : 10 ans (obligations comptables).</li>
       </ul>
       <h2>6. Cookies et stockage local</h2>
-      <p>Nous n'utilisons <strong>aucun cookie publicitaire ni aucune mesure d'audience</strong>. Le site enregistre sur votre appareil uniquement ce qui est nécessaire à son fonctionnement : votre session de connexion, votre thème d'affichage, une copie de votre bloc-notes pour l'utiliser hors connexion et quelques repères techniques (animation d'accueil déjà vue, application installée, inscription en attente).</p>
+      <p>Nous n'utilisons <strong>aucun cookie publicitaire ni aucune mesure d'audience</strong>. Le site enregistre sur votre appareil uniquement ce qui est nécessaire à son fonctionnement : votre session de connexion, votre thème d'affichage, une copie du calendrier, de votre profil et de votre bloc-notes pour ouvrir l'application plus vite et l'utiliser hors connexion, et quelques repères techniques (animation d'accueil déjà vue, application installée, inscription en attente).</p>
       <h2>7. Vos droits</h2>
       <p>Vous pouvez accéder à vos données, les rectifier (directement dans <Link to="/compte/profil">Mon espace</Link>), demander leur suppression, vous opposer à un traitement ou retirer votre consentement en écrivant au contact ci-dessus. Vous pouvez également saisir l'Autorité de Protection des Données Personnelles (APDP) du Bénin.</p>
       <h2>8. Sécurité</h2>

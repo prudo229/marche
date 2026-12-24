@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MarketDay",
   "short_name": "MarketDay",
-  "description": "Les jours de marché du Bénin, avec alertes sur votre téléphone avant chaque marché.",
+  "description": "Les jours de marché du Bénin, avec alertes sur ton téléphone avant chaque marché.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

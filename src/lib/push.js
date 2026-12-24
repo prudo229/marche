@@ -61,7 +61,7 @@ export const askLater = (days = 2) => localStorage.setItem(ASK, String(Date.now(
 
 export const enabledHere = () => pushPermission() === 'granted' && !!localStorage.getItem(FLAG);
 
-/** Le serveur n'envoie pas en plus un e-mail à ceux qui reçoivent déjà les notifications. */
+/** Note sur la fiche du client si son téléphone reçoit les notifications : ceux qui ne les ont pas reçoivent leurs e-mails en premier. */
 async function tellServer(uid, phone) {
   await updateUser(uid, { 'notificationPrefs.phone': phone }).then(() => { if (phone) localStorage.setItem(FLAG, uid); }).catch(() => {});
 }

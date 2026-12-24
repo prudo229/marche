@@ -6,6 +6,7 @@ import { useData } from '../../context/DataContext';
 import { DEFAULT_PREFS } from '../../lib/contact';
 import PushSwitch from '../../components/PushSwitch';
 import { DEFAULT_MARKET_ALERTS, alertLabel } from '../../lib/alerts';
+import { isDaily } from '../../lib/dates';
 
 export default function NotificationPrefs() {
   const { user, profile, subscription } = useAuth();
@@ -71,7 +72,7 @@ export default function NotificationPrefs() {
 
         <h4 style={{ marginTop: '1.2rem' }}>Marchés concernés ({followed.length})</h4>
         {followed.length ? (
-          <p className="small">{followed.map((m) => m.name).join(' · ')} — <Link to="/marches">modifier</Link></p>
+          <p className="small">{followed.map((m) => (isDaily(m) ? `${m.name} (ouvert tous les jours : pas de rappel)` : m.name)).join(' · ')} — <Link to="/marches">modifier</Link></p>
         ) : (
           <p className="small">Vous ne suivez aucun marché : touchez ★ sur un marché pour recevoir ses alertes. <Link to="/marches">Choisir mes marchés</Link></p>
         )}

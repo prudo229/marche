@@ -61,7 +61,7 @@ export default function Signup({ onSwitch }) {
   if (deadline) {
     return (
       <div className="auth-box card center">
-        <h2>Confirmez votre e-mail</h2>
+        <h1 className="h2">Confirmez votre e-mail</h1>
         <p>Un code à 6 chiffres vient d'être envoyé à <strong>{f.email.trim()}</strong>. Regardez aussi dans les courriers indésirables.</p>
         <div className="confirm-clock" role="timer" aria-label="Temps restant">{mmss(Math.min(deadline - now, CONFIRM_SECONDS * 1000))}</div>
         {err && <div className="alert alert-error">{err}</div>}
@@ -77,7 +77,7 @@ export default function Signup({ onSwitch }) {
 
   return (
     <div className="auth-box card">
-      <h2>Créer un compte</h2>
+      <h1 className="h2">Créer un compte</h1>
       <p className="muted small">🎁 <strong>1 mois offert</strong> avec toutes les fonctionnalités, sans engagement. Vous aurez 2 minutes pour confirmer votre adresse e-mail.</p>
       {err && <div className="alert alert-error">{err}</div>}
       <form onSubmit={submit}>

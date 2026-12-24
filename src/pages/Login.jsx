@@ -29,7 +29,7 @@ export default function Login({ onSwitch }) {
 
   return (
     <div className="auth-box card">
-      <h2>Connexion</h2>
+      <h1 className="h2">Connexion</h1>
       {err && <div className="alert alert-error">{err}</div>}
       <form onSubmit={submit}>
         <div className="field"><label htmlFor="e">E-mail</label><input id="e" className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>

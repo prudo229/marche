@@ -40,7 +40,7 @@ export default function NewPassword() {
 
   return (
     <div className="auth-box card">
-      <h2>Nouveau mot de passe</h2>
+      <h1 className="h2">Nouveau mot de passe</h1>
       {err && <div className="alert alert-error" role="alert">{err}</div>}
       {step === 'check' && !err && <p className="muted">Vérification du lien…</p>}
       {step === 'bad' && (

@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext';
 import Modal from '../../components/Modal';
 import { formatDateTime, toMillis } from '../../lib/dates';
 import { normalize } from '../../lib/search';
+import { authError } from '../../lib/authErrors';
 import { downloadCsv } from '../../lib/csv';
 import { TRIAL_MS } from '../../lib/trial';
 
@@ -25,10 +26,11 @@ export default function SubscribersAdmin() {
   const [filter, setFilter] = useState('payant');
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(null);
+  const [err, setErr] = useState('');
 
   useEffect(() => {
-    getDocs(query(collection(db, 'users'), orderBy('createdAt', 'desc'), limit(2000))).then((s) => setUsers(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => setUsers([]));
-    getDocs(query(collection(db, 'payments'), where('status', '==', 'approved'), orderBy('createdAt', 'desc'), limit(5000))).then((s) => setPayments(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch(() => {});
+    getDocs(query(collection(db, 'users'), orderBy('createdAt', 'desc'), limit(2000))).then((s) => setUsers(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch((e) => setErr(authError(e)));
+    getDocs(query(collection(db, 'payments'), where('status', '==', 'approved'), orderBy('createdAt', 'desc'), limit(5000))).then((s) => setPayments(s.docs.map((d) => ({ id: d.id, ...d.data() })))).catch((e) => setErr(authError(e)));
   }, []);
 
   const now = Date.now();
@@ -51,7 +53,8 @@ export default function SubscribersAdmin() {
       .filter((r) => (filter === 'tous' || r.st.key === filter) && (!nq || normalize(`${r.u.firstName} ${r.u.lastName} ${r.u.email}`).includes(nq)));
   }, [users, paidBy, filter, q]); // eslint-disable-line
 
-  if (!users) return <p className="muted">Chargement…</p>;
+  const failed = err && <div className="alert alert-error" role="alert">Certaines données n'ont pas pu être lues : {err}</div>;
+  if (!users) return failed || <p className="muted">Chargement…</p>;
   const counts = users.reduce((c, u) => ((c[statusOf(u, now).key] = (c[statusOf(u, now).key] || 0) + 1), c), {});
   const totalRevenue = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
   const planName = (id) => plans.find((p) => p.id === id)?.name || id || '—';
@@ -62,6 +65,7 @@ export default function SubscribersAdmin() {
 
   return (
     <div className="stack">
+      {failed}
       <div className="stats">
         <div className="card stat"><div className="v">{counts.payant || 0}</div><div className="l">Abonnés payants actifs</div></div>
         <div className="card stat"><div className="v">{counts.essai || 0}</div><div className="l">En mois gratuit</div></div>

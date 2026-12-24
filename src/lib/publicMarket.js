@@ -19,7 +19,7 @@ export function marketText(m) {
   const at = place && !name.includes(place) ? ` de ${place}`.replace(/ de ([AEIOUÉÈH])/, " d'$1") : '';
   return {
     name, place, department: clean(m.department), when,
-    title: `Jour de marché à ${place} : ${name}`,
+    title: `Jour de marché à ${place}\u00a0: ${name}`, // espace insécable : « : » ne commence jamais une ligne
     intro: `${upper(withArticle(name))}${at ? `, à ${place},` : ''} ${when ? `se tient ${when}` : "n'a pas encore de jour fixe publié"}${hour ? `${when.includes(',') ? ',' : ''} et ouvre vers ${Number(hour[1])} h${hour[2] === '00' ? '' : ` ${hour[2]}`}` : ''}.`,
     about: clean(m.description),
     goods: (m.tags || []).map(clean).filter(Boolean),

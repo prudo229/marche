@@ -28,6 +28,7 @@ function MarketForm({ initial, onClose }) {
     setErr('');
     const id = isNew ? normalize(m.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : m.id;
     if (!id) return setErr('Nom invalide.');
+    if (rec.type === 'weekly' && !rec.weekdays.length) return setErr('Rythme du marché : cochez au moins un jour de la semaine.');
     if (isNew && (await getDoc(doc(db, 'markets', id))).exists()) return setErr('Un marché avec ce nom existe déjà.');
     const { tagsText, ...rest } = m;
     const data = {
@@ -51,29 +52,28 @@ function MarketForm({ initial, onClose }) {
   return (
     <Modal title={isNew ? 'Nouveau marché' : `Modifier : ${initial.name}`} onClose={onClose}>
       <form onSubmit={save}>
-        {err && <div className="alert alert-error">{err}</div>}
-        <div className="field"><label>Nom du marché</label><input className="input" required value={m.name} onChange={set('name')} /></div>
+        <div className="field"><label htmlFor="m1">Nom du marché</label><input id="m1" className="input" required value={m.name} onChange={set('name')} /></div>
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem' }}>
-          <div className="field"><label>Localité</label><input className="input" required value={m.locality} onChange={set('locality')} /></div>
-          <div className="field"><label>Département</label><input className="input" required value={m.department} onChange={set('department')} list="depts" /></div>
+          <div className="field"><label htmlFor="m2">Localité</label><input id="m2" className="input" required value={m.locality} onChange={set('locality')} /></div>
+          <div className="field"><label htmlFor="m3">Département</label><input id="m3" className="input" required value={m.department} onChange={set('department')} list="depts" /></div>
         </div>
         <datalist id="depts">{['Alibori', 'Atacora', 'Atlantique', 'Borgou', 'Collines', 'Couffo', 'Donga', 'Littoral', 'Mono', 'Ouémé', 'Plateau', 'Zou'].map((d) => <option key={d} value={d} />)}</datalist>
-        <div className="field"><label>Description</label><textarea value={m.description} onChange={set('description')} /></div>
-        <div className="field"><label>Produits / mots-clés (séparés par des virgules)</label><input className="input" value={m.tagsText} onChange={set('tagsText')} placeholder="légumes, céréales, poissons" /><div className="hint">Utilisés pour la recherche par besoin.</div></div>
+        <div className="field"><label htmlFor="m4">Description</label><textarea id="m4" value={m.description} onChange={set('description')} /></div>
+        <div className="field"><label htmlFor="m5">Produits / mots-clés (séparés par des virgules)</label><input id="m5" className="input" value={m.tagsText} onChange={set('tagsText')} placeholder="légumes, céréales, poissons" /><div className="hint">Utilisés pour la recherche par besoin.</div></div>
         <div className="field">
-          <label>Photo</label>
+          <strong className="small">Photo</strong>
           <div className="row">{PHOTOS.map((p) => <button type="button" key={p} onClick={() => setM({ ...m, photo: p })} aria-label={`Choisir la photo ${p.match(/\d/)[0]}`} aria-pressed={m.photo === p} style={{ padding: 0, border: m.photo === p ? '3px solid var(--primary)' : '3px solid transparent', borderRadius: 10, background: 'none', cursor: 'pointer' }}><img src={asset(p)} alt={`Photo ${p.match(/\d/)[0]}`} width="64" height="44" style={{ objectFit: 'cover', borderRadius: 7 }} /></button>)}</div>
-          <input className="input" style={{ marginTop: '.5rem' }} value={m.photo} onChange={set('photo')} placeholder="ou URL d'une image" />
+          <input className="input" style={{ marginTop: '.5rem' }} value={m.photo} onChange={set('photo')} placeholder="ou URL d'une image" aria-label="Adresse de la photo" />
         </div>
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr 1fr', gap: '0 1rem' }}>
-          <div className="field"><label>Latitude</label><input className="input" type="number" step="any" value={m.lat ?? ''} onChange={set('lat')} /></div>
-          <div className="field"><label>Longitude</label><input className="input" type="number" step="any" value={m.lng ?? ''} onChange={set('lng')} /></div>
-          <div className="field"><label>Ouverture</label><input className="input" type="time" value={m.hours} onChange={set('hours')} /></div>
+          <div className="field"><label htmlFor="m6">Latitude</label><input id="m6" className="input" type="number" step="any" value={m.lat ?? ''} onChange={set('lat')} /></div>
+          <div className="field"><label htmlFor="m7">Longitude</label><input id="m7" className="input" type="number" step="any" value={m.lng ?? ''} onChange={set('lng')} /></div>
+          <div className="field"><label htmlFor="m8">Ouverture</label><input id="m8" className="input" type="time" value={m.hours} onChange={set('hours')} /></div>
         </div>
         <label className="checkbox"><input type="checkbox" checked={!!m.approximate} onChange={set('approximate')} /> Position approximative</label>
 
         <h4 style={{ marginTop: '1rem' }}>Rythme du marché</h4>
-        <select value={rec.type === 'interval' && rec.everyDays === 1 ? 'daily' : rec.type} onChange={(e) => setRec(e.target.value === 'daily' ? { type: 'interval', everyDays: 1, anchor: '2026-12-22' } : e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 4, anchor: '' } : { type: 'none' })}>
+        <select aria-label="Rythme du marché" value={rec.type === 'interval' && rec.everyDays === 1 ? 'daily' : rec.type} onChange={(e) => setRec(e.target.value === 'daily' ? { type: 'interval', everyDays: 1, anchor: '2026-12-22' } : e.target.value === 'weekly' ? { type: 'weekly', weekdays: [] } : e.target.value === 'interval' ? { type: 'interval', everyDays: 4, anchor: '' } : { type: 'none' })}>
           <option value="none">Aucun (seulement les jours ajoutés ci-dessous)</option>
           <option value="weekly">Chaque semaine, certains jours</option>
           <option value="daily">Tous les jours</option>
@@ -90,8 +90,8 @@ function MarketForm({ initial, onClose }) {
         )}
         {rec.type === 'interval' && rec.everyDays !== 1 && (
           <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '0 1rem', marginTop: '.5rem' }}>
-            <div className="field"><label>Tous les … jours (marché compris)</label><select value={rec.everyDays} onChange={(e) => setRec({ ...rec, everyDays: Number(e.target.value) })}>{Array.from({ length: 28 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n + 1}</option>)}</select></div>
-            <div className="field"><label>Un jour où il s'est tenu</label><input className="input" type="date" required value={rec.anchor} onChange={(e) => setRec({ ...rec, anchor: e.target.value })} /></div>
+            <div className="field"><label htmlFor="m9">Tous les … jours (marché compris)</label><select id="m9" value={rec.everyDays} onChange={(e) => setRec({ ...rec, everyDays: Number(e.target.value) })}>{Array.from({ length: 28 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n + 1}</option>)}</select></div>
+            <div className="field"><label htmlFor="m10">Un jour où il s'est tenu</label><input id="m10" className="input" type="date" required value={rec.anchor} onChange={(e) => setRec({ ...rec, anchor: e.target.value })} /></div>
           </div>
         )}
 
@@ -105,11 +105,12 @@ function MarketForm({ initial, onClose }) {
           </div>
         ))}
         <div className="row" style={{ marginTop: '.5rem' }}>
-          <input className="input" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={{ width: 'auto' }} />
+          <input className="input" type="date" aria-label="Jour à ajouter" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={{ width: 'auto' }} />
           <button type="button" className="btn btn-sm" disabled={!newDate || m.dates.some((d) => d.date === newDate)} onClick={() => { setM({ ...m, dates: [...m.dates, { date: newDate, verified: true }] }); setNewDate(''); }}>Ajouter la date</button>
         </div>
         {next.length > 0 && <div className="alert alert-ok" style={{ marginTop: '1rem' }}><strong>Prochains jours calculés :</strong> {next.map((d) => formatDate(d.date)).join(' · ')}</div>}
         <label className="checkbox" style={{ marginTop: '1rem' }}><input type="checkbox" checked={!!m.hidden} onChange={set('hidden')} /> Masquer ce marché du site public</label>
+        {err && <div className="alert alert-error" role="alert" style={{ marginTop: '1rem' }}>{err}</div>}
         <div className="row" style={{ marginTop: '1rem' }}>
           <button className="btn btn-primary">Enregistrer</button>
           <button type="button" className="btn" onClick={onClose}>Annuler</button>
@@ -123,8 +124,9 @@ export default function MarketsAdmin() {
   const { user } = useAuth();
   const [list, setList] = useState(null);
   const [edit, setEdit] = useState(null);
-  const [msg, setMsg] = useState('');
-  useEffect(() => onSnapshot(collection(db, 'markets'), (s) => setList(s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name))), (e) => setMsg(e.message)), []);
+  const [msg, setMsg] = useState(null);
+  const fail = (e) => setMsg({ t: 'error', m: authError(e) });
+  useEffect(() => onSnapshot(collection(db, 'markets'), (s) => setList(s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name))), fail), []); // eslint-disable-line
 
   const seed = async () => {
     const b = writeBatch(db);
@@ -132,18 +134,19 @@ export default function MarketsAdmin() {
     b.set(doc(db, 'settings', 'plans'), { plans: DEFAULT_PLANS }, { merge: true });
     b.set(doc(db, 'settings', 'notifications'), DEFAULT_NOTIFICATION_SETTINGS, { merge: true });
     b.set(doc(db, 'settings', 'general'), DEFAULT_GENERAL_SETTINGS, { merge: true });
-    try { await b.commit(); } catch (e) { return setMsg(authError(e)); }
-    setMsg(`${SEED_MARKETS.length} marchés importés, ainsi que les réglages par défaut.`);
+    try { await b.commit(); } catch (e) { return fail(e); }
+    setMsg({ t: 'ok', m: `${SEED_MARKETS.length} marchés importés, ainsi que les réglages par défaut.` });
   };
   const remove = async (m) => {
     if (!confirm(`Supprimer définitivement « ${m.name} » ?`)) return;
-    await deleteDoc(doc(db, 'markets', m.id)).catch((e) => setMsg(authError(e)));
+    await deleteDoc(doc(db, 'markets', m.id)).catch(fail);
   };
 
-  if (!list) return <p className="muted">Chargement…</p>;
+  const note = msg && <div className={`alert alert-${msg.t}`} role="status">{msg.m}</div>;
+  if (!list) return note || <p className="muted">Chargement…</p>;
   return (
     <div className="stack">
-      {msg && <div className="alert alert-ok">{msg}</div>}
+      {note}
       {list.length === 0 && (
         <div className="alert alert-warn">
           <strong>La base ne contient encore aucun marché.</strong> Le site affiche pour l'instant le calendrier du cahier des charges.

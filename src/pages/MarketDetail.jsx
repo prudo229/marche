@@ -8,7 +8,7 @@ import Loading from '../components/Loading';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { db, addDoc, collection, serverTimestamp } from '../db';
-import { beninInstant, formatDate, relativeDayLabel, upcomingDates, WEEKDAYS } from '../lib/dates';
+import { beninInstant, formatDate, isDaily, relativeDayLabel, upcomingDates, WEEKDAYS } from '../lib/dates';
 import { asset } from '../lib/asset';
 import { usePageMeta } from '../lib/usePageMeta';
 import { marketMeta } from '../lib/pageMeta';
@@ -16,7 +16,7 @@ import { marketMeta } from '../lib/pageMeta';
 export default function MarketDetail() {
   const { id } = useParams();
   const { markets, loadingMarkets } = useData();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [report, setReport] = useState(false);
   const [msg, setMsg] = useState('');
   const [sent, setSent] = useState(false);
@@ -25,7 +25,7 @@ export default function MarketDetail() {
   usePageMeta(m ? marketMeta(m) : loadingMarkets ? null : { title: 'Marché introuvable | MarketDay', description: '', noindex: true });
   const [website, setWebsite] = useState(''); // piège anti-robots
   if (loadingMarkets) return <Loading />;
-  if (!m) return <div className="container section center"><h2>Marché introuvable</h2><p className="muted">Il a peut-être été retiré du calendrier.</p><Link className="btn btn-primary" to="/marches">Voir tous les marchés</Link></div>;
+  if (!m) return <div className="container section center"><h1 className="h2">Marché introuvable</h1><p className="muted">Il a peut-être été retiré du calendrier.</p><Link className="btn btn-primary" to="/marches">Voir tous les marchés</Link></div>;
   const dates = upcomingDates(m, { count: 6 });
   const next = dates[0];
 
@@ -36,7 +36,7 @@ export default function MarketDetail() {
     if (website || Date.now() - last < 60000) { setSent(true); return; }
     setFailed(false);
     try {
-      await addDoc(collection(db, 'reports'), { marketId: m.id, marketName: m.name, message: msg.slice(0, 1000), uid: user?.uid || null, createdAt: serverTimestamp(), status: 'nouveau' });
+      await addDoc(collection(db, 'reports'), { marketId: m.id, marketName: m.name, message: msg.slice(0, 1000), uid: user.uid, createdAt: serverTimestamp(), status: 'nouveau' });
       localStorage.setItem('jdm-last-report', String(Date.now()));
       setSent(true);
     } catch {
@@ -68,13 +68,18 @@ export default function MarketDetail() {
               <p className="small muted" style={{ margin: '.6rem 0 0' }}>{formatDate(next.date)} · ouverture vers {m.hours || '06:00'}</p>
             </div>
           ) : (
-            <div className="alert alert-warn">Aucune date publiée pour l'instant. Suivez ce marché pour être prévenu dès qu'une date est connue.</div>
+            <div className="alert alert-warn">Aucune date publiée pour l'instant. Suis ce marché : tu seras prévenu avant le prochain jour, dès que l'équipe l'aura publié.</div>
           )}
-          <div className="row">
-            <FollowButton marketId={m.id} />
-            <Link to={`/bloc-notes?marche=${m.id}`} className="btn">📝 Noter mes achats</Link>
-            <button className="btn" onClick={() => setReport(true)}>Signaler une erreur</button>
-          </div>
+          {isDaily(m) && <p className="small muted">Ce marché est ouvert tous les jours : aucun rappel n'est envoyé pour lui.</p>}
+          {isAdmin ? (
+            <div className="row"><Link to="/admin/marches" className="btn btn-primary">Modifier le calendrier</Link></div>
+          ) : (
+            <div className="row">
+              <FollowButton marketId={m.id} />
+              <Link to={`/bloc-notes?marche=${m.id}`} className="btn">📝 Noter mes achats</Link>
+              <button className="btn" onClick={() => setReport(true)}>Signaler une erreur</button>
+            </div>
+          )}
         </div>
       </div>
 

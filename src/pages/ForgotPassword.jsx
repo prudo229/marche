@@ -23,7 +23,7 @@ export default function ForgotPassword() {
   };
   return (
     <div className="auth-box card">
-      <h2>Mot de passe oublié</h2>
+      <h1 className="h2">Mot de passe oublié</h1>
       {done ? (
         <div className="alert alert-ok">Si un compte existe pour {email}, un lien de réinitialisation vient d'être envoyé. Regardez aussi dans les courriers indésirables ; s'il s'y trouve, touchez « Non-spam » pour recevoir les prochains normalement.</div>
       ) : (
